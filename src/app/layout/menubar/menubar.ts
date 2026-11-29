@@ -30,7 +30,8 @@ export class Menubar {
     { label: 'Users', route: '/users', roles: [Rol.ADMIN] },
     { label: 'Categories', route: '/categories', roles: [Rol.ADMIN, Rol.USER] },
     { label: 'Departments', route: '/departments', roles: [Rol.ADMIN, Rol.USER] },
-    { label: 'Assets', route: '/assets', roles: [Rol.ADMIN, Rol.USER] }
+    { label: 'Assets', route: '/assets', roles: [Rol.ADMIN, Rol.USER] },
+    { label: 'Assigment', route: '/assignment', roles: [Rol.ADMIN, Rol.USER] },
   ];
   readonly visibleNavigation = computed(() =>
     this.navigationItems.filter((item) => this.authService.isRol(item.roles)),

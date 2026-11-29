@@ -1,0 +1,152 @@
+<section class="management-list" aria-labelledby="assignments-title">
+  <header class="page-header">
+    <div>
+      <h1 id="assignment-form-title">Nueva asignación</h1>
+      <p>Registra la entrega y custodia de un equipo disponible a un responsable.</p>
+    </div>
+
+    @if (isAdmin()){
+    <div class="toolbar" aria-label="Assignment actions">
+      <button class="button button-primary" type="button" (click)="openCreateModal()">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        Nueva Asignación
+      </button>
+    </div>
+    }
+  </header>
+
+  @if (error()) {
+    <div class="state-message state-error" role="alert">{{ error() }}</div>
+  }
+
+  <section class="table-card" aria-label="Assignment list">
+    @if (assignments$ | async; as assignments) {
+      @if (assignments.length > 0) {
+        <div class="table-scroll">
+          <table class="assets-table">
+            <thead>
+            <tr>
+              <th scope="col">Asset</th>
+              <th scope="col">Inventory code</th>
+              <th scope="col">Custodian</th>
+              <th scope="col">Assigned date</th>
+              <th scope="col">Return date</th>
+              <th scope="col">Status</th>
+              <th scope="col">Observations</th>
+              @if (isAdmin()) {
+                <th scope="col" class="actions-heading">Actions</th>
+              }
+            </tr>
+            </thead>
+            <tbody>
+              @for (assignment of assignments.slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track assignment.id) {
+                <tr>
+                  <td>
+                    <span class="asset-name" [title]="assignment.activo.nombre">
+                      {{ assignment.activo.nombre }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="role-badge">{{ assignment.activo.codigoInventario }}</span>
+                  </td>
+                  <td class="asset-related-cell">
+                    {{ assignment.usuario.username }}
+                  </td>
+                  <td>{{ assignment.fechaAsignacion | date:'yyyy-MM-dd' }}</td>
+                  <td>
+                    @if (assignment.fechaDevolucion) {
+                      {{ assignment.fechaDevolucion | date:'yyyy-MM-dd' }}
+                    } @else {
+                      <span>—</span>
+                    }
+                  </td>
+                  <td>
+                    <span
+                      class="status"
+                      [class.status-assigned]="assignment.estadoAsignacion === AssignmentStatus.ACTIVE"
+                      [class.status-available]="assignment.estadoAsignacion === AssignmentStatus.RETURNED"
+                    >
+                      <span class="status-dot" aria-hidden="true"></span>
+                      {{ statusLabel(assignment.estadoAsignacion) }}
+                    </span>
+                  </td>
+                  <td class="asset-related-cell" [title]="assignment.observaciones || ''">
+                    {{ assignment.observaciones || '—' }}
+                  </td>
+                  @if (isAdmin()){
+                  <td class="action-cell">
+                    <div class="row-actions">
+                      @if (assignment.estadoAsignacion === AssignmentStatus.ACTIVE) {
+                        <button
+                          class="status-menu-trigger"
+                          type="button"
+                          [disabled]="returningAssignmentId() === assignment.id"
+                          (click)="returnAsset(assignment)"
+                        >
+                          {{ returningAssignmentId() === assignment.id ? 'Registrando...' : 'Registrar asignación' }}
+                        </button>
+                      } @else {
+                        <span class="asset-related-cell">Returned</span>
+                      }
+                    </div>
+                  </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <nav class="pagination" aria-label="Assignment pagination">
+          <span>Showing {{ firstVisibleAssignment(assignments.length) }}–{{ lastVisibleAssignment(assignments.length) }}
+            of {{ assignments.length }} assignments</span>
+          <div class="pagination-controls">
+            <button
+              class="pagination-button"
+              type="button"
+              [disabled]="currentPage() === 1"
+              (click)="changePage(currentPage() - 1, assignments.length)"
+            >
+              Previous
+            </button>
+            <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages(assignments.length) }}</span>
+            <button
+              class="pagination-button"
+              type="button"
+              [disabled]="currentPage() >= totalPages(assignments.length)"
+              (click)="changePage(currentPage() + 1, assignments.length)"
+            >
+              Next
+            </button>
+          </div>
+        </nav>
+      } @else {
+        <div class="state-message">No assignments found.</div>
+      }
+    }
+  </section>
+</section>
+
+@if (isAdmin() && formModalOpen()) {
+  <div class="asset-modal-backdrop" (click)="closeFormModal()">
+    <div
+      class="asset-modal-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="assignment-form-title"
+      (click)="$event.stopPropagation()"
+    >
+      <button
+        class="asset-modal-close"
+        type="button"
+        aria-label="Close assignment form"
+        (click)="closeFormModal()"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <app-assignment-form (cancelled)="closeFormModal()" (submitted)="onAssignmentSubmitted()" />
+    </div>
+  </div>
+}

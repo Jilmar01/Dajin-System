@@ -1,0 +1,89 @@
+<section class="asset-form-page" aria-labelledby="assignment-form-title">
+  <header class="form-header">
+    <div>
+      <h1 id="assignment-form-title">Assign Asset</h1>
+      <p>Select an available asset and assign it to a custodian user.</p>
+    </div>
+  </header>
+
+  @if (formError()) {
+    <div class="form-error" role="alert">{{ formError() }}</div>
+  }
+
+  @if (isLoadingOptions()) {
+    <p class="options-message" role="status">Loading available assets and users...</p>
+  } @else {
+    <form class="asset-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <label class="form-field">
+          <span>Available Asset <span class="required-mark" aria-hidden="true">*</span></span>
+          <select formControlName="activoId" required>
+            <option [ngValue]="null" disabled>Select an available asset</option>
+            @for (asset of availableAssets(); track asset.id) {
+              <option [ngValue]="asset.id">
+                {{ asset.nombre }} ({{ asset.codigoInventario }}) - {{ asset.departamento.nombre }}
+              </option>
+            }
+          </select>
+          @if (form.controls.activoId.touched && form.controls.activoId.hasError('required')) {
+            <span class="field-error">Select an asset.</span>
+          }
+          @if (availableAssets().length === 0) {
+            <span class="field-error">No available assets found (only DISPONIBLE assets can be assigned).</span>
+          }
+        </label>
+
+        <label class="form-field">
+          <span>Custodian User <span class="required-mark" aria-hidden="true">*</span></span>
+          <select formControlName="usuarioId" required>
+            <option [ngValue]="null" disabled>Select a custodian user</option>
+            @for (user of users(); track user.id) {
+              <option [ngValue]="user.id">
+                {{ user.username }}
+              </option>
+            }
+          </select>
+          @if (form.controls.usuarioId.touched && form.controls.usuarioId.hasError('required')) {
+            <span class="field-error">Select a custodian user.</span>
+          }
+          @if (users().length === 0) {
+            <span class="field-error">No users are available.</span>
+          }
+        </label>
+
+        <label class="form-field">
+          <span>Assignment Date</span>
+          <input type="date" formControlName="fechaAsignacion" />
+        </label>
+
+        <label class="form-field">
+          <span>Observations</span>
+          <input
+            type="text"
+            formControlName="observaciones"
+            placeholder="Delivery notes, accessories included..."
+            autocomplete="off"
+          />
+        </label>
+      </div>
+
+      <footer class="form-actions">
+        <button
+          class="button button-secondary"
+          type="button"
+          [disabled]="isSubmitting()"
+          (click)="cancelled.emit()"
+        >
+          Cancel
+        </button>
+        <button
+          class="button button-primary"
+          type="submit"
+          [disabled]="isSubmitting() || availableAssets().length === 0 || users().length === 0"
+        >
+          {{ isSubmitting() ? 'Assigning...' : 'Assign Asset' }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

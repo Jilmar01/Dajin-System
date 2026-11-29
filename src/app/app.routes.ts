@@ -8,8 +8,7 @@ import { Rol } from './models/rol';
 export const routes: Routes = [
   {
     path: 'login',
-    loadChildren: () =>
-      import('./features/auth/auth.routes').then((route) => route.AUTH_ROUTES),
+    loadChildren: () => import('./features/auth/auth.routes').then((route) => route.AUTH_ROUTES),
   },
   {
     path: '',
@@ -18,45 +17,50 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        component: Welcome
+        component: Welcome,
       },
       {
         path: 'users',
         canActivate: [roleGuard],
         data: { roles: [Rol.ADMIN] },
-        loadChildren: () => import('./features/user/user.routes')
-          .then(r => r.USER_ROUTES)
+        loadChildren: () => import('./features/user/user.routes').then((r) => r.USER_ROUTES),
       },
       {
         path: 'categories',
         canActivate: [roleGuard],
         data: { roles: [Rol.ADMIN, Rol.USER] },
-        loadChildren: () => import('./features/category/category.routes')
-          .then(r => r.CATEGORY_ROUTES)
+        loadChildren: () =>
+          import('./features/category/category.routes').then((r) => r.CATEGORY_ROUTES),
       },
       {
         path: 'departments',
         canActivate: [roleGuard],
         data: { roles: [Rol.ADMIN, Rol.USER] },
-        loadChildren: () => import('./features/department/department.routes')
-          .then(r => r.DEPARTMENT_ROUTE)
+        loadChildren: () =>
+          import('./features/department/department.routes').then((r) => r.DEPARTMENT_ROUTE),
       },
       {
         path: 'assets',
         canActivate: [roleGuard],
         data: { roles: [Rol.ADMIN, Rol.USER] },
-        loadChildren: () => import('./features/asset/asset.routes')
-          .then(r => r.ASSET_ROUTEa)
+        loadChildren: () => import('./features/asset/asset.routes').then((r) => r.ASSET_ROUTEa),
+      },
+      {
+        path: 'assignment',
+        canActivate: [roleGuard],
+        data: { roles: [Rol.ADMIN, Rol.USER] },
+        loadChildren: () =>
+          import('./features/assignment/assignment.routes').then((r) => r.ASSIGNMENT_ROUTES),
       },
       {
         path: '',
         redirectTo: '',
-        pathMatch: 'full'
-      }
-    ]
+        pathMatch: 'full',
+      },
+    ],
   },
   {
     path: '**',
-    redirectTo: ''
-  }
+    redirectTo: '',
+  },
 ];

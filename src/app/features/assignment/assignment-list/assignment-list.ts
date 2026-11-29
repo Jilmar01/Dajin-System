@@ -1,0 +1,125 @@
+import { AsyncPipe, DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { catchError, finalize, Observable, of } from 'rxjs';
+import { AssignmentForm } from '../assignment-form/assignment-form';
+import { AssignmentResponse } from '../assignment.model';
+import { AssignmentService } from '../assignment.service';
+import { AssignmentStatus } from '../assignment.status';
+import { AuthService } from '../../../core/auth/auth.service';
+import { Rol } from '../../../models/rol';
+
+@Component({
+  selector: 'app-assignment-list',
+  imports: [AsyncPipe, DatePipe, AssignmentForm],
+  templateUrl: './assignment-list.html',
+  styleUrl: './assignment-list.css',
+})
+export class AssignmentList implements OnInit {
+  private readonly assignmentService = inject(AssignmentService);
+  private readonly authService = inject(AuthService);
+  readonly AssignmentStatus = AssignmentStatus;
+  readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]))
+
+  assignments$!: Observable<AssignmentResponse[]>;
+  loading = signal<boolean>(false);
+  error = signal<string | null>(null);
+  readonly pageSize = 5;
+  readonly currentPage = signal(1);
+  readonly returningAssignmentId = signal<number | null>(null);
+  readonly formModalOpen = signal(false);
+
+  ngOnInit(): void {
+    this.getAssignments();
+  }
+
+  openCreateModal(): void {
+    if (!this.isAdmin()) return;
+    this.formModalOpen.set(true);
+  }
+
+  closeFormModal(): void {
+    this.formModalOpen.set(false);
+  }
+
+  onAssignmentSubmitted(): void {
+    this.closeFormModal();
+    this.getAssignments();
+  }
+
+  getAssignments(): void {
+    this.currentPage.set(1);
+    this.error.set(null);
+    this.loading.set(true);
+    this.assignments$ = this.assignmentService.getAssignments().pipe(
+      catchError((err) => {
+        this.error.set(this.errorText(err, 'Could not load assignments.'));
+        return of([]);
+      }),
+      finalize(() => this.loading.set(false))
+    );
+  }
+
+  totalPages(totalAssignments: number): number {
+    return Math.max(1, Math.ceil(totalAssignments / this.pageSize));
+  }
+
+  changePage(page: number, totalAssignments: number): void {
+    this.currentPage.set(Math.min(Math.max(page, 1), this.totalPages(totalAssignments)));
+  }
+
+  firstVisibleAssignment(totalAssignments: number): number {
+    return totalAssignments === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1;
+  }
+
+  lastVisibleAssignment(totalAssignments: number): number {
+    return Math.min(this.currentPage() * this.pageSize, totalAssignments);
+  }
+
+  statusLabel(status: AssignmentStatus): string {
+    switch (status) {
+      case AssignmentStatus.ACTIVE:
+        return 'Active';
+      case AssignmentStatus.RETURNED:
+        return 'Returned';
+      default:
+        return status;
+    }
+  }
+
+  returnAsset(assignment: AssignmentResponse): void {
+    if (
+      this.returningAssignmentId() !== null ||
+      assignment.estadoAsignacion !== AssignmentStatus.ACTIVE
+    ) {
+      return;
+    }
+
+    this.error.set(null);
+    this.returningAssignmentId.set(assignment.id);
+
+    this.assignmentService
+      .returnAssignment(assignment.id)
+      .pipe(finalize(() => this.returningAssignmentId.set(null)))
+      .subscribe({
+        next: (updatedAssignment) => {
+          assignment.estadoAsignacion = updatedAssignment.estadoAsignacion;
+          assignment.fechaDevolucion = updatedAssignment.fechaDevolucion;
+          assignment.activo = updatedAssignment.activo;
+        },
+        error: (err) => {
+          this.error.set(this.errorText(err, 'Could not process the asset return.'));
+        },
+      });
+  }
+
+  private errorText(error: unknown, fallback: string): string {
+    if (error instanceof HttpErrorResponse) {
+      const message = error.error?.message;
+      return typeof message === 'string' && message.trim()
+        ? message
+        : error.message || fallback;
+    }
+    return error instanceof Error ? error.message : fallback;
+  }
+}
