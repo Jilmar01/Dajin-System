@@ -44,5 +44,9 @@ export class AssetService {
             .put<ActionResponse<AssetResponse>>(`${this.routeAssets}/${id}/estado`, { estado: status })
             .pipe(map(res => res.results));
     }
+    
+    deleteAsset(id: number): Observable<void> {
+        return this.httpClient.delete<void>(`${this.routeAssets}/${id}`);
+    }
 
 }

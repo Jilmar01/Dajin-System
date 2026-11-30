@@ -32,6 +32,7 @@ export class AssetList implements OnInit {
   readonly currentPage = signal(1);
   readonly openStatusMenuId = signal<number | null>(null);
   readonly updatingStatusAssetId = signal<number | null>(null);
+  readonly deletingAssetId = signal<number | null>(null);
   readonly statuses = Object.values(AssetStatus);
   selectedStatus: AssetStatus | '' = '';
   selectedDepartmentId: number | '' = '';
@@ -141,6 +142,28 @@ export class AssetList implements OnInit {
         },
         error: (err: Error) => {
           this.error.set(err.message || 'Could not update the asset status.');
+        },
+      });
+  }
+
+  deleteAsset(asset: AssetResponse): void {
+    if (!this.isAdmin() || this.deletingAssetId() !== null) {
+      return;
+    }
+
+    const confirmed = window.confirm(`¿Eliminar el activo "${asset.nombre}"? Esta acción no se puede deshacer.`);
+    if (!confirmed) {
+      return;
+    }
+
+    this.error.set(null);
+    this.deletingAssetId.set(asset.id);
+    this.assetService.deleteAsset(asset.id)
+      .pipe(finalize(() => this.deletingAssetId.set(null)))
+      .subscribe({
+        next: () => this.applyFilters(),
+        error: (err: Error) => {
+          this.error.set(err.message || 'Could not delete the asset.');
         },
       });
   }
