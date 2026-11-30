@@ -32,3 +32,8 @@ export interface AssetRequest {
     categoriaId: number;
     departamentoId: number;
 }
+
+export interface AssetFilters {
+    estado?: AssetStatus;
+    departamentoId?: number;
+}

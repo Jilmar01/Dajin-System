@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { AssetResponse } from '../asset.model';
+import { AssetFilters, AssetResponse } from '../asset.model';
 import { catchError, finalize, Observable, of } from 'rxjs';
 import { AssetService } from '../asset.service';
 import { AsyncPipe, CurrencyPipe } from '@angular/common';
@@ -7,20 +7,25 @@ import { AssetStatus } from '../asset.status';
 import { AssetForm } from '../asset-form/asset-form';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Rol } from '../../../models/rol';
+import { DepartmentService } from '../../department/department.service';
+import { DepartmentResponse } from '../../department/department.model';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [AsyncPipe, CurrencyPipe, AssetForm],
+  imports: [AsyncPipe, CurrencyPipe, FormsModule, AssetForm],
   selector: 'app-asset-list',
   styleUrl: './asset-list.css',
   templateUrl: './asset-list.html',
 })
 export class AssetList implements OnInit {
   private readonly assetService = inject(AssetService);
+  private readonly departmentService = inject(DepartmentService);
   private readonly authService = inject(AuthService);
   readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
   readonly AssetStatus = AssetStatus;
 
   assets$!: Observable<AssetResponse[]>;
+  departments$!: Observable<DepartmentResponse[]>;
   loading = signal<boolean>(false);
   error = signal<string | null>(null);
   readonly pageSize = 5;
@@ -28,9 +33,14 @@ export class AssetList implements OnInit {
   readonly openStatusMenuId = signal<number | null>(null);
   readonly updatingStatusAssetId = signal<number | null>(null);
   readonly statuses = Object.values(AssetStatus);
+  selectedStatus: AssetStatus | '' = '';
+  selectedDepartmentId: number | '' = '';
   readonly formModalOpen = signal(false);
 
   ngOnInit(): void {
+    this.departments$ = this.departmentService.getDepartment().pipe(
+      catchError(() => of([]))
+    );
     this.getAssets();
   }
 
@@ -49,10 +59,25 @@ export class AssetList implements OnInit {
   }
 
   getAssets(): void {
+    this.loadAssets({});
+  }
+
+  applyFilters(): void {
+    const filters: AssetFilters = {};
+    if (this.selectedStatus) {
+      filters.estado = this.selectedStatus;
+    }
+    if (this.selectedDepartmentId !== '') {
+      filters.departamentoId = this.selectedDepartmentId;
+    }
+    this.loadAssets(filters);
+  }
+
+  private loadAssets(filters: AssetFilters): void {
     this.currentPage.set(1);
     this.error.set(null);
     this.loading.set(true);
-    this.assets$ = this.assetService.getAssets().pipe(
+    this.assets$ = this.assetService.filterAssets(filters).pipe(
       catchError(err => {
         this.error.set(err.message || 'Could not load assets.');
         return of([]);

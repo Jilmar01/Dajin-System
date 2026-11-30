@@ -1,7 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { AssetRequest, AssetResponse } from './asset.model';
+import { AssetFilters, AssetRequest, AssetResponse } from './asset.model';
 import { ActionResponse } from '../../models/action-response';
 import { environment } from '../../../environments/environment';
 import { AssetStatus } from './asset.status';
@@ -15,6 +15,20 @@ export class AssetService {
     getAssets(): Observable<AssetResponse[]> {
         return this.httpClient
             .get<ActionResponse<AssetResponse[]>>(this.routeAssets)
+            .pipe(map(res => res.results));
+    }
+
+    filterAssets(filters: AssetFilters): Observable<AssetResponse[]> {
+        let params = new HttpParams();
+        if (filters.estado) {
+            params = params.set('estado', filters.estado);
+        }
+        if (filters.departamentoId !== undefined) {
+            params = params.set('departamentoId', filters.departamentoId);
+        }
+
+        return this.httpClient
+            .get<ActionResponse<AssetResponse[]>>(this.routeAssets, { params })
             .pipe(map(res => res.results));
     }
 

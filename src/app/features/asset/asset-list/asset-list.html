@@ -17,6 +17,30 @@
     }
   </header>
 
+  <section class="asset-search-panel" aria-label="Search and filter assets">
+    <label class="asset-field">
+      <span>Status</span>
+      <select aria-label="Filter by status" [(ngModel)]="selectedStatus">
+        <option [ngValue]="''">All statuses</option>
+        @for (status of statuses; track status) {
+          <option [ngValue]="status">{{ statusLabel(status) }}</option>
+        }
+      </select>
+    </label>
+    <label class="asset-field">
+      <span>Department</span>
+      <select aria-label="Filter by department" [(ngModel)]="selectedDepartmentId">
+        <option [ngValue]="''">All departments</option>
+        @if (departments$ | async; as departments) {
+          @for (department of departments; track department.id) {
+            <option [ngValue]="department.id">{{ department.nombre }}</option>
+          }
+        }
+      </select>
+    </label>
+    <button class="button button-primary" type="button" (click)="applyFilters()">Apply filters</button>
+  </section>
+
   @if (error()) {
     <div class="state-message state-error" role="alert">{{ error() }}</div>
   }
