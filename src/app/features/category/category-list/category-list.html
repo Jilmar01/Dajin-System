@@ -5,6 +5,7 @@
       <p class="page-description">Manage asset categories and depreciation settings.</p>
     </div>
 
+    @if (isAdmin()) {
     <div class="toolbar" aria-label="Category actions">
       <button class="button button-primary" type="button" (click)="openCreateModal()">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -13,6 +14,7 @@
         Add Category
       </button>
     </div>
+    }
   </header>
 
   @if (error()) {
@@ -115,7 +117,7 @@
   </section>
 </section>
 
-@if (formModalOpen()) {
+@if (isAdmin() && formModalOpen()) {
   <div class="category-modal-backdrop">
     <div
       class="category-modal-panel"

@@ -5,6 +5,7 @@
       <p class="page-description">Manage inventory, assignments, and asset status.</p>
     </div>
 
+    @if (isAdmin()) {
     <div class="toolbar" aria-label="Asset actions">
       <button class="button button-primary" type="button" (click)="openCreateModal()">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -13,6 +14,7 @@
         Add Asset
       </button>
     </div>
+    }
   </header>
 
   @if (error()) {
@@ -31,7 +33,7 @@
               <col class="asset-status-column" />
               <col class="asset-category-column" />
               <col class="asset-department-column" />
-              <col class="actions-column" />
+              @if (isAdmin()) { <col class="actions-column" /> }
             </colgroup>
             <thead>
               <tr>
@@ -41,7 +43,7 @@
                 <th scope="col">Status</th>
                 <th scope="col">Category</th>
                 <th scope="col">Department</th>
-                <th scope="col" class="actions-heading">Actions</th>
+                @if (isAdmin()) { <th scope="col" class="actions-heading">Actions</th> }
               </tr>
             </thead>
             <tbody>
@@ -58,7 +60,7 @@
                   </td>
                   <td class="asset-related-cell" [title]="asset.categoria.nombre">{{ asset.categoria.nombre }}</td>
                   <td class="asset-related-cell" [title]="asset.departamento.nombre">{{ asset.departamento.nombre }}</td>
-                  <td class="action-cell">
+                  @if (isAdmin()) { <td class="action-cell">
                     <div class="row-actions">
                       <div class="status-actions">
                         <button
@@ -97,7 +99,7 @@
                       </button>
                       -->
                     </div>
-                  </td>
+                  </td> }
                 </tr>
               }
             </tbody>
@@ -118,7 +120,7 @@
   </section>
 </section>
 
-@if (formModalOpen()) {
+@if (isAdmin() && formModalOpen()) {
   <div class="asset-modal-backdrop">
     <div class="asset-modal-panel" role="dialog" aria-modal="true" aria-labelledby="asset-form-title" (click)="$event.stopPropagation()">
       <button class="asset-modal-close" type="button" aria-label="Close asset form" (click)="closeFormModal()">

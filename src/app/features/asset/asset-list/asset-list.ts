@@ -1,10 +1,12 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { AssetResponse } from '../asset.model';
 import { catchError, finalize, Observable, of } from 'rxjs';
 import { AssetService } from '../asset.service';
 import { AsyncPipe, CurrencyPipe } from '@angular/common';
 import { AssetStatus } from '../asset.status';
 import { AssetForm } from '../asset-form/asset-form';
+import { AuthService } from '../../../core/auth/auth.service';
+import { Rol } from '../../../models/rol';
 
 @Component({
   imports: [AsyncPipe, CurrencyPipe, AssetForm],
@@ -14,6 +16,8 @@ import { AssetForm } from '../asset-form/asset-form';
 })
 export class AssetList implements OnInit {
   private readonly assetService = inject(AssetService);
+  private readonly authService = inject(AuthService);
+  readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
   readonly AssetStatus = AssetStatus;
 
   assets$!: Observable<AssetResponse[]>;
@@ -31,6 +35,7 @@ export class AssetList implements OnInit {
   }
 
   openCreateModal(): void {
+    if (!this.isAdmin()) return;
     this.formModalOpen.set(true);
   }
 
@@ -94,6 +99,7 @@ export class AssetList implements OnInit {
   }
 
   changeAssetStatus(asset: AssetResponse, status: AssetStatus): void {
+    if (!this.isAdmin()) return;
     if (this.updatingStatusAssetId() !== null || asset.estado === status) {
       return;
     }

@@ -5,6 +5,7 @@
       <p class="page-description">Manage accounts and access permissions.</p>
     </div>
 
+    @if (isAdmin()) {
     <div class="toolbar" aria-label="User actions">
       <button class="button button-primary" type="button" (click)="openCreateModal()">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -13,6 +14,7 @@
         Add User
       </button>
     </div>
+    }
   </header>
 
   @if (error()) {
@@ -114,7 +116,7 @@
   </section>
 </section>
 
-@if (formModalOpen()) {
+@if (isAdmin() && formModalOpen()) {
   <div class="user-modal-backdrop">
     <div
       class="user-modal-panel"

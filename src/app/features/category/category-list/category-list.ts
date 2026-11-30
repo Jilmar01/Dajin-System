@@ -1,9 +1,11 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CategoryService } from '../category.service';
 import { catchError, finalize, Observable, of } from 'rxjs';
 import { CategoryResponse } from '../category.model';
 import { AsyncPipe } from '@angular/common';
 import { CategoryForm } from '../category-form/category-form';
+import { AuthService } from '../../../core/auth/auth.service';
+import { Rol } from '../../../models/rol';
 
 @Component({
   imports: [AsyncPipe, CategoryForm],
@@ -13,6 +15,8 @@ import { CategoryForm } from '../category-form/category-form';
 })
 export class CategoryList implements OnInit {
   private readonly categoryService = inject(CategoryService);
+  private readonly authService = inject(AuthService);
+  readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
 
   categories$!: Observable<CategoryResponse[]>;
   loading = signal<boolean>(false);
@@ -27,11 +31,13 @@ export class CategoryList implements OnInit {
   }
 
   openCreateModal(): void {
+    if (!this.isAdmin()) return;
     this.selectedCategory.set(null);
     this.formModalOpen.set(true);
   }
 
   openEditModal(category: CategoryResponse): void {
+    if (!this.isAdmin()) return;
     this.selectedCategory.set(category);
     this.formModalOpen.set(true);
   }

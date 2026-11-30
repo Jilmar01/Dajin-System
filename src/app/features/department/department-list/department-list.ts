@@ -1,9 +1,11 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DepartmentService } from '../department.service';
 import { DepartmentResponse } from '../department.model';
 import { catchError, finalize, Observable, of } from 'rxjs';
 import { AsyncPipe, CurrencyPipe } from '@angular/common';
 import { DepartmentForm } from '../department-form/department-form';
+import { AuthService } from '../../../core/auth/auth.service';
+import { Rol } from '../../../models/rol';
 
 @Component({
   imports: [AsyncPipe, CurrencyPipe, DepartmentForm],
@@ -13,6 +15,8 @@ import { DepartmentForm } from '../department-form/department-form';
 })
 export class DepartmentList implements OnInit {
   private readonly departmentService = inject(DepartmentService);
+  private readonly authService = inject(AuthService);
+  readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
 
   departments$!: Observable<DepartmentResponse[]>;
   loading = signal<boolean>(false);
@@ -40,6 +44,7 @@ export class DepartmentList implements OnInit {
   }
 
   openCreateModal(): void {
+    if (!this.isAdmin()) return;
     this.selectedDepartment.set(null);
     this.formModalOpen.set(true);
   }

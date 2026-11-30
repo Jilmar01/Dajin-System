@@ -1,9 +1,11 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { UserService } from '../user.service';
 import { catchError, finalize, Observable, of } from 'rxjs';
 import { UserResponse } from '../user.model';
 import { AsyncPipe } from '@angular/common';
 import { UserForm } from '../user-form/user-form';
+import { AuthService } from '../../../core/auth/auth.service';
+import { Rol } from '../../../models/rol';
 
 @Component({
   imports: [AsyncPipe, UserForm],
@@ -13,6 +15,8 @@ import { UserForm } from '../user-form/user-form';
 })
 export class UserList implements OnInit {
   private readonly userService = inject(UserService);
+  private readonly authService = inject(AuthService);
+  readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
 
   users$!: Observable<UserResponse[]>;
   loading = signal<boolean>(false);
@@ -38,6 +42,7 @@ export class UserList implements OnInit {
   }
 
   openCreateModal(): void {
+    if (!this.isAdmin()) return;
     this.formModalOpen.set(true);
   }
 
