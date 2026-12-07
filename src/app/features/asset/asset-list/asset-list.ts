@@ -7,8 +7,6 @@ import { AssetStatus } from '../asset.status';
 import { AssetForm } from '../asset-form/asset-form';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Rol } from '../../../models/rol';
-import { DepartmentService } from '../../department/department.service';
-import { DepartmentResponse } from '../../department/department.model';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -19,13 +17,11 @@ import { FormsModule } from '@angular/forms';
 })
 export class AssetList implements OnInit {
   private readonly assetService = inject(AssetService);
-  private readonly departmentService = inject(DepartmentService);
   private readonly authService = inject(AuthService);
   readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
   readonly AssetStatus = AssetStatus;
 
   assets$!: Observable<AssetResponse[]>;
-  departments$!: Observable<DepartmentResponse[]>;
   loading = signal<boolean>(false);
   error = signal<string | null>(null);
   readonly pageSize = 5;
@@ -35,18 +31,23 @@ export class AssetList implements OnInit {
   readonly deletingAssetId = signal<number | null>(null);
   readonly statuses = Object.values(AssetStatus);
   selectedStatus: AssetStatus | '' = '';
-  selectedDepartmentId: number | '' = '';
   readonly formModalOpen = signal(false);
+  readonly selectedAsset = signal<AssetResponse | null>(null);
 
   ngOnInit(): void {
-    this.departments$ = this.departmentService.getDepartment().pipe(
-      catchError(() => of([]))
-    );
     this.getAssets();
   }
 
   openCreateModal(): void {
     if (!this.isAdmin()) return;
+    this.selectedAsset.set(null);
+    this.formModalOpen.set(true);
+  }
+
+  openEditModal(asset: AssetResponse): void {
+    if (!this.isAdmin()) return;
+    this.selectedAsset.set(asset);
+    this.openStatusMenuId.set(null);
     this.formModalOpen.set(true);
   }
 
@@ -67,9 +68,6 @@ export class AssetList implements OnInit {
     const filters: AssetFilters = {};
     if (this.selectedStatus) {
       filters.estado = this.selectedStatus;
-    }
-    if (this.selectedDepartmentId !== '') {
-      filters.departamentoId = this.selectedDepartmentId;
     }
     this.loadAssets(filters);
   }

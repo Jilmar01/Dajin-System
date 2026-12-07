@@ -27,17 +27,6 @@
         }
       </select>
     </label>
-    <label class="asset-field">
-      <span>Department</span>
-      <select aria-label="Filter by department" [(ngModel)]="selectedDepartmentId">
-        <option [ngValue]="''">All departments</option>
-        @if (departments$ | async; as departments) {
-          @for (department of departments; track department.id) {
-            <option [ngValue]="department.id">{{ department.nombre }}</option>
-          }
-        }
-      </select>
-    </label>
     <button class="button button-primary" type="button" (click)="applyFilters()">Apply filters</button>
   </section>
 
@@ -56,7 +45,6 @@
               <col class="asset-cost-column" />
               <col class="asset-status-column" />
               <col class="asset-category-column" />
-              <col class="asset-department-column" />
               @if (isAdmin()) { <col class="actions-column" /> }
             </colgroup>
             <thead>
@@ -66,7 +54,6 @@
                 <th scope="col">Cost</th>
                 <th scope="col">Status</th>
                 <th scope="col">Category</th>
-                <th scope="col">Department</th>
                 @if (isAdmin()) { <th scope="col" class="actions-heading">Actions</th> }
               </tr>
             </thead>
@@ -83,7 +70,6 @@
                     </span>
                   </td>
                   <td class="asset-related-cell" [title]="asset.categoria.nombre">{{ asset.categoria.nombre }}</td>
-                  <td class="asset-related-cell" [title]="asset.departamento.nombre">{{ asset.departamento.nombre }}</td>
                   @if (isAdmin()) { <td class="action-cell">
                     <div class="row-actions">
                       <div class="status-actions">
@@ -110,6 +96,11 @@
                           </div>
                         }
                       </div>
+                      <button class="icon-button icon-button-edit" type="button" (click)="openEditModal(asset)" [attr.aria-label]="'Edit asset ' + asset.nombre" [title]="'Edit asset ' + asset.nombre">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.12 2.12 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
                       <button class="icon-button icon-button-delete" type="button" [disabled]="deletingAssetId() !== null" (click)="deleteAsset(asset)" [attr.aria-label]="'Delete asset ' + asset.nombre" [title]="'Delete asset ' + asset.nombre">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                           <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -143,7 +134,7 @@
       <button class="asset-modal-close" type="button" aria-label="Close asset form" (click)="closeFormModal()">
         <span aria-hidden="true">&times;</span>
       </button>
-      <app-asset-form (cancelled)="closeFormModal()" (submitted)="onAssetSubmitted()" />
+      <app-asset-form [asset]="selectedAsset()" (cancelled)="closeFormModal()" (submitted)="onAssetSubmitted()" />
     </div>
   </div>
 }

@@ -6,6 +6,11 @@
   min-width: 1280px;
 }
 
+.asset-search-panel .asset-field {
+  flex: 0 1 calc(25% - 7px);
+  margin-left: auto;
+}
+
 .assets-table .asset-name-column {
   width: 20%;
 }
@@ -23,10 +28,6 @@
 }
 
 .assets-table .asset-category-column {
-  width: 13%;
-}
-
-.assets-table .asset-department-column {
   width: 15%;
 }
 

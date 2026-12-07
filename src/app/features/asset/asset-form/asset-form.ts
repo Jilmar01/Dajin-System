@@ -1,12 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, inject, OnInit, Output, signal } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, signal, SimpleChanges } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin, finalize } from 'rxjs';
+import { finalize } from 'rxjs';
 import { CategoryResponse } from '../../category/category.model';
 import { CategoryService } from '../../category/category.service';
-import { DepartmentResponse } from '../../department/department.model';
-import { DepartmentService } from '../../department/department.service';
-import { AssetRequest } from '../asset.model';
+import { AssetRequest, AssetResponse } from '../asset.model';
 import { AssetService } from '../asset.service';
 
 @Component({
@@ -15,19 +13,18 @@ import { AssetService } from '../asset.service';
   templateUrl: './asset-form.html',
   styleUrl: './asset-form.css',
 })
-export class AssetForm implements OnInit {
+export class AssetForm implements OnInit, OnChanges {
   private readonly assetService = inject(AssetService);
   private readonly categoryService = inject(CategoryService);
-  private readonly departmentService = inject(DepartmentService);
 
   @Output() submitted = new EventEmitter<AssetRequest>();
   @Output() cancelled = new EventEmitter<void>();
+  @Input() asset: AssetResponse | null = null;
 
   readonly isSubmitting = signal(false);
-  readonly isLoadingOptions = signal(true);
+  readonly isLoadingCategories = signal(true);
   readonly formError = signal<string | null>(null);
   readonly categories = signal<CategoryResponse[]>([]);
-  readonly departments = signal<DepartmentResponse[]>([]);
   readonly form = new FormGroup({
     codigoInventario: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     nombre: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -39,32 +36,50 @@ export class AssetForm implements OnInit {
     fechaAdquisicion: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     finGarantia: new FormControl('', { nonNullable: true }),
     categoriaId: new FormControl<number | null>(null, Validators.required),
-    departamentoId: new FormControl<number | null>(null, Validators.required),
   });
 
   ngOnInit(): void {
-    forkJoin({
-      categories: this.categoryService.getCategories(),
-      departments: this.departmentService.getDepartment(),
-    })
-      .pipe(finalize(() => this.isLoadingOptions.set(false)))
+    this.categoryService.getCategories()
+      .pipe(finalize(() => this.isLoadingCategories.set(false)))
       .subscribe({
-        next: options => {
-          this.categories.set(options.categories);
-          this.departments.set(options.departments);
-        },
-        error: error => this.formError.set(this.errorText(error, 'Could not load categories and departments.')),
+        next: categories => this.categories.set(categories),
+        error: error => this.formError.set(this.errorText(error, 'Could not load categories.')),
       });
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['asset']) return;
+
+    if (this.asset) {
+      this.form.reset({
+        codigoInventario: this.asset.codigoInventario,
+        nombre: this.asset.nombre,
+        marca: this.asset.marca,
+        modelo: this.asset.modelo,
+        numeroSerie: this.asset.numeroSerie,
+        costoAdquisicion: this.asset.costoAdquisicion,
+        moneda: this.asset.moneda,
+        fechaAdquisicion: this.asset.fechaAdquisicion?.slice(0, 10) ?? '',
+        finGarantia: this.asset.finGarantia?.slice(0, 10) ?? '',
+        categoriaId: this.asset.categoria.id,
+      });
+      return;
+    }
+
+    this.form.reset({
+      codigoInventario: '', nombre: '', marca: '', modelo: '', numeroSerie: '',
+      costoAdquisicion: null, moneda: 'USD', fechaAdquisicion: '', finGarantia: '', categoriaId: null,
+    });
+  }
+
   submit(): void {
-    if (this.form.invalid || this.isLoadingOptions()) {
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
     const values = this.form.getRawValue();
-    if (values.costoAdquisicion === null || values.categoriaId === null || values.departamentoId === null) return;
+    if (values.costoAdquisicion === null || values.categoriaId === null) return;
 
     const request: AssetRequest = {
       codigoInventario: values.codigoInventario.trim(),
@@ -77,16 +92,19 @@ export class AssetForm implements OnInit {
       fechaAdquisicion: values.fechaAdquisicion,
       finGarantia: values.finGarantia,
       categoriaId: values.categoriaId,
-      departamentoId: values.departamentoId,
     };
 
     this.formError.set(null);
     this.isSubmitting.set(true);
-    this.assetService.addAsset(request)
+    const saveRequest = this.asset
+      ? this.assetService.updateAsset(this.asset.id, request)
+      : this.assetService.addAsset(request);
+
+    saveRequest
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: () => this.submitted.emit(request),
-        error: error => this.formError.set(this.errorText(error, 'Could not create the asset.')),
+        error: error => this.formError.set(this.errorText(error, this.asset ? 'Could not update the asset.' : 'Could not create the asset.')),
       });
   }
 

@@ -1,6 +1,5 @@
-import { CategoryResponse } from "../category/category.model";
-import { DepartmentResponse } from "../department/department.model";
 import { AssetStatus } from "./asset.status";
+import { CategoryResponse } from "../category/category.model";
 
 export interface AssetResponse {
     id: number;
@@ -15,7 +14,6 @@ export interface AssetResponse {
     fechaAdquisicion: string;
     finGarantia: string;
     categoria: CategoryResponse;
-    departamento: DepartmentResponse;
     creado: string;
 }
 
@@ -30,10 +28,8 @@ export interface AssetRequest {
     fechaAdquisicion: string;
     finGarantia: string;
     categoriaId: number;
-    departamentoId: number;
 }
 
 export interface AssetFilters {
     estado?: AssetStatus;
-    departamentoId?: number;
 }

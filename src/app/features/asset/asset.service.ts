@@ -23,10 +23,6 @@ export class AssetService {
         if (filters.estado) {
             params = params.set('estado', filters.estado);
         }
-        if (filters.departamentoId !== undefined) {
-            params = params.set('departamentoId', filters.departamentoId);
-        }
-
         return this.httpClient
             .get<ActionResponse<AssetResponse[]>>(this.routeAssets, { params })
             .pipe(map(res => res.results));
@@ -35,6 +31,12 @@ export class AssetService {
     addAsset(asset: AssetRequest): Observable<AssetResponse> {
         return this.httpClient
             .post<ActionResponse<AssetResponse>>(this.routeAssets, asset)
+            .pipe(map(res => res.results));
+    }
+
+    updateAsset(id: number, asset: AssetRequest): Observable<AssetResponse> {
+        return this.httpClient
+            .put<ActionResponse<AssetResponse>>(`${this.routeAssets}/${id}`, asset)
             .pipe(map(res => res.results));
     }
 
