@@ -28,27 +28,27 @@ export const routes: Routes = [
       {
         path: 'categories',
         canActivate: [roleGuard],
-        data: { roles: [Rol.ADMIN, Rol.USER] },
+        data: { roles: [Rol.ADMIN, Rol.GESTOR] },
         loadChildren: () =>
           import('./features/category/category.routes').then((r) => r.CATEGORY_ROUTES),
       },
       {
         path: 'departments',
         canActivate: [roleGuard],
-        data: { roles: [Rol.ADMIN, Rol.USER] },
+        data: { roles: [Rol.ADMIN, Rol.GESTOR] },
         loadChildren: () =>
           import('./features/department/department.routes').then((r) => r.DEPARTMENT_ROUTE),
       },
       {
         path: 'assets',
         canActivate: [roleGuard],
-        data: { roles: [Rol.ADMIN, Rol.USER] },
+        data: { roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
         loadChildren: () => import('./features/asset/asset.routes').then((r) => r.ASSET_ROUTEa),
       },
       {
         path: 'assignment',
         canActivate: [roleGuard],
-        data: { roles: [Rol.ADMIN, Rol.USER] },
+        data: { roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
         loadChildren: () =>
           import('./features/assignment/assignment.routes').then((r) => r.ASSIGNMENT_ROUTES),
       },

@@ -26,11 +26,11 @@ export class Menubar {
   private readonly session = this.authService.userSession;
 
   readonly navigationItems: NavigationItem[] = [
-    { label: 'Start', route: '/', roles: [Rol.ADMIN, Rol.USER], exact: true },
-    { label: 'Assets', route: '/assets', roles: [Rol.ADMIN, Rol.USER] },
-    { label: 'Assigment', route: '/assignment', roles: [Rol.ADMIN, Rol.USER] },
-    { label: 'Categories', route: '/categories', roles: [Rol.ADMIN, Rol.USER] },
-    { label: 'Departments', route: '/departments', roles: [Rol.ADMIN, Rol.USER] },
+    { label: 'Start', route: '/', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO], exact: true },
+    { label: 'Assignments', route: '/assignment', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
+    { label: 'Assets', route: '/assets', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
+    { label: 'Categories', route: '/categories', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Departments', route: '/departments', roles: [Rol.ADMIN, Rol.GESTOR] },
     { label: 'Users', route: '/users', roles: [Rol.ADMIN] },
   ];
   readonly visibleNavigation = computed(() =>
