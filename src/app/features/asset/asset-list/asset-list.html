@@ -5,7 +5,7 @@
       <p class="page-description">Manage inventory, assignments, and asset status.</p>
     </div>
 
-    @if (isAdmin()) {
+    @if (canManageAssets()) {
     <div class="toolbar" aria-label="Asset actions">
       <button class="button button-primary" type="button" (click)="openCreateModal()">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -45,7 +45,7 @@
               <col class="asset-cost-column" />
               <col class="asset-status-column" />
               <col class="asset-category-column" />
-              @if (isAdmin()) { <col class="actions-column" /> }
+              @if (canManageAssets()) { <col class="actions-column" /> }
             </colgroup>
             <thead>
               <tr>
@@ -54,7 +54,7 @@
                 <th scope="col">Cost</th>
                 <th scope="col">Status</th>
                 <th scope="col">Category</th>
-                @if (isAdmin()) { <th scope="col" class="actions-heading">Actions</th> }
+                @if (canManageAssets()) { <th scope="col" class="actions-heading">Actions</th> }
               </tr>
             </thead>
             <tbody>
@@ -70,7 +70,7 @@
                     </span>
                   </td>
                   <td class="asset-related-cell" [title]="asset.categoria.nombre">{{ asset.categoria.nombre }}</td>
-                  @if (isAdmin()) { <td class="action-cell">
+                  @if (canManageAssets()) { <td class="action-cell">
                     <div class="row-actions">
                       <div class="status-actions">
                         <button
@@ -128,7 +128,7 @@
   </section>
 </section>
 
-@if (isAdmin() && formModalOpen()) {
+@if (canManageAssets() && formModalOpen()) {
   <div class="asset-modal-backdrop">
     <div class="asset-modal-panel" role="dialog" aria-modal="true" aria-labelledby="asset-form-title" (click)="$event.stopPropagation()">
       <button class="asset-modal-close" type="button" aria-label="Close asset form" (click)="closeFormModal()">

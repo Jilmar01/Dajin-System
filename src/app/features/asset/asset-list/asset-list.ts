@@ -18,7 +18,7 @@ import { FormsModule } from '@angular/forms';
 export class AssetList implements OnInit {
   private readonly assetService = inject(AssetService);
   private readonly authService = inject(AuthService);
-  readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
+  readonly canManageAssets = computed(() => this.authService.isRol([Rol.ADMIN, Rol.GESTOR]));
   readonly AssetStatus = AssetStatus;
 
   assets$!: Observable<AssetResponse[]>;
@@ -39,13 +39,13 @@ export class AssetList implements OnInit {
   }
 
   openCreateModal(): void {
-    if (!this.isAdmin()) return;
+    if (!this.canManageAssets()) return;
     this.selectedAsset.set(null);
     this.formModalOpen.set(true);
   }
 
   openEditModal(asset: AssetResponse): void {
-    if (!this.isAdmin()) return;
+    if (!this.canManageAssets()) return;
     this.selectedAsset.set(asset);
     this.openStatusMenuId.set(null);
     this.formModalOpen.set(true);
@@ -123,7 +123,7 @@ export class AssetList implements OnInit {
   }
 
   changeAssetStatus(asset: AssetResponse, status: AssetStatus): void {
-    if (!this.isAdmin()) return;
+    if (!this.canManageAssets()) return;
     if (this.updatingStatusAssetId() !== null || asset.estado === status) {
       return;
     }
@@ -145,7 +145,7 @@ export class AssetList implements OnInit {
   }
 
   deleteAsset(asset: AssetResponse): void {
-    if (!this.isAdmin() || this.deletingAssetId() !== null) {
+    if (!this.canManageAssets() || this.deletingAssetId() !== null) {
       return;
     }
 
