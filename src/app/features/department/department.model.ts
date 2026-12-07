@@ -6,7 +6,6 @@ export interface DepartmentResponse {
     piso: string;
     presupuestoMaximo: number;
     valorActualActivos: number;
-    presupuestoDisponible: number;
     creado: string;
 }
 
@@ -17,5 +16,4 @@ export interface DepartmentRequest {
     piso: string;
     presupuestoMaximo: number;
     valorActualActivos: number;
-    presupuestoDisponible: number;
 }

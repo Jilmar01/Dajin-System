@@ -26,11 +26,7 @@
   width: 15%;
 }
 
-.departments-table .department-available-column {
-  width: 15%;
-}
-
-/*.departments-table .actions-column { width: 10%; }*/
+.departments-table .actions-column { width: 15%; }
 
 .department-cell {
   min-width: 0;
@@ -60,10 +56,6 @@
 .money-cell {
   color: var(--color-text-secondary);
   font-weight: 600;
-}
-
-.available-cell {
-  color: #16804a;
 }
 
 .department-modal-backdrop {

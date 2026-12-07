@@ -62,22 +62,23 @@ export class DepartmentForm implements OnChanges {
       piso: values.piso.trim(),
       presupuestoMaximo: values.presupuestoMaximo,
       valorActualActivos: this.department?.valorActualActivos ?? 0,
-      presupuestoDisponible: this.department
-        ? values.presupuestoMaximo - this.department.valorActualActivos
-        : values.presupuestoMaximo,
     };
 
     this.formError.set(null);
     this.isSubmitting.set(true);
   
-    this.departmentService.addDepartment(request)
+    const saveRequest = this.department
+      ? this.departmentService.updateDepartment(this.department.id, request)
+      : this.departmentService.addDepartment(request);
+
+    saveRequest
     .pipe(
       finalize(() => this.isSubmitting.set(false))
     )
     .subscribe({
       next: () => this.submitted.emit(request),
       error: (error: Error) => {
-        this.formError.set(error.message || 'Could not create the department');
+        this.formError.set(error.message || (this.department ? 'Could not update the department.' : 'Could not create the department.'));
       }
     });
   }

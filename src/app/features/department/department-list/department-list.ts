@@ -25,6 +25,7 @@ export class DepartmentList implements OnInit {
   readonly currentPage = signal(1);
   readonly formModalOpen = signal(false);
   readonly selectedDepartment = signal<DepartmentResponse | null>(null);
+  readonly deletingDepartmentId = signal<number | null>(null);
 
   ngOnInit(): void {
     this.getDepartments();
@@ -49,14 +50,37 @@ export class DepartmentList implements OnInit {
     this.formModalOpen.set(true);
   }
 
+  openEditModal(department: DepartmentResponse): void {
+    if (!this.isAdmin()) return;
+    this.selectedDepartment.set(department);
+    this.formModalOpen.set(true);
+  }
+
   closeFormModal(): void {
     this.formModalOpen.set(false);
     this.selectedDepartment.set(null);
   }
 
   onDepartmentSubmitted(): void {
+    this.error.set(null);
     this.closeFormModal();
     this.getDepartments();
+  }
+
+  deleteDepartment(department: DepartmentResponse): void {
+    if (!this.isAdmin() || this.deletingDepartmentId() !== null) return;
+
+    const confirmed = window.confirm(`Delete department "${department.nombre}"? This action cannot be undone.`);
+    if (!confirmed) return;
+
+    this.error.set(null);
+    this.deletingDepartmentId.set(department.id);
+    this.departmentService.deleteDepartment(department.id)
+      .pipe(finalize(() => this.deletingDepartmentId.set(null)))
+      .subscribe({
+        next: () => this.getDepartments(),
+        error: (err: Error) => this.error.set(err.message || 'Could not delete the department.'),
+      });
   }
 
   totalPages(totalRecords: number): number {

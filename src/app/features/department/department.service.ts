@@ -22,4 +22,14 @@ export class DepartmentService {
             .post<ActionResponse<DepartmentResponse>>(this.routeDepartment, department)
             .pipe(map((res) => res.results));
     }
+
+    updateDepartment(id: number, department: DepartmentRequest): Observable<DepartmentResponse> {
+        return this.httpClient
+            .put<ActionResponse<DepartmentResponse>>(`${this.routeDepartment}/${id}`, department)
+            .pipe(map((res) => res.results));
+    }
+
+    deleteDepartment(id: number): Observable<void> {
+        return this.httpClient.delete<void>(`${this.routeDepartment}/${id}`);
+    }
 }
