@@ -79,7 +79,7 @@ export class AssignmentList implements OnInit {
   statusLabel(status: AssignmentStatus): string {
     switch (status) {
       case AssignmentStatus.ACTIVE:
-        return 'Active';
+        return 'Assigned';
       case AssignmentStatus.RETURNED:
         return 'Returned';
       default:

@@ -1,13 +1,30 @@
 import { AssetResponse } from '../asset/asset.model';
-import { UserResponse } from '../user/user.model';
+import { Rol } from '../../models/rol';
 import { AssignmentStatus } from './assignment.status';
+
+export interface AssignmentEmployee {
+  id: number;
+  nombres: string;
+  apellidos: string;
+  departamento: string;
+  departamentoId: number;
+}
+
+export interface AssignmentManager {
+  id: number;
+  rol: Rol;
+  username: string;
+}
 
 export interface AssignmentResponse {
   id: number;
   activo: AssetResponse;
-  usuario: UserResponse;
+  empleado: AssignmentEmployee;
+  gestor: AssignmentManager;
   fechaAsignacion: string;
   fechaDevolucion: string | null;
+  esPrestamo: boolean;
+  fechaLimiteDevolucion: string | null;
   estadoAsignacion: AssignmentStatus;
   observaciones: string | null;
   creado: string;
