@@ -1,12 +1,13 @@
 :host { display: block; }
 
 .categories-table { min-width: 960px; }
-.categories-table .category-name-column { width: 18%; }
-.categories-table .category-code-column { width: 10%; }
-.categories-table .category-description-column { width: 45%; }
-.categories-table .category-life-column { width: 12%; }
-.categories-table .category-rate-column { width: 15%; }
-/*.categories-table .actions-column { width: 12%; }*/
+.categories-table .category-name-column { width: 16%; }
+.categories-table .category-code-column { width: 9%; }
+.categories-table .category-description-column { width: 30%; }
+.categories-table .category-life-column { width: 11%; }
+.categories-table .category-rate-column { width: 14%; }
+.categories-table .category-stock-column { width: 10%; }
+.categories-table .actions-column { width: 10%; }
 
 .category-cell { min-width: 0; }
 .category-name {

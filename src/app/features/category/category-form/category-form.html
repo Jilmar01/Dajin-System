@@ -48,6 +48,16 @@
           <span class="field-error">Depreciation rate is required.</span>
         }
       </label>
+
+      <label class="form-field">
+        <span>Minimum stock <span class="required-mark" aria-hidden="true">*</span></span>
+        <input type="number" formControlName="stockMinimo" min="0" step="1" required />
+        @if (form.controls.stockMinimo.touched && form.controls.stockMinimo.hasError('required')) {
+          <span class="field-error">Minimum stock is required.</span>
+        } @else if (form.controls.stockMinimo.touched && form.controls.stockMinimo.hasError('min')) {
+          <span class="field-error">Minimum stock cannot be negative.</span>
+        }
+      </label>
     </div>
 
     <footer class="form-actions">

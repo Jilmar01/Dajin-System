@@ -32,7 +32,8 @@
               <col class="category-description-column" />
               <col class="category-life-column" />
               <col class="category-rate-column" />
-              <col class="actions-column" />
+              <col class="category-stock-column" />
+              @if (isAdmin()) { <col class="actions-column" /> }
             </colgroup>
             <thead>
               <tr>
@@ -41,7 +42,8 @@
                 <th scope="col">Description</th>
                 <th scope="col">Useful life</th>
                 <th scope="col">Depreciation rate</th>
-                <!--<th scope="col" class="actions-heading">Actions</th>-->
+                <th scope="col">Minimum stock</th>
+                @if (isAdmin()) { <th scope="col" class="actions-heading">Actions</th> }
               </tr>
             </thead>
             <tbody>
@@ -56,11 +58,13 @@
                   <td class="category-description" [title]="category.descripcion">{{ category.descripcion }}</td>
                   <td>{{ category.vidaUtilAnios }} years</td>
                   <td class="rate-cell">{{ category.tasaDepreciacionAnual }}%</td>
-                  <!--<td class="action-cell">
+                  <td>{{ category.stockMinimo }}</td>
+                  @if (isAdmin()) { <td class="action-cell">
                     <div class="row-actions">
                       <button
                         class="icon-button icon-button-edit"
                         type="button"
+                        [disabled]="deletingCategoryId() !== null"
                         (click)="openEditModal(category)"
                         [attr.aria-label]="'Edit category ' + category.nombre"
                         [title]="'Edit category ' + category.nombre"
@@ -72,6 +76,8 @@
                       <button
                         class="icon-button icon-button-delete"
                         type="button"
+                        [disabled]="deletingCategoryId() !== null"
+                        (click)="deleteCategory(category)"
                         [attr.aria-label]="'Delete category ' + category.nombre"
                         [title]="'Delete category ' + category.nombre"
                       >
@@ -80,7 +86,7 @@
                         </svg>
                       </button>
                     </div>
-                  </td>-->
+                  </td> }
                 </tr>
               }
             </tbody>

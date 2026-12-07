@@ -28,4 +28,8 @@ export class CategoryService {
             .pipe(map((res) => res.results));
     }
 
+    deleteCategory(id: number): Observable<void> {
+        return this.httpClient.delete<void>(`${this.routeCategory}/${id}`);
+    }
+
 }

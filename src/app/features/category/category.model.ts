@@ -5,6 +5,7 @@ export interface CategoryResponse {
   descripcion: string;
   vidaUtilAnios: number;
   tasaDepreciacionAnual: number;
+  stockMinimo: number;
   creado: string;
 }
 
@@ -14,4 +15,5 @@ export interface CategoryRequest {
   descripcion: string;
   vidaUtilAnios: number;
   tasaDepreciacionAnual: number;
+  stockMinimo: number;
 }

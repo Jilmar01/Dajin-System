@@ -29,6 +29,7 @@ export class CategoryForm implements OnChanges {
     descripcion: new FormControl('', { nonNullable: true }),
     vidaUtilAnios: new FormControl<number | null>(null, Validators.required),
     tasaDepreciacionAnual: new FormControl<number | null>(null, Validators.required),
+    stockMinimo: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
   });
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -43,6 +44,7 @@ export class CategoryForm implements OnChanges {
         descripcion: this.category.descripcion,
         vidaUtilAnios: this.category.vidaUtilAnios,
         tasaDepreciacionAnual: this.category.tasaDepreciacionAnual,
+        stockMinimo: this.category.stockMinimo,
       });
       return;
     }
@@ -53,6 +55,7 @@ export class CategoryForm implements OnChanges {
       descripcion: '',
       vidaUtilAnios: null,
       tasaDepreciacionAnual: null,
+      stockMinimo: null,
     });
   }
 
@@ -63,7 +66,7 @@ export class CategoryForm implements OnChanges {
     }
 
     const values = this.form.getRawValue();
-    if (values.vidaUtilAnios === null || values.tasaDepreciacionAnual === null) return;
+    if (values.vidaUtilAnios === null || values.tasaDepreciacionAnual === null || values.stockMinimo === null) return;
 
     const request: CategoryRequest = {
       codigo: values.codigo.trim(),
@@ -71,6 +74,7 @@ export class CategoryForm implements OnChanges {
       descripcion: values.descripcion.trim(),
       vidaUtilAnios: values.vidaUtilAnios,
       tasaDepreciacionAnual: values.tasaDepreciacionAnual,
+      stockMinimo: values.stockMinimo,
     };
 
     this.formError.set(null);

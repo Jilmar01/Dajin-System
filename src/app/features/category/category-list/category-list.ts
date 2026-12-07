@@ -23,6 +23,7 @@ export class CategoryList implements OnInit {
   error = signal<string | null>(null);
   readonly formModalOpen = signal(false);
   readonly selectedCategory = signal<CategoryResponse | null>(null);
+  readonly deletingCategoryId = signal<number | null>(null);
   readonly pageSize = 5;
   readonly currentPage = signal(1);
 
@@ -51,6 +52,22 @@ export class CategoryList implements OnInit {
     this.error.set(null);
     this.closeFormModal();
     this.getCategories();
+  }
+
+  deleteCategory(category: CategoryResponse): void {
+    if (!this.isAdmin() || this.deletingCategoryId() !== null) return;
+
+    const confirmed = window.confirm(`Delete category "${category.nombre}"? This action cannot be undone.`);
+    if (!confirmed) return;
+
+    this.error.set(null);
+    this.deletingCategoryId.set(category.id);
+    this.categoryService.deleteCategory(category.id)
+      .pipe(finalize(() => this.deletingCategoryId.set(null)))
+      .subscribe({
+        next: () => this.getCategories(),
+        error: (err: Error) => this.error.set(err.message || 'Could not delete the category.'),
+      });
   }
 
   getCategories(): void {
