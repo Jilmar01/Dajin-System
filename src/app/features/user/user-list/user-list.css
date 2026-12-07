@@ -3,19 +3,33 @@
 }
 
 .users-table {
-  min-width: 560px;
+  min-width: 760px;
 }
 
 .users-table .user-name-column {
-  width: 45%;
+  width: 28%;
+}
+
+.users-table .user-email-column {
+  width: 28%;
 }
 
 .users-table .user-role-column {
-  width: 25%;
+  width: 14%;
 }
 
 .users-table .user-status-column {
-  width: 30%;
+  width: 15%;
+}
+
+.users-table .actions-column {
+  width: 15%;
+}
+
+.user-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-cell {

@@ -88,6 +88,12 @@
   font-weight: 500;
 }
 
+.field-hint {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .form-actions {
   display: flex;
   justify-content: flex-end;

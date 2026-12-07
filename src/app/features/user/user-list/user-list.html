@@ -28,16 +28,18 @@
           <table class="users-table">
             <colgroup>
               <col class="user-name-column" />
+              <col class="user-email-column" />
               <col class="user-role-column" />
               <col class="user-status-column" />
-              <!--<col class="actions-column" />-->
+              @if (isAdmin()) { <col class="actions-column" /> }
             </colgroup>
             <thead>
               <tr>
                 <th scope="col">User</th>
+                <th scope="col">Email</th>
                 <th scope="col">Role</th>
                 <th scope="col">Status</th>
-                <!--<th scope="col" class="actions-heading">Actions</th>-->
+                @if (isAdmin()) { <th scope="col" class="actions-heading">Actions</th> }
               </tr>
             </thead>
             <tbody>
@@ -49,6 +51,7 @@
                       <span class="username" [title]="user.username">{{ user.username }}</span>
                     </div>
                   </td>
+                  <td class="user-email" [title]="user.email">{{ user.email }}</td>
                   <td><span class="role-badge">{{ user.rol }}</span></td>
                   <td>
                     <span class="status" [class.status-active]="user.activo" [class.status-inactive]="!user.activo">
@@ -56,11 +59,13 @@
                       {{ user.activo ? 'Active' : 'Inactive' }}
                     </span>
                   </td>
-                  <!--<td class="action-cell">
+                  @if (isAdmin()) { <td class="action-cell">
                     <div class="row-actions">
                       <button
                         class="icon-button icon-button-edit"
                         type="button"
+                        [disabled]="deletingUserId() !== null"
+                        (click)="openEditModal(user)"
                         [attr.aria-label]="'Edit user ' + user.username"
                         [title]="'Edit user ' + user.username"
                       >
@@ -71,6 +76,8 @@
                       <button
                         class="icon-button icon-button-delete"
                         type="button"
+                        [disabled]="deletingUserId() !== null"
+                        (click)="deleteUser(user)"
                         [attr.aria-label]="'Delete user ' + user.username"
                         [title]="'Delete user ' + user.username"
                       >
@@ -79,7 +86,7 @@
                         </svg>
                       </button>
                     </div>
-                  </td>-->
+                  </td> }
                 </tr>
               }
             </tbody>
@@ -128,7 +135,7 @@
       <button class="user-modal-close" type="button" aria-label="Close user form" (click)="closeFormModal()">
         <span aria-hidden="true">&times;</span>
       </button>
-      <app-user-form (cancelled)="closeFormModal()" (submitted)="onUserSubmitted()" />
+      <app-user-form [user]="selectedUser()" (cancelled)="closeFormModal()" (submitted)="onUserSubmitted()" />
     </div>
   </div>
 }

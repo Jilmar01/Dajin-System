@@ -21,4 +21,14 @@ export class UserService {
             .pipe(map((res) => res.results));
     }
 
+    updateUser(id: number, user: UserRequest): Observable<UserResponse> {
+        return this.httpCliente
+            .put<ActionResponse<UserResponse>>(`${environment.apiURL}/usuarios/${id}`, user)
+            .pipe(map((res) => res.results));
+    }
+
+    deleteUser(id: number): Observable<void> {
+        return this.httpCliente.delete<void>(`${environment.apiURL}/usuarios/${id}`);
+    }
+
 }

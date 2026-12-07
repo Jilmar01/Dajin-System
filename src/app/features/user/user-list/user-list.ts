@@ -24,6 +24,8 @@ export class UserList implements OnInit {
   readonly pageSize = 5;
   readonly currentPage = signal(1);
   readonly formModalOpen = signal(false);
+  readonly selectedUser = signal<UserResponse | null>(null);
+  readonly deletingUserId = signal<number | null>(null);
 
   ngOnInit(): void {
     this.getUsers();
@@ -43,16 +45,40 @@ export class UserList implements OnInit {
 
   openCreateModal(): void {
     if (!this.isAdmin()) return;
+    this.selectedUser.set(null);
+    this.formModalOpen.set(true);
+  }
+
+  openEditModal(user: UserResponse): void {
+    if (!this.isAdmin()) return;
+    this.selectedUser.set(user);
     this.formModalOpen.set(true);
   }
 
   closeFormModal(): void {
     this.formModalOpen.set(false);
+    this.selectedUser.set(null);
   }
 
   onUserSubmitted(): void {
     this.closeFormModal();
     this.getUsers();
+  }
+
+  deleteUser(user: UserResponse): void {
+    if (!this.isAdmin() || this.deletingUserId() !== null) return;
+
+    const confirmed = window.confirm(`Delete user "${user.username}"? This action cannot be undone.`);
+    if (!confirmed) return;
+
+    this.error.set(null);
+    this.deletingUserId.set(user.id);
+    this.userService.deleteUser(user.id)
+      .pipe(finalize(() => this.deletingUserId.set(null)))
+      .subscribe({
+        next: () => this.getUsers(),
+        error: (err: Error) => this.error.set(err.message || 'Could not delete the user.'),
+      });
   }
 
   totalPages(totalUsers: number): number {

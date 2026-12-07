@@ -1,8 +1,8 @@
 <section class="user-form-page" aria-labelledby="user-form-title">
   <header class="form-header">
     <div>
-      <h1 id="user-form-title">Create User</h1>
-      <p>Enter the account details and assign a role.</p>
+      <h1 id="user-form-title">{{ user ? 'Edit User' : 'Create User' }}</h1>
+      <p>{{ user ? 'Update the account details and role.' : 'Enter the account details and assign a role.' }}</p>
     </div>
   </header>
 
@@ -21,8 +21,19 @@
       </label>
 
       <label class="form-field">
-        <span>Password <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="password" formControlName="password" autocomplete="new-password" required />
+        <span>Email <span class="required-mark" aria-hidden="true">*</span></span>
+        <input type="email" formControlName="email" autocomplete="email" required />
+        @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+          <span class="field-error">Email is required.</span>
+        } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+          <span class="field-error">Enter a valid email address.</span>
+        }
+      </label>
+
+      <label class="form-field">
+        <span>Password @if (!user) { <span class="required-mark" aria-hidden="true">*</span> }</span>
+        <input type="password" formControlName="password" autocomplete="new-password" [required]="!user" />
+        @if (user) { <span class="field-hint">Leave blank to keep the current password.</span> }
         @if (form.controls.password.touched && form.controls.password.hasError('required')) {
           <span class="field-error">Password is required.</span>
         }
@@ -41,7 +52,7 @@
     <footer class="form-actions">
       <button class="button button-secondary" type="button" [disabled]="isSubmitting()" (click)="cancelled.emit()">Cancel</button>
       <button class="button button-primary" type="submit" [disabled]="isSubmitting()">
-        {{ isSubmitting() ? 'Creating...' : 'Create User' }}
+        {{ isSubmitting() ? (user ? 'Saving...' : 'Creating...') : (user ? 'Save Changes' : 'Create User') }}
       </button>
     </footer>
   </form>
