@@ -26,6 +26,13 @@ export const routes: Routes = [
         loadChildren: () => import('./features/user/user.routes').then((r) => r.USER_ROUTES),
       },
       {
+        path: 'employees',
+        canActivate: [roleGuard],
+        data: { roles: [Rol.ADMIN, Rol.GESTOR] },
+        loadChildren: () =>
+          import('./features/employee/employee.routes').then((r) => r.EMPLOYEE_ROUTES),
+      },
+      {
         path: 'categories',
         canActivate: [roleGuard],
         data: { roles: [Rol.ADMIN, Rol.GESTOR] },

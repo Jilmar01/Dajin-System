@@ -1,0 +1,72 @@
+<section class="employee-form-page" aria-labelledby="employee-form-title">
+  <header class="form-header">
+    <div>
+      <h1 id="employee-form-title">{{ employee ? 'Edit Employee' : 'Create Employee' }}</h1>
+      <p>{{ employee ? 'Update the employee details below.' : 'Enter the new employee details.' }}</p>
+    </div>
+  </header>
+
+  @if (formError() || departmentError()) {
+    <div class="form-error" role="alert">{{ formError() || departmentError() }}</div>
+  }
+
+  @if (isLoadingDepartments()) {
+    <p class="options-message" role="status">Loading departments...</p>
+  } @else {
+    <form class="employee-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <label class="form-field">
+          <span>National ID <span class="required-mark" aria-hidden="true">*</span></span>
+          <input type="text" formControlName="cedula" autocomplete="off" required />
+          @if (form.controls.cedula.touched && form.controls.cedula.hasError('required')) {
+            <span class="field-error">National ID is required.</span>
+          }
+        </label>
+
+        <label class="form-field">
+          <span>First names <span class="required-mark" aria-hidden="true">*</span></span>
+          <input type="text" formControlName="nombres" autocomplete="given-name" required />
+          @if (form.controls.nombres.touched && form.controls.nombres.hasError('required')) {
+            <span class="field-error">First names are required.</span>
+          }
+        </label>
+
+        <label class="form-field">
+          <span>Last names <span class="required-mark" aria-hidden="true">*</span></span>
+          <input type="text" formControlName="apellidos" autocomplete="family-name" required />
+          @if (form.controls.apellidos.touched && form.controls.apellidos.hasError('required')) {
+            <span class="field-error">Last names are required.</span>
+          }
+        </label>
+
+        <label class="form-field">
+          <span>Position</span>
+          <input type="text" formControlName="cargo" autocomplete="organization-title" />
+        </label>
+
+        <label class="form-field">
+          <span>Department <span class="required-mark" aria-hidden="true">*</span></span>
+          <select formControlName="departamentoId" required>
+            <option [ngValue]="null" disabled>Select a department</option>
+            @for (department of departments(); track department.id) {
+              <option [ngValue]="department.id">{{ department.nombre }} ({{ department.codigo }})</option>
+            }
+          </select>
+          @if (form.controls.departamentoId.touched && form.controls.departamentoId.hasError('required')) {
+            <span class="field-error">Select a department.</span>
+          }
+          @if (departments().length === 0) {
+            <span class="field-error">No departments are available.</span>
+          }
+        </label>
+      </div>
+
+      <footer class="form-actions">
+        <button class="button button-secondary" type="button" [disabled]="isSubmitting()" (click)="cancelled.emit()">Cancel</button>
+        <button class="button button-primary" type="submit" [disabled]="isSubmitting() || departments().length === 0">
+          {{ isSubmitting() ? 'Saving...' : (employee ? 'Save Changes' : 'Create Employee') }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

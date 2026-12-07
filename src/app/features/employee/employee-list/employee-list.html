@@ -1,0 +1,135 @@
+<section class="management-list" aria-labelledby="employees-title">
+  <header class="page-header">
+    <div>
+      <h1 id="employees-title">Employees</h1>
+      <p class="page-description">{{ isAdmin() ? 'Manage employee records and department assignments.' : 'View the employee directory.' }}</p>
+    </div>
+
+    @if (isAdmin()) {
+      <div class="toolbar" aria-label="Employee actions">
+        <button class="button button-primary" type="button" (click)="openCreateModal()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          Add Employee
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (error()) {
+    <div class="state-message state-error" role="alert">{{ error() }}</div>
+  }
+
+  <section class="table-card" aria-label="Employee list">
+    @if (isAdmin()) {
+      @if (adminEmployees$ | async; as employees) {
+      @if (employees.length > 0) {
+        <div class="table-scroll">
+          <table class="employees-table admin-table">
+            <colgroup>
+              <col class="employee-name-column" /><col class="employee-id-column" />
+              <col class="employee-position-column" /><col class="employee-department-column" />
+              <col class="employee-status-column" /><col class="actions-column" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Employee</th>
+                <th scope="col">National ID</th>
+                <th scope="col">Position</th>
+                <th scope="col">Department</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="actions-heading">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (employee of employees.slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track employee.id) {
+                <tr>
+                  <td>
+                    <div class="employee-cell">
+                      <span class="avatar" aria-hidden="true">{{ employee.nombres.charAt(0).toUpperCase() }}</span>
+                      <span class="employee-name" [title]="employee.nombres + ' ' + employee.apellidos">
+                        {{ employee.nombres }} {{ employee.apellidos }}
+                      </span>
+                    </div>
+                  </td>
+                  <td><span class="role-badge">{{ employee.cedula }}</span></td>
+                  <td class="employee-position" [title]="employee.cargo">{{ employee.cargo }}</td>
+                  <td class="employee-department" [title]="employee.departamento.nombre">{{ employee.departamento.nombre }}</td>
+                  <td>
+                    <span class="employee-status" [class.employee-status-active]="employee.activo" [class.employee-status-inactive]="!employee.activo">
+                      <span class="status-dot" aria-hidden="true"></span>{{ employee.activo ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+                  <td class="action-cell">
+                    <div class="row-actions">
+                      <button class="icon-button icon-button-edit" type="button" [disabled]="deletingEmployeeId() !== null" (click)="openEditModal(employee)" [attr.aria-label]="'Edit employee ' + employee.nombres + ' ' + employee.apellidos" [title]="'Edit employee ' + employee.nombres + ' ' + employee.apellidos">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.12 2.12 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                      </button>
+                      <button class="icon-button icon-button-delete" type="button" [disabled]="deletingEmployeeId() !== null" (click)="deleteEmployee(employee)" [attr.aria-label]="'Delete employee ' + employee.nombres + ' ' + employee.apellidos" [title]="'Delete employee ' + employee.nombres + ' ' + employee.apellidos">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <nav class="pagination" aria-label="Employee pagination">
+          <span>Showing {{ firstVisibleEmployee(employees.length) }}–{{ lastVisibleEmployee(employees.length) }} of {{ employees.length }} employees</span>
+          <div class="pagination-controls">
+            <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, employees.length)">Previous</button>
+            <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages(employees.length) }}</span>
+            <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(employees.length)" (click)="changePage(currentPage() + 1, employees.length)">Next</button>
+          </div>
+        </nav>
+      } @else {
+        <div class="state-message">No employees found.</div>
+      }
+      }
+    } @else {
+      @if (directoryEmployees$ | async; as employees) {
+        @if (employees.length > 0) {
+          <div class="table-scroll">
+            <table class="employees-table">
+              <colgroup><col class="employee-name-column" /><col class="employee-department-column" /><col class="employee-status-column" /></colgroup>
+              <thead><tr><th scope="col">Employee</th><th scope="col">Department</th><th scope="col">Status</th></tr></thead>
+              <tbody>
+                @for (employee of employees.slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track employee.id) {
+                  <tr>
+                    <td><div class="employee-cell"><span class="avatar" aria-hidden="true">{{ employee.nombres.charAt(0).toUpperCase() }}</span><span class="employee-name" [title]="employee.nombres + ' ' + employee.apellidos">{{ employee.nombres }} {{ employee.apellidos }}</span></div></td>
+                    <td class="employee-department" [title]="employee.departamento">{{ employee.departamento }}</td>
+                    <td><span class="employee-status employee-status-active"><span class="status-dot" aria-hidden="true"></span>Active</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <nav class="pagination" aria-label="Employee pagination">
+            <span>Showing {{ firstVisibleEmployee(employees.length) }}–{{ lastVisibleEmployee(employees.length) }} of {{ employees.length }} employees</span>
+            <div class="pagination-controls">
+              <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, employees.length)">Previous</button>
+              <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages(employees.length) }}</span>
+              <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(employees.length)" (click)="changePage(currentPage() + 1, employees.length)">Next</button>
+            </div>
+          </nav>
+        } @else {
+          <div class="state-message">No employees found.</div>
+        }
+      }
+    }
+  </section>
+</section>
+
+@if (isAdmin() && formModalOpen()) {
+  <div class="employee-modal-backdrop" (click)="closeFormModal()">
+    <div class="employee-modal-panel" role="dialog" aria-modal="true" aria-labelledby="employee-form-title" (click)="$event.stopPropagation()">
+      <button class="employee-modal-close" type="button" aria-label="Close employee form" (click)="closeFormModal()">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <app-employee-form [employee]="selectedEmployee()" (cancelled)="closeFormModal()" (submitted)="onEmployeeSubmitted()" />
+    </div>
+  </div>
+}
