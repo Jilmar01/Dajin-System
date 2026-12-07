@@ -22,15 +22,21 @@ export class AssignmentService {
       .pipe(map((res) => res.results));
   }
 
+  getMyAssignments(): Observable<AssignmentResponse[]> {
+    return this.httpClient
+      .get<ActionResponse<AssignmentResponse[]>>(`${this.routeAssignments}/mis`)
+      .pipe(map((res) => res.results));
+  }
+
   getAssignmentsByAsset(assetId: number): Observable<AssignmentResponse[]> {
     return this.httpClient
       .get<ActionResponse<AssignmentResponse[]>>(`${this.routeAssignments}/activo/${assetId}`)
       .pipe(map((res) => res.results));
   }
 
-  getAssignmentsByUser(userId: number): Observable<AssignmentResponse[]> {
+  getAssignmentsByEmployee(employeeId: number): Observable<AssignmentResponse[]> {
     return this.httpClient
-      .get<ActionResponse<AssignmentResponse[]>>(`${this.routeAssignments}/usuario/${userId}`)
+      .get<ActionResponse<AssignmentResponse[]>>(`${this.routeAssignments}/empleado/${employeeId}`)
       .pipe(map((res) => res.results));
   }
 

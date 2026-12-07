@@ -1,12 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, EventEmitter, inject, OnInit, Output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize, forkJoin } from 'rxjs';
+import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { AssetResponse } from '../../asset/asset.model';
 import { AssetService } from '../../asset/asset.service';
 import { AssetStatus } from '../../asset/asset.status';
-import { UserResponse } from '../../user/user.model';
-import { UserService } from '../../user/user.service';
+import { EmployeeDirectoryEntry } from '../../employee/employee.model';
+import { EmployeeService } from '../../employee/employee.service';
 import { AssignmentRequest } from '../assignment.model';
 import { AssignmentService } from '../assignment.service';
 
@@ -19,7 +19,7 @@ import { AssignmentService } from '../assignment.service';
 export class AssignmentForm implements OnInit {
   private readonly assignmentService = inject(AssignmentService);
   private readonly assetService = inject(AssetService);
-  private readonly userService = inject(UserService);
+  private readonly employeeService = inject(EmployeeService);
 
   @Output() submitted = new EventEmitter<AssignmentRequest>();
   @Output() cancelled = new EventEmitter<void>();
@@ -27,20 +27,32 @@ export class AssignmentForm implements OnInit {
   readonly isSubmitting = signal(false);
   readonly isLoadingOptions = signal(true);
   readonly formError = signal<string | null>(null);
+  readonly assetOptionsError = signal<string | null>(null);
+  readonly employeeOptionsError = signal<string | null>(null);
   readonly availableAssets = signal<AssetResponse[]>([]);
-  readonly users = signal<UserResponse[]>([]);
+  readonly employees = signal<EmployeeDirectoryEntry[]>([]);
 
   readonly form = new FormGroup({
     activoId: new FormControl<number | null>(null, Validators.required),
-    usuarioId: new FormControl<number | null>(null, Validators.required),
+    empleadoId: new FormControl<number | null>(null, Validators.required),
     fechaAsignacion: new FormControl(this.todayIsoDate(), { nonNullable: true }),
     observaciones: new FormControl('', { nonNullable: true }),
   });
 
   ngOnInit(): void {
     forkJoin({
-      assets: this.assetService.getAssets(),
-      users: this.userService.getUsers(),
+      assets: this.assetService.getAssets().pipe(
+        catchError((error) => {
+          this.assetOptionsError.set(this.errorText(error, 'Could not load available assets.'));
+          return of([] as AssetResponse[]);
+        }),
+      ),
+      employees: this.employeeService.getEmployeeDirectory().pipe(
+        catchError((error) => {
+          this.employeeOptionsError.set(this.errorText(error, 'Could not load employees.'));
+          return of([] as EmployeeDirectoryEntry[]);
+        }),
+      ),
     })
       .pipe(finalize(() => this.isLoadingOptions.set(false)))
       .subscribe({
@@ -49,10 +61,8 @@ export class AssignmentForm implements OnInit {
           this.availableAssets.set(
             options.assets.filter((asset) => asset.estado === AssetStatus.AVAILABLE),
           );
-          this.users.set(options.users);
+          this.employees.set(options.employees);
         },
-        error: (error) =>
-          this.formError.set(this.errorText(error, 'Could not load available assets and users.')),
       });
   }
 
@@ -63,13 +73,13 @@ export class AssignmentForm implements OnInit {
     }
 
     const values = this.form.getRawValue();
-    if (values.activoId === null || values.usuarioId === null) {
+    if (values.activoId === null || values.empleadoId === null) {
       return;
     }
 
     const request: AssignmentRequest = {
       activoId: Number(values.activoId),
-      usuarioId: Number(values.usuarioId),
+      empleadoId: Number(values.empleadoId),
       ...(values.fechaAsignacion ? { fechaAsignacion: values.fechaAsignacion } : {}),
       ...(values.observaciones.trim() ? { observaciones: values.observaciones.trim() } : {}),
     };

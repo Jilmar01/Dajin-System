@@ -19,7 +19,7 @@ export class AssignmentList implements OnInit {
   private readonly assignmentService = inject(AssignmentService);
   private readonly authService = inject(AuthService);
   readonly AssignmentStatus = AssignmentStatus;
-  readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]))
+  readonly canManageAssignments = computed(() => this.authService.isRol([Rol.ADMIN, Rol.GESTOR]));
 
   assignments$!: Observable<AssignmentResponse[]>;
   loading = signal<boolean>(false);
@@ -34,7 +34,7 @@ export class AssignmentList implements OnInit {
   }
 
   openCreateModal(): void {
-    if (!this.isAdmin()) return;
+    if (!this.canManageAssignments()) return;
     this.formModalOpen.set(true);
   }
 
@@ -51,7 +51,11 @@ export class AssignmentList implements OnInit {
     this.currentPage.set(1);
     this.error.set(null);
     this.loading.set(true);
-    this.assignments$ = this.assignmentService.getAssignments().pipe(
+    const assignmentsRequest = this.canManageAssignments()
+      ? this.assignmentService.getAssignments()
+      : this.assignmentService.getMyAssignments();
+
+    this.assignments$ = assignmentsRequest.pipe(
       catchError((err) => {
         this.error.set(this.errorText(err, 'Could not load assignments.'));
         return of([]);

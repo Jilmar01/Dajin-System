@@ -5,7 +5,7 @@
       <p class="page-description">Track assigned assets, custodians, and returns.</p>
     </div>
 
-    @if (isAdmin()) {
+    @if (canManageAssignments()) {
       <div class="toolbar" aria-label="Assignment actions">
         <button class="button button-primary" type="button" (click)="openCreateModal()">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -34,7 +34,7 @@
               <col class="assignment-date-column" />
               <col class="assignment-status-column" />
               <col class="assignment-observations-column" />
-              @if (isAdmin()) { <col class="actions-column" /> }
+              @if (canManageAssignments()) { <col class="actions-column" /> }
             </colgroup>
             <thead>
               <tr>
@@ -45,7 +45,7 @@
                 <th scope="col">Return date</th>
                 <th scope="col">Status</th>
                 <th scope="col">Observations</th>
-                @if (isAdmin()) { <th scope="col" class="actions-heading">Actions</th> }
+                @if (canManageAssignments()) { <th scope="col" class="actions-heading">Actions</th> }
               </tr>
             </thead>
             <tbody>
@@ -71,7 +71,7 @@
                     </span>
                   </td>
                   <td class="observations-cell" [title]="assignment.observaciones || ''">{{ assignment.observaciones || '—' }}</td>
-                  @if (isAdmin()) {
+                  @if (canManageAssignments()) {
                     <td class="action-cell">
                       @if (assignment.estadoAsignacion === AssignmentStatus.ACTIVE) {
                         <button class="return-button" type="button" [disabled]="returningAssignmentId() === assignment.id" (click)="returnAsset(assignment)">
@@ -103,7 +103,7 @@
   </section>
 </section>
 
-@if (isAdmin() && formModalOpen()) {
+@if (canManageAssignments() && formModalOpen()) {
   <div class="assignment-modal-backdrop" (click)="closeFormModal()">
     <div class="assignment-modal-panel" role="dialog" aria-modal="true" aria-labelledby="assignment-form-title" (click)="$event.stopPropagation()">
       <button class="assignment-modal-close" type="button" aria-label="Close assignment form" (click)="closeFormModal()">
