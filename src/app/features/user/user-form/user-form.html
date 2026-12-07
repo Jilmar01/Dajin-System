@@ -2,7 +2,7 @@
   <header class="form-header">
     <div>
       <h1 id="user-form-title">{{ user ? 'Edit User' : 'Create User' }}</h1>
-      <p>{{ user ? 'Update the account details and role.' : 'Enter the account details and assign a role.' }}</p>
+      <p>{{ user ? 'Update the account details, role, and employee link.' : 'Enter the account details and assign a role.' }}</p>
     </div>
   </header>
 
@@ -41,17 +41,39 @@
 
       <label class="form-field">
         <span>Role <span class="required-mark" aria-hidden="true">*</span></span>
-        <select formControlName="rol" required>
+        <select formControlName="rol" (change)="onRoleChange()" required>
           @for (role of roles; track role) {
             <option [value]="role">{{ role }}</option>
           }
         </select>
       </label>
+
+      @if (isEmployeeRole()) {
+        <label class="form-field">
+          <span>Employee <span class="required-mark" aria-hidden="true">*</span></span>
+          <select formControlName="empleadoId" required>
+            <option [ngValue]="null" disabled>Select an employee</option>
+            @for (employee of employees(); track employee.id) {
+              <option [ngValue]="employee.id">{{ employee.nombres }} {{ employee.apellidos }} ({{ employee.cedula }})</option>
+            }
+          </select>
+          @if (form.controls.empleadoId.touched && form.controls.empleadoId.hasError('required')) {
+            <span class="field-error">Select an employee for this account.</span>
+          }
+          @if (employeeLoadError()) {
+            <span class="field-error">{{ employeeLoadError() }}</span>
+          } @else if (isLoadingEmployees()) {
+            <span class="field-hint">Loading employees...</span>
+          } @else if (employees().length === 0) {
+            <span class="field-error">No employees are available.</span>
+          }
+        </label>
+      }
     </div>
 
     <footer class="form-actions">
       <button class="button button-secondary" type="button" [disabled]="isSubmitting()" (click)="cancelled.emit()">Cancel</button>
-      <button class="button button-primary" type="submit" [disabled]="isSubmitting()">
+      <button class="button button-primary" type="submit" [disabled]="isSubmitting() || (isEmployeeRole() && (isLoadingEmployees() || employees().length === 0))">
         {{ isSubmitting() ? (user ? 'Saving...' : 'Creating...') : (user ? 'Save Changes' : 'Create User') }}
       </button>
     </footer>

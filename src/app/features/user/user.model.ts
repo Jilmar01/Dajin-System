@@ -6,6 +6,7 @@ export interface UserResponse {
     email: string,
     rol: Rol,
     activo: boolean,
+    empleadoId?: number | null,
     creado?: string
 }
 
@@ -13,5 +14,6 @@ export interface UserRequest {
     username: string,
     email: string,
     password?: string,
-    rol: Rol
+    rol: Rol,
+    empleadoId?: number | null
 }

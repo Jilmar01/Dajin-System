@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, inject, Input, OnChanges, Output, signal, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, signal, SimpleChanges } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { Rol } from '../../../models/rol';
 import { UserRequest, UserResponse } from '../user.model';
 import { UserService } from '../user.service';
+import { EmployeeResponse } from '../../employee/employee.model';
+import { EmployeeService } from '../../employee/employee.service';
 
 @Component({
   selector: 'app-user-form',
@@ -12,8 +14,9 @@ import { UserService } from '../user.service';
   templateUrl: './user-form.html',
   styleUrl: './user-form.css',
 })
-export class UserForm implements OnChanges {
+export class UserForm implements OnChanges, OnInit {
   private readonly userService = inject(UserService);
+  private readonly employeeService = inject(EmployeeService);
 
   @Output() submitted = new EventEmitter<UserRequest>();
   @Output() cancelled = new EventEmitter<void>();
@@ -22,13 +25,27 @@ export class UserForm implements OnChanges {
   readonly isSubmitting = signal(false);
   readonly formError = signal<string | null>(null);
   readonly roles = Object.values(Rol);
+  readonly Rol = Rol;
+  readonly employees = signal<EmployeeResponse[]>([]);
+  readonly isLoadingEmployees = signal(false);
+  readonly employeeLoadError = signal<string | null>(null);
 
   readonly form = new FormGroup({
     username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     rol: new FormControl<Rol>(Rol.EMPLEADO, { nonNullable: true, validators: [Validators.required] }),
+    empleadoId: new FormControl<number | null>(null),
   });
+
+  ngOnInit(): void {
+    this.syncEmployeeLinkValidation();
+    this.isLoadingEmployees.set(true);
+    this.employeeService.getEmployees().pipe(finalize(() => this.isLoadingEmployees.set(false))).subscribe({
+      next: (employees) => this.employees.set(employees),
+      error: (error: Error) => this.employeeLoadError.set(error.message || 'Could not load employees.'),
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes['user']) return;
@@ -41,7 +58,17 @@ export class UserForm implements OnChanges {
       email: this.user?.email ?? '',
       password: '',
       rol: this.user?.rol ?? Rol.EMPLEADO,
+      empleadoId: this.user?.empleadoId ?? null,
     });
+    this.syncEmployeeLinkValidation();
+  }
+
+  onRoleChange(): void {
+    this.syncEmployeeLinkValidation();
+  }
+
+  isEmployeeRole(): boolean {
+    return this.form.controls.rol.value === Rol.EMPLEADO;
   }
 
   submit(): void {
@@ -56,6 +83,7 @@ export class UserForm implements OnChanges {
       username: values.username.trim(),
       email: values.email.trim(),
       rol: values.rol,
+      empleadoId: values.rol === Rol.EMPLEADO ? values.empleadoId : null,
       ...(password ? { password } : {}),
     };
 
@@ -76,5 +104,17 @@ export class UserForm implements OnChanges {
           this.formError.set(error.message || (this.user ? 'Could not update the user.' : 'Could not create the user.'));
         }
       });
+  }
+
+  private syncEmployeeLinkValidation(): void {
+    const employeeControl = this.form.controls.empleadoId;
+    if (this.isEmployeeRole()) {
+      employeeControl.setValidators([Validators.required]);
+    } else {
+      employeeControl.clearValidators();
+      employeeControl.setValue(null, { emitEvent: false });
+      this.employeeLoadError.set(null);
+    }
+    employeeControl.updateValueAndValidity({ emitEvent: false });
   }
 }
