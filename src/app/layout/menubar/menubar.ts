@@ -1,7 +1,9 @@
-import { Component, computed, ElementRef, HostListener, inject } from '@angular/core';
+import { Component, computed, ElementRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { Rol } from '../../models/rol';
+import { UserService } from '../../features/user/user.service';
+import { UserResponse } from '../../features/user/user.model';
 
 interface NavigationItem {
   label: string;
@@ -19,8 +21,9 @@ interface NavigationItem {
   styleUrl: './menubar.css',
   templateUrl: './menubar.html',
 })
-export class Menubar {
+export class Menubar implements OnInit {
   private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly session = this.authService.userSession;
@@ -31,6 +34,7 @@ export class Menubar {
     { label: 'Assets', route: '/assets', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
     { label: 'Categories', route: '/categories', roles: [Rol.ADMIN, Rol.GESTOR] },
     { label: 'Departments', route: '/departments', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Employees', route: '/employees', roles: [Rol.ADMIN, Rol.GESTOR] },
     { label: 'Users', route: '/users', roles: [Rol.ADMIN] },
   ];
   readonly visibleNavigation = computed(() =>
@@ -39,9 +43,31 @@ export class Menubar {
 
   menuOpen = false;
   readonly avatarColor = this.pickAvatarColor();
+  readonly profile = signal<UserResponse | null>(null);
+
+  ngOnInit(): void {
+    this.userService.getProfile().subscribe({
+      next: (profile) => this.profile.set(profile),
+      error: () => this.profile.set(null),
+    });
+  }
 
   get userName(): string {
-    return this.session()?.username || 'User';
+    return this.profile()?.username || this.session()?.username || 'User';
+  }
+
+  get userEmail(): string | null {
+    const email = this.profile()?.email?.trim();
+    return email || null;
+  }
+
+  get userRole(): string {
+    switch (this.profile()?.rol ?? this.session()?.rol) {
+      case Rol.ADMIN: return 'Administrator';
+      case Rol.GESTOR: return 'Manager';
+      case Rol.EMPLEADO: return 'Employee';
+      default: return 'User';
+    }
   }
 
   get userInitial(): string {

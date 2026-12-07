@@ -185,12 +185,20 @@
   right: 0;
   z-index: 10;
   width: min(280px, calc(100vw - 32px));
-  padding: 18px;
+  padding: 10px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 12px 28px rgb(15 23 42 / 14%);
 }
+
+.account-summary {
+  display: flex;
+  align-items: flex-start;
+  padding: 10px;
+}
+
+.account-details { min-width: 0; }
 
 .dropdown-name,
 .dropdown-email {
@@ -210,18 +218,39 @@
   font-size: 13px;
 }
 
+.account-role {
+  display: inline-flex;
+  margin-top: 9px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.dropdown-divider {
+  height: 1px;
+  margin: 5px 0;
+  background: var(--color-border);
+}
+
 .logout-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  margin-top: 16px;
-  padding: 9px 12px;
+  padding: 10px;
   border: 0;
   border-radius: 7px;
   background: #fff1f2;
   color: #dc2626;
   font: inherit;
-  text-align: left;
   cursor: pointer;
+  margin-top: 15px;
 }
+
+.logout-button svg { width: 18px; height: 18px; }
 
 .logout-button:hover {
   background: #ffe4e6;

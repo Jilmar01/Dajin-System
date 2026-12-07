@@ -43,7 +43,22 @@
 
       @if (menuOpen) {
         <section class="dropdown-menu" aria-label="User account">
-          <button class="logout-button" type="button" (click)="logout()">Logout</button>
+          <div class="account-summary">
+            <div class="account-details">
+              <p class="dropdown-name">{{ userName }}</p>
+              @if (userEmail; as email) {
+                <p class="dropdown-email">{{ email }}</p>
+              }
+              <span class="account-role">{{ userRole }}</span>
+            </div>
+          </div>
+          <div class="dropdown-divider" role="separator"></div>
+          <button class="logout-button" type="button" (click)="logout()">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M10 17l5-5-5-5M15 12H3m9-7h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Sign out</span>
+          </button>
         </section>
       }
     </div>

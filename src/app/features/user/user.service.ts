@@ -9,6 +9,12 @@ import { environment } from "../../../environments/environment";
 export class UserService {
     private readonly httpCliente = inject(HttpClient);
 
+    getProfile(): Observable<UserResponse> {
+        return this.httpCliente
+            .get<ActionResponse<UserResponse>>(`${environment.apiURL}/perfil`)
+            .pipe(map((res) => res.results));
+    }
+
     getUsers(): Observable<UserResponse[]> {
         return this.httpCliente
             .get<ActionResponse<UserResponse[]>>(`${environment.apiURL}/usuarios`)
