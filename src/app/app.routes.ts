@@ -52,12 +52,26 @@ export const routes: Routes = [
         data: { roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
         loadChildren: () => import('./features/asset/asset.routes').then((r) => r.ASSET_ROUTEa),
       },
+
       {
         path: 'assignment',
         canActivate: [roleGuard],
         data: { roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
         loadChildren: () =>
           import('./features/assignment/assignment.routes').then((r) => r.ASSIGNMENT_ROUTES),
+      },
+      {
+        path: 'my-assets',
+        canActivate: [roleGuard],
+        data: { roles: [Rol.EMPLEADO] },
+        loadComponent: () => import('./features/my-assets/my-assets').then((m) => m.MyAssets),
+      },
+      {
+        path: 'maintenances',
+        canActivate: [roleGuard],
+        data: { roles: [Rol.ADMIN, Rol.GESTOR] },
+        loadComponent: () =>
+          import('./features/maintenance/maintenance').then((m) => m.Maintenance),
       },
       {
         path: '',

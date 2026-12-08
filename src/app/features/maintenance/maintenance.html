@@ -1,0 +1,125 @@
+<section class="page-wrapper">
+  <header class="page-header">
+    <div>
+      <h1>Maintenance & Issue Management</h1>
+      <p>Review employee damage reports and update repair progress.</p>
+    </div>
+
+    <div class="summary-pills">
+      <button
+        type="button"
+        class="filter-chip"
+        [class.active]="filtroEstado() === 'TODOS'"
+        (click)="filtroEstado.set('TODOS')"
+      >
+        All ({{ conteos().total }})
+      </button>
+      <button
+        type="button"
+        class="filter-chip open"
+        [class.active]="filtroEstado() === 'ABIERTO'"
+        (click)="filtroEstado.set('ABIERTO')"
+      >
+        Open ({{ conteos().abiertos }})
+      </button>
+      <button
+        type="button"
+        class="filter-chip progress"
+        [class.active]="filtroEstado() === 'EN_PROCESO'"
+        (click)="filtroEstado.set('EN_PROCESO')"
+      >
+        In Progress ({{ conteos().enProceso }})
+      </button>
+      <button
+        type="button"
+        class="filter-chip resolved"
+        [class.active]="filtroEstado() === 'RESUELTO'"
+        (click)="filtroEstado.set('RESUELTO')"
+      >
+        Resolved ({{ conteos().resueltos }})
+      </button>
+    </div>
+  </header>
+
+  @if (successMsg(); as msg) {
+    <div class="banner success">{{ msg }}</div>
+  }
+  @if (errorMsg(); as err) {
+    <div class="banner error">{{ err }}</div>
+  }
+
+  <div class="card">
+    @if (cargando()) {
+      <p class="empty-state">Loading maintenance reports...</p>
+    } @else {
+      <div class="table-responsive">
+        <table>
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Asset</th>
+            <th>Reported By</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Reported Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (item of reportesFiltrados(); track item.id) {
+              <tr>
+                <td><strong>#{{ item.id }}</strong></td>
+                <td>
+                  <div class="asset-cell">
+                    <strong>{{ item.activo?.codigoInventario }}</strong>
+                    <span>{{ item.activo?.nombre }}</span>
+                  </div>
+                </td>
+                <td>{{ nombreEmpleado(item.empleado) }}</td>
+                <td>{{ etiquetaTipo(item.tipo) }}</td>
+                <td class="desc-cell">{{ item.descripcion }}</td>
+                <td>{{ item.fechaReporte | date:'yyyy-MM-dd HH:mm' }}</td>
+                <td>
+                  <span class="status-pill" [attr.data-status]="item.estado">{{ item.estado }}</span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    @if (item.estado === 'ABIERTO') {
+                      <button
+                        type="button"
+                        class="btn-action progress"
+                        [disabled]="actualizandoId() === item.id"
+                        (click)="cambiarEstado(item, 'EN_PROCESO')"
+                      >
+                        Start Repair
+                      </button>
+                    }
+                    @if (item.estado !== 'RESUELTO') {
+                      <button
+                        type="button"
+                        class="btn-action resolve"
+                        [disabled]="actualizandoId() === item.id"
+                        (click)="cambiarEstado(item, 'RESUELTO')"
+                      >
+                        Mark Resolved
+                      </button>
+                    } @else {
+                      <span class="resolved-date">
+                        {{ item.fechaResolucion ? (item.fechaResolucion | date:'yyyy-MM-dd') : 'Closed' }}
+                      </span>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-state">No maintenance reports found for this filter.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

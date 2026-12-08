@@ -1,0 +1,32 @@
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { map, Observable } from 'rxjs';
+import {
+  ActionResponse,
+  EstadoMantenimiento,
+  MantenimientoAdminResponse,
+  MantenimientoEstadoRequest,
+} from './maintenance.model';
+
+@Injectable({ providedIn: 'root' })
+export class MaintenanceService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = 'http://localhost:8080/api/v1/mantenimientos';
+
+  listarTodos(): Observable<MantenimientoAdminResponse[]> {
+    return this.http
+      .get<ActionResponse<MantenimientoAdminResponse[]>>(this.apiUrl)
+      .pipe(map((res) => res.results ?? []));
+  }
+
+  actualizarEstado(
+    id: number,
+    estado: EstadoMantenimiento,
+  ): Observable<ActionResponse<MantenimientoAdminResponse>> {
+    const payload: MantenimientoEstadoRequest = { estado };
+    return this.http.put<ActionResponse<MantenimientoAdminResponse>>(
+      `${this.apiUrl}/${id}/estado`,
+      payload,
+    );
+  }
+}

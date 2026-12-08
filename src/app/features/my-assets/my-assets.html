@@ -1,0 +1,140 @@
+<section class="page-wrapper">
+  <header class="page-header">
+    <div>
+      <h1>My Assigned Assets</h1>
+      <p>View the equipment under your custody and report damages or technical issues.</p>
+    </div>
+  </header>
+
+  @if (successMsg(); as msg) {
+    <div class="banner success">{{ msg }}</div>
+  }
+  @if (errorMsg(); as err) {
+    <div class="banner error">{{ err }}</div>
+  }
+
+  <div class="card">
+    <h2>Active Equipment ({{ asignacionesActivas().length }})</h2>
+
+    @if (cargando()) {
+      <p class="empty-state">Loading your assigned assets...</p>
+    } @else {
+      <div class="table-responsive">
+        <table>
+          <thead>
+          <tr>
+            <th>Code</th>
+            <th>Asset</th>
+            <th>Assigned Date</th>
+            <th>Custody Type</th>
+            <th>Action</th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (item of asignacionesActivas(); track item.id) {
+              <tr>
+                <td><strong>{{ item.activo?.codigoInventario || item.codigoInventario || '#' + (item.activo?.id ?? item.activoId) }}</strong></td>
+                <td>{{ item.activo?.nombre || item.activoNombre }}</td>
+                <td>{{ item.fechaAsignacion }}</td>
+                <td>
+                  @if (item.esPrestamo) {
+                    <span class="badge loan">Loan (Due: {{ item.fechaLimiteDevolucion || 'N/A' }})</span>
+                  } @else {
+                    <span class="badge fixed">Permanent</span>
+                  }
+                </td>
+                <td>
+                  <button type="button" class="btn-report" (click)="abrirModal(item)">
+                    Report Issue / Damage
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-state">You currently have no assets assigned to your name.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <div class="card">
+    <h2>My Maintenance Reports ({{ reportes().length }})</h2>
+    <div class="table-responsive">
+      <table>
+        <thead>
+        <tr>
+          <th>Asset</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Reported Date</th>
+          <th>Status</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (rep of reportes(); track rep.id) {
+            <tr>
+              <td>{{ rep.activo?.nombre }} ({{ rep.activo?.codigoInventario }})</td>
+              <td>{{ etiquetaTipo(rep.tipo) }}</td>
+              <td>{{ rep.descripcion }}</td>
+              <td>{{ rep.fechaReporte | date:'yyyy-MM-dd HH:mm' }}</td>
+              <td>
+                <span class="status-pill" [attr.data-status]="rep.estado">{{ rep.estado }}</span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty-state">No maintenance reports submitted yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (activoSeleccionado) {
+    <div class="modal-backdrop" (click)="cerrarModal()">
+      <div class="modal-dialog" (click)="$event.stopPropagation()">
+        <h3>Report Issue for {{ activoSeleccionado.activo?.nombre || activoSeleccionado.activoNombre }}</h3>
+        <p class="modal-subtitle">
+          Asset ID: <strong>{{ activoSeleccionado.activo?.codigoInventario || activoSeleccionado.activo?.id || activoSeleccionado.activoId }}</strong>
+        </p>
+
+        <div class="form-group">
+          <label for="tipoReporte">Issue Category</label>
+          <select id="tipoReporte" [(ngModel)]="tipoReporte">
+            <option value="FALLA_REPORTADA">Damaged / Hardware or Software Failure</option>
+            <option value="PREVENTIVO">Preventive Maintenance Request</option>
+            <option value="CORRECTIVO">Corrective Repair</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="descripcion">Description</label>
+          <textarea
+            id="descripcion"
+            rows="4"
+            [(ngModel)]="descripcion"
+            placeholder="Describe what happened, error messages, physical damage, or accessories affected..."
+          ></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="cerrarModal()" [disabled]="enviando()">
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="btn-primary"
+            (click)="enviarReporte()"
+            [disabled]="enviando() || !descripcion.trim()"
+          >
+            {{ enviando() ? 'Submitting...' : 'Submit Report' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

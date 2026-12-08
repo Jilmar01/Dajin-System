@@ -13,10 +13,7 @@ interface NavigationItem {
 }
 
 @Component({
-  imports: [
-    RouterLink,
-    RouterLinkActive
-  ],
+  imports: [RouterLink, RouterLinkActive],
   selector: 'app-menubar',
   styleUrl: './menubar.css',
   templateUrl: './menubar.html',
@@ -30,8 +27,10 @@ export class Menubar implements OnInit {
 
   readonly navigationItems: NavigationItem[] = [
     { label: 'Start', route: '/', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO], exact: true },
+    { label: 'My Assets', route: '/my-assets', roles: [Rol.EMPLEADO] },
     { label: 'Assignments', route: '/assignment', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
     { label: 'Assets', route: '/assets', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
+    { label: 'Maintenances', route: '/maintenances', roles: [Rol.ADMIN, Rol.GESTOR] },
     { label: 'Categories', route: '/categories', roles: [Rol.ADMIN, Rol.GESTOR] },
     { label: 'Departments', route: '/departments', roles: [Rol.ADMIN, Rol.GESTOR] },
     { label: 'Employees', route: '/employees', roles: [Rol.ADMIN, Rol.GESTOR] },
@@ -63,10 +62,14 @@ export class Menubar implements OnInit {
 
   get userRole(): string {
     switch (this.profile()?.rol ?? this.session()?.rol) {
-      case Rol.ADMIN: return 'Administrator';
-      case Rol.GESTOR: return 'Manager';
-      case Rol.EMPLEADO: return 'Employee';
-      default: return 'User';
+      case Rol.ADMIN:
+        return 'Administrator';
+      case Rol.GESTOR:
+        return 'Manager';
+      case Rol.EMPLEADO:
+        return 'Employee';
+      default:
+        return 'User';
     }
   }
 
