@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { finalize } from 'rxjs';
 import { UserResponse, ProfileUpdateRequest } from '../user.model';
 import { UserService } from '../user.service';
+import { Rol } from '../../../models/rol';
 
 @Component({
   selector: 'app-profile-page',
@@ -82,5 +83,14 @@ export class ProfilePage implements OnInit {
   passwordsMatch(): boolean {
     const { password, confirmPassword } = this.form.getRawValue();
     return (!password && !confirmPassword) || (!!password && password === confirmPassword);
+  }
+
+  roleLabel(role: Rol): string {
+    switch (role) {
+      case Rol.ADMIN: return 'Administrator';
+      case Rol.GESTOR: return 'Manager';
+      case Rol.EMPLEADO: return 'Employee';
+      default: return String(role);
+    }
   }
 }

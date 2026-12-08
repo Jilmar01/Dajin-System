@@ -155,7 +155,7 @@ export class AssetList implements OnInit {
       return;
     }
 
-    const confirmed = window.confirm(`¿Eliminar el activo "${asset.nombre}"? Esta acción no se puede deshacer.`);
+    const confirmed = window.confirm(`Delete asset "${asset.nombre}"? This action cannot be undone.`);
     if (!confirmed) {
       return;
     }

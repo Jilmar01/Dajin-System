@@ -43,7 +43,7 @@
                 <td>{{ item.fechaAsignacion }}</td>
                 <td>
                   @if (item.esPrestamo) {
-                    <span class="custody-badge loan">Loan · Due {{ item.fechaLimiteDevolucion || 'N/A' }}</span>
+                    <span class="custody-badge loan">Loan - Due {{ item.fechaLimiteDevolucion || 'N/A' }}</span>
                   } @else {
                     <span class="custody-badge fixed">Permanent</span>
                   }

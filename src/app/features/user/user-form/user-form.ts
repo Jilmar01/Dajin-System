@@ -71,6 +71,15 @@ export class UserForm implements OnChanges, OnInit {
     return this.form.controls.rol.value === Rol.EMPLEADO;
   }
 
+  roleLabel(role: Rol): string {
+    switch (role) {
+      case Rol.ADMIN: return 'Administrator';
+      case Rol.GESTOR: return 'Manager';
+      case Rol.EMPLEADO: return 'Employee';
+      default: return String(role);
+    }
+  }
+
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();

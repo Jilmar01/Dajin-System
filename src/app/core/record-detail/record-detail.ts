@@ -128,12 +128,12 @@ export class RecordDetail implements OnInit {
 
   private relation(name: string): { label: string; resource: DetailResource } | undefined {
     const relations: Record<string, { label: string; resource: DetailResource }> = {
-      departamento: { label: 'Departamento', resource: 'departments' },
-      empleado: { label: 'Empleado', resource: 'employees' },
-      activo: { label: 'Activo', resource: 'assets' },
-      categoria: { label: 'Categor\u00eda', resource: 'categories' },
-      usuario: { label: 'Usuario', resource: 'users' },
-      user: { label: 'Usuario', resource: 'users' },
+      departamento: { label: 'Department', resource: 'departments' },
+      empleado: { label: 'Employee', resource: 'employees' },
+      activo: { label: 'Asset', resource: 'assets' },
+      categoria: { label: 'Category', resource: 'categories' },
+      usuario: { label: 'User', resource: 'users' },
+      user: { label: 'User', resource: 'users' },
     };
     return relations[name.toLowerCase()];
   }
@@ -153,6 +153,19 @@ export class RecordDetail implements OnInit {
   }
 
   private label(path: string): string {
+    const labels: Record<string, string> = {
+      id: 'ID', username: 'Username', email: 'Email address', rol: 'Role', activo: 'Active',
+      nombres: 'First name', apellidos: 'Last name', nombreCompleto: 'Full name', cedula: 'National ID',
+      cargo: 'Position', codigo: 'Code', nombre: 'Name', edificio: 'Building', piso: 'Floor',
+      presupuestoMaximo: 'Maximum budget', valorActualActivos: 'Current asset value', creado: 'Created',
+      modificado: 'Updated', codigoInventario: 'Inventory code', costoAdquisicion: 'Acquisition cost',
+      moneda: 'Currency', estado: 'Status', marca: 'Brand', modelo: 'Model', numeroSerie: 'Serial number',
+      fechaAdquisicion: 'Acquisition date', finGarantia: 'Warranty expiration date', vidaUtilAnios: 'Useful life (years)',
+      tasaDepreciacionAnual: 'Annual depreciation rate', stockMinimo: 'Minimum stock', tipo: 'Type',
+      descripcion: 'Description', fechaReporte: 'Reported date', fechaResolucion: 'Resolution date',
+    };
+    const key = path.split('.').at(-1) ?? path;
+    if (labels[key]) return labels[key];
     return path
       .split('.')
       .map((part) => part.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' '))

@@ -52,7 +52,7 @@
                     </div>
                   </td>
                   <td class="user-email" [title]="user.email">{{ user.email }}</td>
-                  <td><span class="role-badge">{{ user.rol }}</span></td>
+                  <td><span class="role-badge">{{ roleLabel(user.rol) }}</span></td>
                   <td>
                     <span class="status" [class.status-active]="user.activo" [class.status-inactive]="!user.activo">
                       <span class="status-dot" aria-hidden="true"></span>

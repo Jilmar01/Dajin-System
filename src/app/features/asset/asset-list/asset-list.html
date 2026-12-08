@@ -85,7 +85,7 @@
                           [attr.aria-controls]="'asset-status-menu-' + asset.id"
                           (click)="openStatusMenuId.set(openStatusMenuId() === asset.id ? null : asset.id)"
                         >
-                          Cambiar estado
+                          Change status
                           <svg class="status-menu-chevron" [class.status-menu-chevron-open]="openStatusMenuId() === asset.id" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                             <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                           </svg>

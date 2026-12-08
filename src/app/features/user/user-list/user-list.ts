@@ -61,6 +61,15 @@ export class UserList implements OnInit {
     void this.router.navigate(['/users', user.id]);
   }
 
+  roleLabel(role: Rol): string {
+    switch (role) {
+      case Rol.ADMIN: return 'Administrator';
+      case Rol.GESTOR: return 'Manager';
+      case Rol.EMPLEADO: return 'Employee';
+      default: return String(role);
+    }
+  }
+
   closeFormModal(): void {
     this.formModalOpen.set(false);
     this.selectedUser.set(null);

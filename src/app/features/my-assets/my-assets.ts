@@ -53,7 +53,7 @@ export class MyAssets implements OnInit {
         this.cargando.set(false);
       },
       error: (err) => {
-        this.errorMsg.set(err?.error?.message || 'Error al cargar tus activos asignados.');
+        this.errorMsg.set(err?.error?.message || 'Could not load your assigned assets.');
         this.cargando.set(false);
       },
     });
@@ -104,13 +104,13 @@ export class MyAssets implements OnInit {
     this.myAssetsService.reportarMantenimiento(payload).subscribe({
       next: (res) => {
         this.enviando.set(false);
-        this.successMsg.set(res.message || 'Novedad reportada correctamente.');
+        this.successMsg.set(res.message || 'Issue reported successfully.');
         this.cerrarModal();
         this.cargarDatos();
       },
       error: (err) => {
         this.enviando.set(false);
-        this.errorMsg.set(err?.error?.message || 'No se pudo registrar el reporte.');
+        this.errorMsg.set(err?.error?.message || 'Could not submit the report.');
       },
     });
   }
@@ -118,11 +118,11 @@ export class MyAssets implements OnInit {
   etiquetaTipo(tipo: TipoMantenimiento): string {
     switch (tipo) {
       case 'FALLA_REPORTADA':
-        return 'Daño / Falla';
+        return 'Damage / Failure';
       case 'PREVENTIVO':
-        return 'Preventivo';
+        return 'Preventive';
       case 'CORRECTIVO':
-        return 'Correctivo';
+        return 'Corrective';
     }
   }
 }
