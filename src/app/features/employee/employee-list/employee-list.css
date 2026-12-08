@@ -1,15 +1,17 @@
 :host { display: block; }
 
 .employees-table { min-width: 860px; }
-.employees-table .employee-name-column { width: 24%; }
-.employees-table .employee-id-column { width: 16%; }
-.employees-table .employee-position-column { width: 22%; }
-.employees-table .employee-department-column { width: 24%; }
-.employees-table .employee-status-column { width: 14%; }
-.employees-table .actions-column { width: 12%; }
-.employees-table:not(.admin-table) .employee-name-column { width: 40%; }
-.employees-table:not(.admin-table) .employee-department-column { width: 40%; }
+.employees-table.admin-table { min-width: 1040px; }
+.employees-table .employee-name-column { width: 22%; }
+.employees-table .employee-id-column { width: 14%; }
+.employees-table .employee-position-column { width: 18%; }
+.employees-table .employee-department-column { width: 20%; }
+.employees-table .employee-status-column { width: 10%; }
+.employees-table .actions-column { width: 16%; }
+.employees-table:not(.admin-table) .employee-name-column { width: 32%; }
+.employees-table:not(.admin-table) .employee-department-column { width: 32%; }
 .employees-table:not(.admin-table) .employee-status-column { width: 20%; }
+.employees-table:not(.admin-table) .actions-column { width: 16%; }
 
 .employee-cell {
   display: flex;

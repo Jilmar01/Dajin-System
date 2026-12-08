@@ -32,7 +32,7 @@
               <col class="department-location-column" />
               <col class="department-value-column" />
               <col class="department-budget-column" />
-              @if (isAdmin()) { <col class="actions-column" /> }
+              <col class="actions-column" />
             </colgroup>
             <thead>
               <tr>
@@ -41,7 +41,7 @@
                 <th scope="col">Location</th>
                 <th scope="col">Asset value</th>
                 <th scope="col">Budget</th>
-                @if (isAdmin()) { <th scope="col" class="actions-heading">Actions</th> }
+                <th scope="col" class="actions-heading">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -56,20 +56,25 @@
                   <td class="location-cell">{{ department.edificio }}<span>Floor {{ department.piso }}</span></td>
                   <td class="money-cell">{{ department.valorActualActivos | currency:'USD':'symbol':'1.2-2' }}</td>
                   <td class="money-cell">{{ department.presupuestoMaximo | currency:'USD':'symbol':'1.2-2' }}</td>
-                  @if (isAdmin()) { <td class="action-cell">
+                  <td class="action-cell">
                     <div class="row-actions">
-                      <button class="icon-button icon-button-edit" type="button" [disabled]="deletingDepartmentId() !== null" (click)="openEditModal(department)" [attr.aria-label]="'Edit department ' + department.nombre" [title]="'Edit department ' + department.nombre">
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.12 2.12 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                      <button class="icon-button icon-button-view" type="button" (click)="viewDepartment(department)" [attr.aria-label]="'View department ' + department.nombre" [title]="'View department ' + department.nombre">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg>
                       </button>
-                      <button class="icon-button icon-button-delete" type="button" [disabled]="deletingDepartmentId() !== null" (click)="deleteDepartment(department)" [attr.aria-label]="'Delete department ' + department.nombre" [title]="'Delete department ' + department.nombre">
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                      </button>
+                      @if (isAdmin()) {
+                        <button class="icon-button icon-button-edit" type="button" [disabled]="deletingDepartmentId() !== null" (click)="openEditModal(department)" [attr.aria-label]="'Edit department ' + department.nombre" [title]="'Edit department ' + department.nombre">
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.12 2.12 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </button>
+                        <button class="icon-button icon-button-delete" type="button" [disabled]="deletingDepartmentId() !== null" (click)="deleteDepartment(department)" [attr.aria-label]="'Delete department ' + department.nombre" [title]="'Delete department ' + department.nombre">
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </button>
+                      }
                     </div>
-                  </td> }
+                  </td>
                 </tr>
               }
             </tbody>

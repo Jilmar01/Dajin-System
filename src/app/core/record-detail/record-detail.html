@@ -1,0 +1,33 @@
+<section class="record-detail-page" aria-labelledby="record-detail-title">
+  <header class="detail-header">
+    <div>
+      <h1 id="record-detail-title">{{ title() }}</h1>
+      <p class="page-description">Details for the selected record.</p>
+    </div>
+    <button class="back-button" type="button" (click)="goBack()">Back to list</button>
+  </header>
+
+  @if (loading()) {
+    <p class="detail-message" role="status">Loading details...</p>
+  } @else if (error()) {
+    <div class="detail-message detail-error" role="alert">{{ error() }}</div>
+  } @else {
+    <section class="detail-scroll" aria-label="Record details">
+      <div class="profile-details">
+        @for (row of rows(); track $index) {
+          <div class="detail-row">
+            <span class="detail-label">{{ row.label }}</span>
+            <span class="detail-value" [title]="row.value">
+              {{ row.value }}
+              @if (row.link) {
+                <a class="related-link" [routerLink]="row.link">View details</a>
+              }
+            </span>
+          </div>
+        } @empty {
+          <p class="detail-message">No details available.</p>
+        }
+      </div>
+    </section>
+  }
+</section>

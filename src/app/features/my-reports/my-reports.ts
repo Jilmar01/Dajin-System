@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { MyAssetsService } from '../my-assets/my-assets.service';
 import { MantenimientoResponse } from '../my-assets/my-assets.model';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-my-reports',
@@ -12,6 +13,7 @@ import { MantenimientoResponse } from '../my-assets/my-assets.model';
 })
 export class MyReports implements OnInit {
   private readonly myAssetsService = inject(MyAssetsService);
+  private readonly router = inject(Router);
 
   readonly reports = signal<MantenimientoResponse[]>([]);
   readonly loading = signal(false);
@@ -64,5 +66,9 @@ export class MyReports implements OnInit {
       case 'PREVENTIVO': return 'Preventive';
       case 'CORRECTIVO': return 'Corrective';
     }
+  }
+
+  viewReport(id: number): void {
+    void this.router.navigate(['/my-reports', id]);
   }
 }

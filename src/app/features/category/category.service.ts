@@ -16,6 +16,12 @@ export class CategoryService {
             .pipe(map((res) => res.results));
     }
 
+    getCategoryById(id: number): Observable<CategoryResponse> {
+        return this.httpClient
+            .get<ActionResponse<CategoryResponse>>(`${this.routeCategory}/${id}`)
+            .pipe(map((res) => res.results));
+    }
+
     addCategory(category: CategoryRequest) {
         return this.httpClient
             .post<ActionResponse<CategoryResponse>>(this.routeCategory, category)

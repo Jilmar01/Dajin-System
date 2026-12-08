@@ -6,6 +6,7 @@ import { AsyncPipe } from '@angular/common';
 import { UserForm } from '../user-form/user-form';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Rol } from '../../../models/rol';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [AsyncPipe, UserForm],
@@ -16,6 +17,7 @@ import { Rol } from '../../../models/rol';
 export class UserList implements OnInit {
   private readonly userService = inject(UserService);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
   readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
 
   users$!: Observable<UserResponse[]>;
@@ -53,6 +55,10 @@ export class UserList implements OnInit {
     if (!this.isAdmin()) return;
     this.selectedUser.set(user);
     this.formModalOpen.set(true);
+  }
+
+  viewUser(user: UserResponse): void {
+    void this.router.navigate(['/users', user.id]);
   }
 
   closeFormModal(): void {

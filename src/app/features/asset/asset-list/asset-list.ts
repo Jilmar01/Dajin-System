@@ -8,6 +8,7 @@ import { AssetForm } from '../asset-form/asset-form';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Rol } from '../../../models/rol';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [AsyncPipe, CurrencyPipe, FormsModule, AssetForm],
@@ -18,6 +19,7 @@ import { FormsModule } from '@angular/forms';
 export class AssetList implements OnInit {
   private readonly assetService = inject(AssetService);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
   readonly canManageAssets = computed(() => this.authService.isRol([Rol.ADMIN, Rol.GESTOR]));
   readonly AssetStatus = AssetStatus;
 
@@ -49,6 +51,10 @@ export class AssetList implements OnInit {
     this.selectedAsset.set(asset);
     this.openStatusMenuId.set(null);
     this.formModalOpen.set(true);
+  }
+
+  viewAsset(asset: AssetResponse): void {
+    void this.router.navigate(['/assets', asset.id]);
   }
 
   closeFormModal(): void {

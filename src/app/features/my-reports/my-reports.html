@@ -22,6 +22,7 @@
             <col class="report-description-column" />
             <col class="report-date-column" />
             <col class="report-status-column" />
+            <col class="actions-column" />
           </colgroup>
           <thead>
             <tr>
@@ -30,6 +31,7 @@
               <th scope="col">Description</th>
               <th scope="col">Reported Date</th>
               <th scope="col">Status</th>
+              <th scope="col" class="actions-heading">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -44,6 +46,13 @@
                     <span class="status-dot" aria-hidden="true"></span>
                     {{ statusLabel(report.estado) }}
                   </span>
+                </td>
+                <td class="action-cell">
+                  <div class="row-actions">
+                    <button class="icon-button icon-button-view" type="button" (click)="viewReport(report.id)" [attr.aria-label]="'View report ' + report.id" [title]="'View report ' + report.id">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg>
+                    </button>
+                  </div>
                 </td>
               </tr>
             }

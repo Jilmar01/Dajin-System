@@ -18,6 +18,12 @@ export class AssetService {
             .pipe(map(res => res.results));
     }
 
+    getAssetById(id: number): Observable<AssetResponse> {
+        return this.httpClient
+            .get<ActionResponse<AssetResponse>>(`${this.routeAssets}/${id}`)
+            .pipe(map((res) => res.results));
+    }
+
     filterAssets(filters: AssetFilters): Observable<AssetResponse[]> {
         let params = new HttpParams();
         if (filters.estado) {

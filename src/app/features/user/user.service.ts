@@ -27,6 +27,12 @@ export class UserService {
             .pipe(map((res) => res.results));
     }
 
+    getUserById(id: number): Observable<UserResponse> {
+        return this.httpCliente
+            .get<ActionResponse<UserResponse>>(`${environment.apiURL}/usuarios/${id}`)
+            .pipe(map((res) => res.results));
+    }
+
     addUser(user: UserRequest): Observable<UserResponse> {
         return this.httpCliente
             .post<ActionResponse<UserResponse>>(`${environment.apiURL}/usuarios`, user)

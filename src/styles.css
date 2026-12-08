@@ -295,6 +295,15 @@ app-root {
     color: var(--color-primary);
 }
 
+.management-list .icon-button-view {
+    color: #0f766e;
+}
+
+.management-list .icon-button-view:hover {
+    border-color: #ccfbf1;
+    background: #f0fdfa;
+}
+
 .management-list .icon-button-edit:hover {
     border-color: var(--color-primary-light);
     background: var(--color-primary-light);

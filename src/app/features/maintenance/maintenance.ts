@@ -5,6 +5,7 @@ import { MaintenanceService } from './maintenance.service';
 import { AssetService } from '../asset/asset.service';
 import { AssetResponse } from '../asset/asset.model';
 import { finalize } from 'rxjs';
+import { Router } from '@angular/router';
 import {
   EstadoMantenimiento,
   MantenimientoAdminResponse,
@@ -22,6 +23,7 @@ import {
 export class Maintenance implements OnInit {
   private readonly maintenanceService = inject(MaintenanceService);
   private readonly assetService = inject(AssetService);
+  private readonly router = inject(Router);
 
   readonly reportes = signal<MantenimientoAdminResponse[]>([]);
   readonly filtroEstado = signal<'TODOS' | EstadoMantenimiento>('TODOS');
@@ -158,6 +160,10 @@ export class Maintenance implements OnInit {
         this.errorMsg.set(err?.error?.message || 'Could not update maintenance status.');
       },
     });
+  }
+
+  viewMaintenance(item: MantenimientoAdminResponse): void {
+    void this.router.navigate(['/maintenances', item.id]);
   }
 
   nombreEmpleado(emp?: MantenimientoAdminResponse['empleado']): string {

@@ -82,6 +82,9 @@
                 </td>
                 <td class="action-cell">
                   <div class="row-actions">
+                    <button class="icon-button icon-button-view" type="button" (click)="viewMaintenance(item)" [attr.aria-label]="'View maintenance report ' + item.id" [title]="'View maintenance report ' + item.id">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg>
+                    </button>
                     @if (item.estado === 'ABIERTO') {
                       <button type="button" class="status-menu-trigger maintenance-action-progress" [disabled]="actualizandoId() === item.id" (click)="cambiarEstado(item, 'EN_PROCESO')">
                         Start repair

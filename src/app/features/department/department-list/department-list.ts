@@ -6,6 +6,7 @@ import { AsyncPipe, CurrencyPipe } from '@angular/common';
 import { DepartmentForm } from '../department-form/department-form';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Rol } from '../../../models/rol';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [AsyncPipe, CurrencyPipe, DepartmentForm],
@@ -16,6 +17,7 @@ import { Rol } from '../../../models/rol';
 export class DepartmentList implements OnInit {
   private readonly departmentService = inject(DepartmentService);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
   readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
 
   departments$!: Observable<DepartmentResponse[]>;
@@ -54,6 +56,10 @@ export class DepartmentList implements OnInit {
     if (!this.isAdmin()) return;
     this.selectedDepartment.set(department);
     this.formModalOpen.set(true);
+  }
+
+  viewDepartment(department: DepartmentResponse): void {
+    void this.router.navigate(['/departments', department.id]);
   }
 
   closeFormModal(): void {

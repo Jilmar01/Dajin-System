@@ -77,14 +77,34 @@ export const routes: Routes = [
         path: 'my-reports',
         canActivate: [roleGuard],
         data: { roles: [Rol.EMPLEADO] },
-        loadComponent: () => import('./features/my-reports/my-reports').then((m) => m.MyReports),
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/my-reports/my-reports').then((m) => m.MyReports),
+          },
+          {
+            path: ':id',
+            loadComponent: () => import('./core/record-detail/record-detail').then((m) => m.RecordDetail),
+            data: { detailResource: 'maintenances', detailTitle: 'Report details' },
+          },
+        ],
       },
       {
         path: 'maintenances',
         canActivate: [roleGuard],
         data: { roles: [Rol.ADMIN, Rol.GESTOR] },
-        loadComponent: () =>
-          import('./features/maintenance/maintenance').then((m) => m.Maintenance),
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/maintenance/maintenance').then((m) => m.Maintenance),
+          },
+          {
+            path: ':id',
+            loadComponent: () => import('./core/record-detail/record-detail').then((m) => m.RecordDetail),
+            data: { detailResource: 'maintenances', detailTitle: 'Maintenance details' },
+          },
+        ],
       },
       {
         path: '',

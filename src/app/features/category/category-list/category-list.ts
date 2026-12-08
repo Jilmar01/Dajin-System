@@ -6,6 +6,7 @@ import { AsyncPipe } from '@angular/common';
 import { CategoryForm } from '../category-form/category-form';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Rol } from '../../../models/rol';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [AsyncPipe, CategoryForm],
@@ -16,6 +17,7 @@ import { Rol } from '../../../models/rol';
 export class CategoryList implements OnInit {
   private readonly categoryService = inject(CategoryService);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
   readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
 
   categories$!: Observable<CategoryResponse[]>;
@@ -41,6 +43,10 @@ export class CategoryList implements OnInit {
     if (!this.isAdmin()) return;
     this.selectedCategory.set(category);
     this.formModalOpen.set(true);
+  }
+
+  viewCategory(category: CategoryResponse): void {
+    void this.router.navigate(['/categories', category.id]);
   }
 
   closeFormModal(): void {

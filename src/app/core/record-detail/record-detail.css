@@ -1,0 +1,145 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.record-detail-page {
+  display: flex;
+  width: calc(100% + 36px);
+  height: calc(100vh - 60px);
+  min-height: 0;
+  flex-direction: column;
+  margin: -18px;
+  padding: 42px max(20px, calc((100% - 1120px) / 2)) 32px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--color-text);
+}
+
+.detail-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 26px;
+}
+
+.detail-header h1 {
+  margin: 0;
+  font-size: clamp(25px, 3vw, 30px);
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+
+.detail-header p {
+  margin: 7px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.back-button {
+  min-height: 38px;
+  padding: 0 17px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+
+.detail-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.profile-details {
+  width: 100%;
+  border-top: 1px solid var(--color-border);
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: minmax(190px, 34%) minmax(0, 1fr);
+  align-items: center;
+  min-height: 76px;
+  gap: 24px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.detail-label {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.detail-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.related-link {
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.related-link:hover {
+  text-decoration: underline;
+}
+
+.related-link:focus-visible,
+.back-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.detail-message {
+  padding: 16px 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.detail-error {
+  color: #b42318;
+}
+
+@media (max-width: 760px) {
+  .record-detail-page {
+    width: calc(100% + 28px);
+    height: calc(100vh - 60px);
+    margin: -10px -14px;
+    padding: 22px 18px 28px;
+  }
+
+  .detail-header {
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+
+  .detail-row {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 8px;
+    padding: 16px 4px;
+  }
+}

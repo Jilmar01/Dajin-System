@@ -17,6 +17,12 @@ export class DepartmentService {
             .pipe(map(res => res.results));
     }
 
+    getDepartmentById(id: number): Observable<DepartmentResponse> {
+        return this.httpClient
+            .get<ActionResponse<DepartmentResponse>>(`${this.routeDepartment}/${id}`)
+            .pipe(map((res) => res.results));
+    }
+
     addDepartment(department: DepartmentRequest): Observable<DepartmentResponse> {
         return this.httpClient
             .post<ActionResponse<DepartmentResponse>>(this.routeDepartment, department)

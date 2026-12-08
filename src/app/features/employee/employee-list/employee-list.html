@@ -63,6 +63,9 @@
                   </td>
                   <td class="action-cell">
                     <div class="row-actions">
+                      <button class="icon-button icon-button-view" type="button" (click)="viewEmployee(employee.id)" [attr.aria-label]="'View employee ' + employee.nombres + ' ' + employee.apellidos" [title]="'View employee ' + employee.nombres + ' ' + employee.apellidos">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg>
+                      </button>
                       <button class="icon-button icon-button-edit" type="button" [disabled]="deletingEmployeeId() !== null" (click)="openEditModal(employee)" [attr.aria-label]="'Edit employee ' + employee.nombres + ' ' + employee.apellidos" [title]="'Edit employee ' + employee.nombres + ' ' + employee.apellidos">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.12 2.12 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
                       </button>
@@ -94,14 +97,15 @@
         @if (employees.length > 0) {
           <div class="table-scroll">
             <table class="employees-table">
-              <colgroup><col class="employee-name-column" /><col class="employee-department-column" /><col class="employee-status-column" /></colgroup>
-              <thead><tr><th scope="col">Employee</th><th scope="col">Department</th><th scope="col">Status</th></tr></thead>
+              <colgroup><col class="employee-name-column" /><col class="employee-department-column" /><col class="employee-status-column" /><col class="actions-column" /></colgroup>
+              <thead><tr><th scope="col">Employee</th><th scope="col">Department</th><th scope="col">Status</th><th scope="col" class="actions-heading">Actions</th></tr></thead>
               <tbody>
                 @for (employee of employees.slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track employee.id) {
                   <tr>
                     <td><div class="employee-cell"><span class="avatar" aria-hidden="true">{{ employee.nombres.charAt(0).toUpperCase() }}</span><span class="employee-name" [title]="employee.nombres + ' ' + employee.apellidos">{{ employee.nombres }} {{ employee.apellidos }}</span></div></td>
                     <td class="employee-department" [title]="employee.departamento">{{ employee.departamento }}</td>
                     <td><span class="employee-status employee-status-active"><span class="status-dot" aria-hidden="true"></span>Active</span></td>
+                    <td class="action-cell"><div class="row-actions"><button class="icon-button icon-button-view" type="button" (click)="viewEmployee(employee.id)" [attr.aria-label]="'View employee ' + employee.nombres + ' ' + employee.apellidos" [title]="'View employee ' + employee.nombres + ' ' + employee.apellidos"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg></button></div></td>
                   </tr>
                 }
               </tbody>

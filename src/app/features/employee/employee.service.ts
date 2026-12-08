@@ -16,6 +16,12 @@ export class EmployeeService {
       .pipe(map((response) => response.results));
   }
 
+  getEmployeeById(id: number): Observable<EmployeeResponse> {
+    return this.httpClient
+      .get<ActionResponse<EmployeeResponse>>(`${this.routeEmployees}/${id}`)
+      .pipe(map((response) => response.results));
+  }
+
   getEmployeeDirectory(): Observable<EmployeeDirectoryEntry[]> {
     return this.httpClient
       .get<ActionResponse<EmployeeDirectoryEntry[]>>(`${this.routeEmployees}/directorio`)

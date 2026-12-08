@@ -38,14 +38,14 @@
     @if (assets$ | async; as assets) {
       @if (assets.length > 0) {
         <div class="table-scroll">
-          <table class="assets-table">
+          <table class="assets-table assets-table-with-actions">
             <colgroup>
               <col class="asset-name-column" />
               <col class="asset-code-column" />
               <col class="asset-cost-column" />
               <col class="asset-status-column" />
               <col class="asset-category-column" />
-              @if (canManageAssets()) { <col class="actions-column" /> }
+              <col class="actions-column" />
             </colgroup>
             <thead>
               <tr>
@@ -54,7 +54,7 @@
                 <th scope="col">Cost</th>
                 <th scope="col">Status</th>
                 <th scope="col">Category</th>
-                @if (canManageAssets()) { <th scope="col" class="actions-heading">Actions</th> }
+                <th scope="col" class="actions-heading">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -70,8 +70,12 @@
                     </span>
                   </td>
                   <td class="asset-related-cell" [title]="asset.categoria.nombre">{{ asset.categoria.nombre }}</td>
-                  @if (canManageAssets()) { <td class="action-cell">
+                  <td class="action-cell">
                     <div class="row-actions">
+                      <button class="icon-button icon-button-view" type="button" (click)="viewAsset(asset)" [attr.aria-label]="'View asset ' + asset.nombre" [title]="'View asset ' + asset.nombre">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg>
+                      </button>
+                      @if (canManageAssets()) {
                       <div class="status-actions">
                         <button
                           class="status-menu-trigger"
@@ -106,8 +110,9 @@
                           <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                       </button>
+                      }
                     </div>
-                  </td> }
+                  </td>
                 </tr>
               }
             </tbody>

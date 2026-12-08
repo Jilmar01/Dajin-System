@@ -12,11 +12,12 @@
   table-layout: fixed;
 }
 
-.my-reports-table col.report-asset-column { width: 22%; }
-.my-reports-table col.report-type-column { width: 17%; }
-.my-reports-table col.report-description-column { width: 29%; }
-.my-reports-table col.report-date-column { width: 19%; }
-.my-reports-table col.report-status-column { width: 13%; }
+.my-reports-table col.report-asset-column { width: 20%; }
+.my-reports-table col.report-type-column { width: 14%; }
+.my-reports-table col.report-description-column { width: 26%; }
+.my-reports-table col.report-date-column { width: 17%; }
+.my-reports-table col.report-status-column { width: 12%; }
+.my-reports-table col.actions-column { width: 11%; }
 
 .my-reports-table .asset-name-cell {
   color: var(--color-text);

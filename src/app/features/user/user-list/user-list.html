@@ -61,6 +61,12 @@
                   </td>
                   @if (isAdmin()) { <td class="action-cell">
                     <div class="row-actions">
+                      <button class="icon-button icon-button-view" type="button" (click)="viewUser(user)" [attr.aria-label]="'View user ' + user.username" [title]="'View user ' + user.username">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" />
+                        </svg>
+                      </button>
                       <button
                         class="icon-button icon-button-edit"
                         type="button"

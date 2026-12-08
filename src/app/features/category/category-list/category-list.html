@@ -33,7 +33,7 @@
               <col class="category-life-column" />
               <col class="category-rate-column" />
               <col class="category-stock-column" />
-              @if (isAdmin()) { <col class="actions-column" /> }
+              <col class="actions-column" />
             </colgroup>
             <thead>
               <tr>
@@ -43,7 +43,7 @@
                 <th scope="col">Useful life</th>
                 <th scope="col">Depreciation rate</th>
                 <th scope="col">Minimum stock</th>
-                @if (isAdmin()) { <th scope="col" class="actions-heading">Actions</th> }
+                <th scope="col" class="actions-heading">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -59,34 +59,25 @@
                   <td>{{ category.vidaUtilAnios }} years</td>
                   <td class="rate-cell">{{ category.tasaDepreciacionAnual }}%</td>
                   <td>{{ category.stockMinimo }}</td>
-                  @if (isAdmin()) { <td class="action-cell">
+                  <td class="action-cell">
                     <div class="row-actions">
-                      <button
-                        class="icon-button icon-button-edit"
-                        type="button"
-                        [disabled]="deletingCategoryId() !== null"
-                        (click)="openEditModal(category)"
-                        [attr.aria-label]="'Edit category ' + category.nombre"
-                        [title]="'Edit category ' + category.nombre"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.12 2.12 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                      <button class="icon-button icon-button-view" type="button" (click)="viewCategory(category)" [attr.aria-label]="'View category ' + category.nombre" [title]="'View category ' + category.nombre">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg>
                       </button>
-                      <button
-                        class="icon-button icon-button-delete"
-                        type="button"
-                        [disabled]="deletingCategoryId() !== null"
-                        (click)="deleteCategory(category)"
-                        [attr.aria-label]="'Delete category ' + category.nombre"
-                        [title]="'Delete category ' + category.nombre"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                      </button>
+                      @if (isAdmin()) {
+                        <button class="icon-button icon-button-edit" type="button" [disabled]="deletingCategoryId() !== null" (click)="openEditModal(category)" [attr.aria-label]="'Edit category ' + category.nombre" [title]="'Edit category ' + category.nombre">
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.12 2.12 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </button>
+                        <button class="icon-button icon-button-delete" type="button" [disabled]="deletingCategoryId() !== null" (click)="deleteCategory(category)" [attr.aria-label]="'Delete category ' + category.nombre" [title]="'Delete category ' + category.nombre">
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </button>
+                      }
                     </div>
-                  </td> }
+                  </td>
                 </tr>
               }
             </tbody>

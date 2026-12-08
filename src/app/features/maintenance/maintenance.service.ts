@@ -20,6 +20,12 @@ export class MaintenanceService {
       .pipe(map((res) => res.results ?? []));
   }
 
+  obtenerPorId(id: number): Observable<MantenimientoAdminResponse> {
+    return this.http
+      .get<ActionResponse<MantenimientoAdminResponse>>(`${this.apiUrl}/${id}`)
+      .pipe(map((res) => res.results));
+  }
+
   actualizarEstado(
     id: number,
     estado: EstadoMantenimiento,

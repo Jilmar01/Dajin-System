@@ -6,6 +6,7 @@ import { Rol } from '../../../models/rol';
 import { EmployeeForm } from '../employee-form/employee-form';
 import { EmployeeDirectoryEntry, EmployeeResponse } from '../employee.model';
 import { EmployeeService } from '../employee.service';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [AsyncPipe, EmployeeForm],
@@ -16,6 +17,7 @@ import { EmployeeService } from '../employee.service';
 export class EmployeeList implements OnInit {
   private readonly employeeService = inject(EmployeeService);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
   readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
 
   adminEmployees$!: Observable<EmployeeResponse[]>;
@@ -75,6 +77,10 @@ export class EmployeeList implements OnInit {
     if (!employeeRecord) return;
     this.selectedEmployee.set(employeeRecord);
     this.formModalOpen.set(true);
+  }
+
+  viewEmployee(id: number): void {
+    void this.router.navigate(['/employees', id]);
   }
 
   closeFormModal(): void {

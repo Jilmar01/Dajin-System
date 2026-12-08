@@ -45,6 +45,10 @@
   width: 23%;
 }
 
+.assets-table .row-actions {
+  flex-wrap: wrap;
+}
+
 .assets-table-with-actions .asset-name-column { width: 22%; }
 .assets-table-with-actions .asset-code-column { width: 14%; }
 .assets-table-with-actions .asset-cost-column { width: 11%; }
