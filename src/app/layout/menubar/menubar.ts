@@ -1,5 +1,7 @@
-import { Component, computed, ElementRef, HostListener, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, computed, ElementRef, HostListener, inject, OnInit, signal, DestroyRef } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { Rol } from '../../models/rol';
 import { UserService } from '../../features/user/user.service';
@@ -8,6 +10,7 @@ import { UserResponse } from '../../features/user/user.model';
 interface NavigationItem {
   label: string;
   route: string;
+  icon: 'home' | 'assignment' | 'asset' | 'category' | 'department' | 'employee' | 'user';
   roles: Rol[];
   exact?: boolean;
 }
@@ -23,18 +26,20 @@ export class Menubar implements OnInit {
   private readonly userService = inject(UserService);
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly session = this.authService.userSession;
 
   readonly navigationItems: NavigationItem[] = [
-    { label: 'Start', route: '/', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO], exact: true },
-    { label: 'My Assets', route: '/my-assets', roles: [Rol.EMPLEADO] },
-    { label: 'Assignments', route: '/assignment', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
-    { label: 'Assets', route: '/assets', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
-    { label: 'Maintenances', route: '/maintenances', roles: [Rol.ADMIN, Rol.GESTOR] },
-    { label: 'Categories', route: '/categories', roles: [Rol.ADMIN, Rol.GESTOR] },
-    { label: 'Departments', route: '/departments', roles: [Rol.ADMIN, Rol.GESTOR] },
-    { label: 'Employees', route: '/employees', roles: [Rol.ADMIN, Rol.GESTOR] },
-    { label: 'Users', route: '/users', roles: [Rol.ADMIN] },
+    { label: 'Start', route: '/', icon: 'home', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO], exact: true },
+    { label: 'My Assets', route: '/my-assets', icon: 'asset', roles: [Rol.EMPLEADO] },
+    { label: 'Reports', route: '/my-reports', icon: 'assignment', roles: [Rol.EMPLEADO] },
+    { label: 'Assignments', route: '/assignment', icon: 'assignment', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Assets', route: '/assets', icon: 'asset', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Maintenances', route: '/maintenances', icon: 'assignment', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Categories', route: '/categories', icon: 'category', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Departments', route: '/departments', icon: 'department', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Employees', route: '/employees', icon: 'employee', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Users', route: '/users', icon: 'user', roles: [Rol.ADMIN] },
   ];
   readonly visibleNavigation = computed(() =>
     this.navigationItems.filter((item) => this.authService.isRol(item.roles)),
@@ -45,6 +50,14 @@ export class Menubar implements OnInit {
   readonly profile = signal<UserResponse | null>(null);
 
   ngOnInit(): void {
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => this.loadProfile());
+    this.loadProfile();
+  }
+
+  private loadProfile(): void {
     this.userService.getProfile().subscribe({
       next: (profile) => this.profile.set(profile),
       error: () => this.profile.set(null),
@@ -85,6 +98,11 @@ export class Menubar implements OnInit {
     this.authService.logout();
     this.menuOpen = false;
     void this.router.navigate(['/login']);
+  }
+
+  openProfile(): void {
+    this.menuOpen = false;
+    void this.router.navigate(['/profile']);
   }
 
   @HostListener('document:click', ['$event'])

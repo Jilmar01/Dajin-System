@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { MyAssetsService } from './my-assets.service';
 import {
   MantenimientoRequest,
-  MantenimientoResponse,
   MiAsignacionResponse,
   TipoMantenimiento,
 } from './my-assets.model';
@@ -20,11 +19,12 @@ export class MyAssets implements OnInit {
   private readonly myAssetsService = inject(MyAssetsService);
 
   readonly asignaciones = signal<MiAsignacionResponse[]>([]);
-  readonly reportes = signal<MantenimientoResponse[]>([]);
   readonly cargando = signal(false);
   readonly enviando = signal(false);
   readonly errorMsg = signal<string | null>(null);
   readonly successMsg = signal<string | null>(null);
+  readonly pageSize = 5;
+  readonly currentPage = signal(1);
 
   readonly asignacionesActivas = computed(() =>
     this.asignaciones().filter((a: any) => {
@@ -49,6 +49,7 @@ export class MyAssets implements OnInit {
     this.myAssetsService.getMisAsignaciones().subscribe({
       next: (data) => {
         this.asignaciones.set(data);
+        this.currentPage.set(1);
         this.cargando.set(false);
       },
       error: (err) => {
@@ -57,10 +58,22 @@ export class MyAssets implements OnInit {
       },
     });
 
-    this.myAssetsService.getMisReportes().subscribe({
-      next: (data) => this.reportes.set(data),
-      error: () => {},
-    });
+  }
+
+  totalPages(): number {
+    return Math.max(1, Math.ceil(this.asignacionesActivas().length / this.pageSize));
+  }
+
+  changePage(page: number): void {
+    this.currentPage.set(Math.min(Math.max(page, 1), this.totalPages()));
+  }
+
+  firstVisibleAssignment(): number {
+    return this.asignacionesActivas().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1;
+  }
+
+  lastVisibleAssignment(): number {
+    return Math.min(this.currentPage() * this.pageSize, this.asignacionesActivas().length);
   }
 
   abrirModal(item: MiAsignacionResponse): void {

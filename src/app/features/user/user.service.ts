@@ -1,7 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { map, Observable } from "rxjs";
-import { UserRequest, UserResponse } from "./user.model";
+import { ProfileUpdateRequest, UserRequest, UserResponse } from "./user.model";
 import { ActionResponse } from "../../models/action-response";
 import { environment } from "../../../environments/environment";
 
@@ -12,6 +12,12 @@ export class UserService {
     getProfile(): Observable<UserResponse> {
         return this.httpCliente
             .get<ActionResponse<UserResponse>>(`${environment.apiURL}/perfil`)
+            .pipe(map((res) => res.results));
+    }
+
+    updateProfile(profile: ProfileUpdateRequest): Observable<UserResponse> {
+        return this.httpCliente
+            .put<ActionResponse<UserResponse>>(`${environment.apiURL}/perfil`, profile)
             .pipe(map((res) => res.results));
     }
 

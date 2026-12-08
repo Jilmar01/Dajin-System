@@ -1,0 +1,96 @@
+<section class="profile-page" aria-labelledby="profile-title">
+  @if (isLoading()) {
+    <p class="status-message" role="status">Cargando perfil…</p>
+  } @else if (error() && !profile()) {
+    <div class="message error-message" role="alert">{{ error() }}</div>
+  } @else if (profile(); as user) {
+    <header class="profile-header">
+      <div>
+        <h1 id="profile-title">Perfil</h1>
+        <p>Consulta y actualiza tus datos personales.</p>
+      </div>
+      @if (!isEditing()) {
+        <button class="edit-button" type="button" (click)="edit()">Editar</button>
+      }
+    </header>
+
+    @if (error()) {
+      <div class="message error-message" role="alert">{{ error() }}</div>
+    }
+    @if (success()) {
+      <div class="message success-message" role="status">{{ success() }}</div>
+    }
+
+    @if (isEditing()) {
+      <form class="profile-details" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <label class="detail-row">
+          <span class="detail-label">Nombre de usuario</span>
+          <span class="detail-value">
+            <input type="text" formControlName="username" autocomplete="username" />
+            @if (form.controls.username.touched && form.controls.username.hasError('required')) {
+              <small class="field-error">El nombre de usuario es obligatorio.</small>
+            }
+          </span>
+        </label>
+        <label class="detail-row">
+          <span class="detail-label">Correo electrónico</span>
+          <span class="detail-value">
+            <input type="email" formControlName="email" autocomplete="email" />
+            @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+              <small class="field-error">El correo es obligatorio.</small>
+            } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+              <small class="field-error">Ingresa un correo válido.</small>
+            }
+          </span>
+        </label>
+        <label class="detail-row">
+          <span class="detail-label">Nueva contraseña</span>
+          <span class="detail-value">
+            <input type="password" formControlName="password" autocomplete="new-password" />
+            <small class="field-hint">Déjala vacía para conservar la contraseña actual.</small>
+          </span>
+        </label>
+        <label class="detail-row">
+          <span class="detail-label">Confirmar contraseña</span>
+          <span class="detail-value">
+            <input type="password" formControlName="confirmPassword" autocomplete="new-password" />
+            @if (form.controls.confirmPassword.touched && !passwordsMatch()) {
+              <small class="field-error">Las contraseñas no coinciden.</small>
+            }
+          </span>
+        </label>
+        <div class="detail-row">
+          <span class="detail-label">Rol</span>
+          <span class="detail-value readonly-value">{{ user.rol }}</span>
+        </div>
+        <footer class="form-actions">
+          <button class="cancel-button" type="button" [disabled]="isSaving()" (click)="cancelEdit()">Cancelar</button>
+          <button class="save-button" type="submit" [disabled]="isSaving()">
+            {{ isSaving() ? 'Guardando…' : 'Guardar cambios' }}
+          </button>
+        </footer>
+      </form>
+    } @else {
+      <div class="profile-details">
+        <div class="detail-row">
+          <span class="detail-label">Nombre de usuario</span>
+          <span class="detail-value">{{ user.username }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Correo electrónico</span>
+          <span class="detail-value">{{ user.email }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Rol</span>
+          <span class="detail-value">{{ user.rol }}</span>
+        </div>
+        @if (user.creado) {
+          <div class="detail-row">
+            <span class="detail-label">Fecha de creación</span>
+            <span class="detail-value">{{ user.creado }}</span>
+          </div>
+        }
+      </div>
+    }
+  }
+</section>

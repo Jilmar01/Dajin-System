@@ -1,103 +1,84 @@
-<section class="page-wrapper">
+<section class="management-list my-assets-list" aria-labelledby="my-assets-title">
   <header class="page-header">
     <div>
-      <h1>My Assigned Assets</h1>
-      <p>View the equipment under your custody and report damages or technical issues.</p>
+      <h1 id="my-assets-title">My Assigned Assets</h1>
+      <p class="page-description">View the equipment under your custody and report damages or technical issues.</p>
     </div>
   </header>
 
   @if (successMsg(); as msg) {
-    <div class="banner success">{{ msg }}</div>
+    <div class="feedback-message feedback-success" role="status">{{ msg }}</div>
   }
   @if (errorMsg(); as err) {
-    <div class="banner error">{{ err }}</div>
+    <div class="feedback-message feedback-error" role="alert">{{ err }}</div>
   }
 
-  <div class="card">
-    <h2>Active Equipment ({{ asignacionesActivas().length }})</h2>
-
+  <section class="table-card assets-card" aria-labelledby="assigned-assets-heading">
     @if (cargando()) {
-      <p class="empty-state">Loading your assigned assets...</p>
+      <div class="state-message">Loading your assigned assets...</div>
     } @else {
-      <div class="table-responsive">
-        <table>
+      <div class="table-scroll">
+        <table class="my-assets-table assigned-assets-table">
+          <colgroup>
+            <col class="assignment-code-column" />
+            <col class="assignment-asset-column" />
+            <col class="assignment-date-column" />
+            <col class="assignment-custody-column" />
+            <col class="actions-column" />
+          </colgroup>
           <thead>
-          <tr>
-            <th>Code</th>
-            <th>Asset</th>
-            <th>Assigned Date</th>
-            <th>Custody Type</th>
-            <th>Action</th>
-          </tr>
+            <tr>
+              <th scope="col">Code</th>
+              <th scope="col">Asset</th>
+              <th scope="col">Assigned Date</th>
+              <th scope="col">Custody Type</th>
+              <th scope="col">Action</th>
+            </tr>
           </thead>
           <tbody>
-            @for (item of asignacionesActivas(); track item.id) {
+            @for (item of asignacionesActivas().slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track item.id) {
               <tr>
                 <td><strong>{{ item.activo?.codigoInventario || item.codigoInventario || '#' + (item.activo?.id ?? item.activoId) }}</strong></td>
                 <td>{{ item.activo?.nombre || item.activoNombre }}</td>
                 <td>{{ item.fechaAsignacion }}</td>
                 <td>
                   @if (item.esPrestamo) {
-                    <span class="badge loan">Loan (Due: {{ item.fechaLimiteDevolucion || 'N/A' }})</span>
+                    <span class="custody-badge loan">Loan · Due {{ item.fechaLimiteDevolucion || 'N/A' }}</span>
                   } @else {
-                    <span class="badge fixed">Permanent</span>
+                    <span class="custody-badge fixed">Permanent</span>
                   }
                 </td>
                 <td>
-                  <button type="button" class="btn-report" (click)="abrirModal(item)">
+                  <button type="button" class="button button-primary report-button" (click)="abrirModal(item)">
                     Report Issue / Damage
                   </button>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="5" class="empty-state">You currently have no assets assigned to your name.</td>
+                <td colspan="5" class="table-empty">You currently have no assets assigned to your name.</td>
               </tr>
             }
           </tbody>
         </table>
       </div>
+      @if (asignacionesActivas().length > 0) {
+        <nav class="pagination" aria-label="Assigned assets pagination">
+          <span>Showing {{ firstVisibleAssignment() }}-{{ lastVisibleAssignment() }} of {{ asignacionesActivas().length }} assets</span>
+          <div class="pagination-controls">
+            <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">Previous</button>
+            <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages() }}</span>
+            <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages()" (click)="changePage(currentPage() + 1)">Next</button>
+          </div>
+        </nav>
+      }
     }
-  </div>
-
-  <div class="card">
-    <h2>My Maintenance Reports ({{ reportes().length }})</h2>
-    <div class="table-responsive">
-      <table>
-        <thead>
-        <tr>
-          <th>Asset</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Reported Date</th>
-          <th>Status</th>
-        </tr>
-        </thead>
-        <tbody>
-          @for (rep of reportes(); track rep.id) {
-            <tr>
-              <td>{{ rep.activo?.nombre }} ({{ rep.activo?.codigoInventario }})</td>
-              <td>{{ etiquetaTipo(rep.tipo) }}</td>
-              <td>{{ rep.descripcion }}</td>
-              <td>{{ rep.fechaReporte | date:'yyyy-MM-dd HH:mm' }}</td>
-              <td>
-                <span class="status-pill" [attr.data-status]="rep.estado">{{ rep.estado }}</span>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="5" class="empty-state">No maintenance reports submitted yet.</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </div>
+  </section>
 
   @if (activoSeleccionado) {
     <div class="modal-backdrop" (click)="cerrarModal()">
-      <div class="modal-dialog" (click)="$event.stopPropagation()">
-        <h3>Report Issue for {{ activoSeleccionado.activo?.nombre || activoSeleccionado.activoNombre }}</h3>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" (click)="$event.stopPropagation()">
+        <h3 id="report-modal-title">Report Issue for {{ activoSeleccionado.activo?.nombre || activoSeleccionado.activoNombre }}</h3>
         <p class="modal-subtitle">
           Asset ID: <strong>{{ activoSeleccionado.activo?.codigoInventario || activoSeleccionado.activo?.id || activoSeleccionado.activoId }}</strong>
         </p>
@@ -113,24 +94,12 @@
 
         <div class="form-group">
           <label for="descripcion">Description</label>
-          <textarea
-            id="descripcion"
-            rows="4"
-            [(ngModel)]="descripcion"
-            placeholder="Describe what happened, error messages, physical damage, or accessories affected..."
-          ></textarea>
+          <textarea id="descripcion" rows="4" [(ngModel)]="descripcion" placeholder="Describe what happened, error messages, physical damage, or accessories affected..."></textarea>
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-secondary" (click)="cerrarModal()" [disabled]="enviando()">
-            Cancel
-          </button>
-          <button
-            type="button"
-            class="btn-primary"
-            (click)="enviarReporte()"
-            [disabled]="enviando() || !descripcion.trim()"
-          >
+          <button type="button" class="btn-secondary" (click)="cerrarModal()" [disabled]="enviando()">Cancel</button>
+          <button type="button" class="button button-primary" (click)="enviarReporte()" [disabled]="enviando() || !descripcion.trim()">
             {{ enviando() ? 'Submitting...' : 'Submit Report' }}
           </button>
         </div>

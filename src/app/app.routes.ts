@@ -1,13 +1,16 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { guestGuard } from './core/guards/guest.guard';
 import { Main } from './layout/main/main';
 import { roleGuard } from './core/guards/role.guard';
 import { Welcome } from './features/welcome/welcome';
 import { Rol } from './models/rol';
+import { ProfilePage } from './features/user/profile-page/profile-page';
 
 export const routes: Routes = [
   {
     path: 'login',
+    canActivate: [guestGuard],
     loadChildren: () => import('./features/auth/auth.routes').then((route) => route.AUTH_ROUTES),
   },
   {
@@ -18,6 +21,10 @@ export const routes: Routes = [
       {
         path: '',
         component: Welcome,
+      },
+      {
+        path: 'profile',
+        component: ProfilePage,
       },
       {
         path: 'users',
@@ -65,6 +72,12 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: [Rol.EMPLEADO] },
         loadComponent: () => import('./features/my-assets/my-assets').then((m) => m.MyAssets),
+      },
+      {
+        path: 'my-reports',
+        canActivate: [roleGuard],
+        data: { roles: [Rol.EMPLEADO] },
+        loadComponent: () => import('./features/my-reports/my-reports').then((m) => m.MyReports),
       },
       {
         path: 'maintenances',

@@ -1,0 +1,65 @@
+<section class="management-list my-reports-list" aria-labelledby="my-reports-title">
+  <header class="page-header">
+    <div>
+      <h1 id="my-reports-title">My Reports</h1>
+      <p class="page-description">Review the maintenance and issue reports you have submitted.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="state-message state-error" role="alert">{{ error() }}</div>
+  }
+
+  <section class="table-card my-reports-table-card" aria-label="My maintenance reports">
+    @if (loading()) {
+      <div class="state-message">Loading your reports...</div>
+    } @else if (reports().length > 0) {
+      <div class="table-scroll">
+        <table class="my-reports-table">
+          <colgroup>
+            <col class="report-asset-column" />
+            <col class="report-type-column" />
+            <col class="report-description-column" />
+            <col class="report-date-column" />
+            <col class="report-status-column" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Asset</th>
+              <th scope="col">Type</th>
+              <th scope="col">Description</th>
+              <th scope="col">Reported Date</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (report of reports().slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track report.id) {
+              <tr>
+                <td class="asset-name-cell" [title]="report.activo?.nombre">{{ report.activo?.nombre }}</td>
+                <td>{{ typeLabel(report.tipo) }}</td>
+                <td class="report-description-cell" [title]="report.descripcion">{{ report.descripcion }}</td>
+                <td class="date-cell">{{ report.fechaReporte | date:'yyyy-MM-dd HH:mm' }}</td>
+                <td>
+                  <span class="status" [class.status-open]="report.estado === 'ABIERTO'" [class.status-progress]="report.estado === 'EN_PROCESO'" [class.status-resolved]="report.estado === 'RESUELTO'">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    {{ statusLabel(report.estado) }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <nav class="pagination" aria-label="My report pagination">
+        <span>Showing {{ firstVisibleReport() }}-{{ lastVisibleReport() }} of {{ reports().length }} reports</span>
+        <div class="pagination-controls">
+          <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">Previous</button>
+          <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages() }}</span>
+          <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages()" (click)="changePage(currentPage() + 1)">Next</button>
+        </div>
+      </nav>
+    } @else {
+      <div class="state-message">You have not submitted any reports yet.</div>
+    }
+  </section>
+</section>
