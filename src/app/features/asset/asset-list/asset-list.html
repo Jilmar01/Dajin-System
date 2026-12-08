@@ -1,4 +1,4 @@
-<section class="management-list" aria-labelledby="assets-title">
+<section class="management-list asset-management-list" aria-labelledby="assets-title">
   <header class="page-header">
     <div>
       <h1 id="assets-title">Assets</h1>
@@ -6,35 +6,35 @@
     </div>
 
     @if (canManageAssets()) {
-    <div class="toolbar" aria-label="Asset actions">
-      <button class="button button-primary" type="button" (click)="openCreateModal()">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        </svg>
-        Add Asset
-      </button>
-    </div>
+      <div class="toolbar" aria-label="Asset actions">
+        <button class="button button-primary" type="button" (click)="openCreateModal()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          Add Asset
+        </button>
+      </div>
     }
-  </header>
 
-  <section class="asset-search-panel" aria-label="Search and filter assets">
-    <label class="asset-field">
-      <span>Status</span>
-      <select aria-label="Filter by status" [(ngModel)]="selectedStatus">
-        <option [ngValue]="''">All statuses</option>
-        @for (status of statuses; track status) {
-          <option [ngValue]="status">{{ statusLabel(status) }}</option>
-        }
-      </select>
-    </label>
-    <button class="button button-primary" type="button" (click)="applyFilters()">Apply filters</button>
-  </section>
+    <section class="asset-search-panel" aria-label="Search and filter assets">
+      <label class="asset-field">
+        <span>Status</span>
+        <select aria-label="Filter by status" [(ngModel)]="selectedStatus">
+          <option [ngValue]="''">All statuses</option>
+          @for (status of statuses; track status) {
+            <option [ngValue]="status">{{ statusLabel(status) }}</option>
+          }
+        </select>
+      </label>
+      <button class="button button-primary" type="button" (click)="applyFilters()">Apply filters</button>
+    </section>
+  </header>
 
   @if (error()) {
     <div class="state-message state-error" role="alert">{{ error() }}</div>
   }
 
-  <section class="table-card" aria-label="Asset list">
+  <section class="table-card asset-table-card" aria-label="Asset list">
     @if (assets$ | async; as assets) {
       @if (assets.length > 0) {
         <div class="table-scroll">

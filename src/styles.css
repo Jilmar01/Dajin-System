@@ -1,6 +1,7 @@
 /* You can add global styles to this file, and also import other style files */
 
 :root {
+    --layout-gutter: 18px;
     --color-primary: #6347F9;
     --color-primary-hover: #5238E5;
     --color-primary-light: #F0EDFF;
@@ -9,6 +10,7 @@
     --color-border: #E5E7EB;
     --color-text: #172B4D;
     --color-text-secondary: #64748B;
+    --ui-border-radius: 6px;
 }
 
 * {
@@ -32,31 +34,45 @@ app-root {
 /* Shared layout and table styles for all management lists. */
 .management-list {
     display: block;
-    padding: 12px clamp(14px, 3.5vw, 40px) 24px;
+    padding: 0 0 24px;
     color: var(--color-text);
 }
 
 .management-list .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 24px;
-    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 24px;
+    row-gap: 10px;
+    margin-bottom: 14px;
+}
+
+.management-list .page-header > div:first-child {
+    display: contents;
 }
 
 .management-list h1 {
+    grid-column: 1;
+    grid-row: 1;
     margin: 0;
-    font-size: clamp(26px, 3vw, 34px);
-    letter-spacing: -.04em;
+    font-size: clamp(22px, 2.1vw, 28px);
+    letter-spacing: -.035em;
+    line-height: 1.2;
 }
 
 .management-list .page-description {
-    margin: 8px 0 0;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    margin: 0;
     color: var(--color-text-secondary);
     font-size: 14px;
 }
 
 .management-list .toolbar {
+    grid-column: 2;
+    grid-row: 1;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -64,19 +80,20 @@ app-root {
 }
 
 .management-list .asset-search-panel {
-    display: flex;
-    align-items: flex-end;
-    flex-wrap: wrap;
+    grid-column: 2;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) auto;
+    align-items: end;
     justify-content: flex-start;
-    width: 50%;
-    margin-left: auto;
-    gap: 14px;
-    margin-bottom: 20px;
+    width: auto;
+    margin: 0;
+    gap: 10px;
 }
 
 .management-list .asset-field {
     display: grid;
-    flex: 1 1 170px;
+    min-width: 0;
     gap: 5px;
     color: var(--color-text-secondary);
     font-size: 12px;
@@ -89,7 +106,7 @@ app-root {
     min-height: 40px;
     padding: 0 11px;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 4px;
     background: var(--color-surface);
     color: var(--color-text);
     font: inherit;
@@ -107,7 +124,7 @@ app-root {
     min-height: 40px;
     padding: 0 14px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 4px;
     font: inherit;
     font-size: 13px;
     font-weight: 650;
@@ -123,7 +140,7 @@ app-root {
     min-height: 40px;
     padding: 0 14px;
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: 4px;
     font: inherit;
     font-size: 13px;
     font-weight: 650;
@@ -158,7 +175,7 @@ app-root {
     max-height: min(720px, calc(100vh - 180px));
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: 14px;
+    border-radius: 4px;
     background: var(--color-surface);
     box-shadow: 0 8px 24px #1e293b0a;
 }
@@ -224,7 +241,7 @@ app-root {
 .management-list .role-badge {
     display: inline-block;
     padding: 5px 9px;
-    border-radius: 6px;
+    border-radius: 4px;
     background: var(--color-background);
     color: var(--color-text-secondary);
     font-size: 11px;
@@ -253,7 +270,7 @@ app-root {
     flex: 0 0 34px;
     place-items: center;
     border: 1px solid var(--color-border);
-    border-radius: 9px;
+    border-radius: 4px;
     background: #fff;
     cursor: pointer;
     transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
@@ -314,7 +331,7 @@ app-root {
     min-height: 34px;
     padding: 0 12px;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 4px;
     background: #fff;
     color: var(--color-text);
     font: inherit;
@@ -359,7 +376,7 @@ app-root {
     margin: 0 0 16px;
     padding: 11px 14px;
     border: 1px solid #f2caca;
-    border-radius: 9px;
+    border-radius: 4px;
     background: #fff6f6;
     color: #b42318;
     text-align: left;
@@ -367,27 +384,30 @@ app-root {
 
 @media (max-width: 760px) {
     .management-list {
-        padding: 18px 14px;
+        padding: 0 0 18px;
     }
 
     .management-list .page-header {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 16px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        align-items: center;
+        gap: 10px 12px;
     }
 
     .management-list .toolbar {
-        justify-content: flex-start;
+        justify-content: flex-end;
     }
 
     .management-list .asset-search-panel {
-        width: 100%;
-        margin-left: 0;
-        align-items: stretch;
+        grid-column: 2;
+        grid-row: 2;
+        width: auto;
+        grid-template-columns: minmax(120px, 1fr) auto;
+        align-items: end;
     }
 
     .management-list .asset-search-panel > .button {
-        width: 100%;
+        width: auto;
     }
 
     .management-list .table-card {
@@ -405,5 +425,231 @@ app-root {
     .management-list .pagination-controls {
         width: 100%;
         justify-content: space-between;
+    }
+}
+
+@media (max-width: 480px) {
+    .asset-management-list .page-header {
+        grid-template-rows: auto auto auto;
+    }
+
+    .asset-management-list .asset-search-panel {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        width: 100%;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+    }
+
+    .asset-management-list .asset-search-panel > .button {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+    }
+
+}
+
+/* Shared rounded corners for management controls, tables, and dialogs. */
+:root .management-list button,
+:root .management-list input,
+:root .management-list select,
+:root .management-list textarea,
+:root .management-list .table-card,
+:root .management-list [class$="-modal-panel"],
+:root .management-list [class$="-modal-close"],
+:root .management-list .status-menu-trigger,
+:root .management-list .status-menu,
+:root .management-list .status-menu-option,
+:root .management-list .return-button,
+:root .management-list [class*="badge"],
+:root .management-list [class*="code"] {
+    border-radius: var(--ui-border-radius);
+}
+
+/* Shared compact layout for create/edit dialogs across all modules. */
+:root .user-modal-panel,
+:root .employee-modal-panel,
+:root .asset-modal-panel,
+:root .category-modal-panel,
+:root .department-modal-panel {
+    width: min(100%, 500px);
+    border-radius: 4px;
+}
+
+:root .user-modal-panel .form-header,
+:root .employee-modal-panel .form-header,
+:root .asset-modal-panel .form-header,
+:root .category-modal-panel .form-header,
+:root .department-modal-panel .form-header,
+:root .assignment-modal-panel .form-header {
+    margin-bottom: 12px;
+}
+
+:root .user-modal-panel .form-grid,
+:root .employee-modal-panel .form-grid,
+:root .asset-modal-panel .form-grid,
+:root .category-modal-panel .form-grid,
+:root .department-modal-panel .form-grid,
+:root .assignment-modal-panel .form-grid {
+    gap: 10px 12px;
+}
+
+:root .user-modal-panel .form-field,
+:root .employee-modal-panel .form-field,
+:root .asset-modal-panel .form-field,
+:root .category-modal-panel .form-field,
+:root .department-modal-panel .form-field,
+:root .assignment-modal-panel .form-field {
+    gap: 4px;
+}
+
+:root .user-modal-panel .form-field input,
+:root .user-modal-panel .form-field select,
+:root .employee-modal-panel .form-field input,
+:root .employee-modal-panel .form-field select,
+:root .asset-modal-panel .form-field input,
+:root .asset-modal-panel .form-field select,
+:root .category-modal-panel .form-field input,
+:root .category-modal-panel .form-field textarea,
+:root .department-modal-panel .form-field input,
+:root .assignment-modal-panel .form-field input,
+:root .assignment-modal-panel .form-field select {
+    min-height: 36px;
+    padding: 7px 9px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+:root .category-modal-panel .form-field textarea {
+    height: 64px;
+    min-height: 64px;
+    resize: none;
+}
+
+:root .user-modal-panel .form-actions,
+:root .employee-modal-panel .form-actions,
+:root .asset-modal-panel .form-actions,
+:root .category-modal-panel .form-actions,
+:root .department-modal-panel .form-actions,
+:root .assignment-modal-panel .form-actions {
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 10px;
+}
+
+:root .user-modal-panel .form-actions .button,
+:root .employee-modal-panel .form-actions .button,
+:root .asset-modal-panel .form-actions .button,
+:root .category-modal-panel .form-actions .button,
+:root .department-modal-panel .form-actions .button,
+:root .assignment-modal-panel .form-actions .button {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 4px;
+}
+
+:root .user-modal-panel .form-error,
+:root .employee-modal-panel .form-error,
+:root .asset-modal-panel .form-error,
+:root .category-modal-panel .form-error,
+:root .department-modal-panel .form-error,
+:root .assignment-modal-panel .form-error {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+:root .user-modal-panel .user-form-page .form-grid,
+:root .employee-modal-panel .employee-form-page .form-grid,
+:root .category-modal-panel .category-form-page .form-grid,
+:root .department-modal-panel .department-form-page .form-grid,
+:root .assignment-modal-panel .asset-form-page .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:root .user-modal-panel .user-form-page,
+:root .employee-modal-panel .employee-form-page,
+:root .asset-modal-panel .asset-form-page,
+:root .category-modal-panel .category-form-page,
+:root .department-modal-panel .department-form-page,
+:root .assignment-modal-panel .asset-form-page {
+    width: 100%;
+    max-width: none;
+}
+
+@media (max-width: 760px) {
+    :root .asset-modal-panel .asset-form-page .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-height: 620px) {
+    :root .user-modal-panel,
+    :root .employee-modal-panel,
+    :root .asset-modal-panel,
+    :root .category-modal-panel,
+    :root .department-modal-panel,
+    :root .assignment-modal-panel {
+        max-height: calc(100dvh - 12px);
+        padding: 10px;
+    }
+
+    :root .user-modal-panel .form-header,
+    :root .employee-modal-panel .form-header,
+    :root .asset-modal-panel .form-header,
+    :root .category-modal-panel .form-header,
+    :root .department-modal-panel .form-header,
+    :root .assignment-modal-panel .form-header {
+        margin-bottom: 8px;
+    }
+
+    :root .user-modal-panel .form-grid,
+    :root .employee-modal-panel .form-grid,
+    :root .asset-modal-panel .form-grid,
+    :root .category-modal-panel .form-grid,
+    :root .department-modal-panel .form-grid,
+    :root .assignment-modal-panel .form-grid {
+        gap: 7px 10px;
+    }
+
+    :root .user-modal-panel .form-field input,
+    :root .user-modal-panel .form-field select,
+    :root .employee-modal-panel .form-field input,
+    :root .employee-modal-panel .form-field select,
+    :root .asset-modal-panel .form-field input,
+    :root .asset-modal-panel .form-field select,
+    :root .category-modal-panel .form-field input,
+    :root .category-modal-panel .form-field textarea,
+    :root .department-modal-panel .form-field input,
+    :root .assignment-modal-panel .form-field input,
+    :root .assignment-modal-panel .form-field select {
+        min-height: 32px;
+        padding: 5px 8px;
+    }
+
+    :root .category-modal-panel .form-field textarea {
+        height: 48px;
+        min-height: 48px;
+    }
+
+    :root .user-modal-panel .form-actions,
+    :root .employee-modal-panel .form-actions,
+    :root .asset-modal-panel .form-actions,
+    :root .category-modal-panel .form-actions,
+    :root .department-modal-panel .form-actions,
+    :root .assignment-modal-panel .form-actions {
+        margin-top: 8px;
+        padding-top: 7px;
+    }
+
+    :root .user-modal-panel .form-actions .button,
+    :root .employee-modal-panel .form-actions .button,
+    :root .asset-modal-panel .form-actions .button,
+    :root .category-modal-panel .form-actions .button,
+    :root .department-modal-panel .form-actions .button,
+    :root .assignment-modal-panel .form-actions .button {
+        min-height: 32px;
     }
 }
