@@ -2,9 +2,13 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MaintenanceService } from './maintenance.service';
+import { AssetService } from '../asset/asset.service';
+import { AssetResponse } from '../asset/asset.model';
+import { finalize } from 'rxjs';
 import {
   EstadoMantenimiento,
   MantenimientoAdminResponse,
+  MantenimientoRequest,
   TipoMantenimiento,
 } from './maintenance.model';
 
@@ -17,13 +21,23 @@ import {
 })
 export class Maintenance implements OnInit {
   private readonly maintenanceService = inject(MaintenanceService);
+  private readonly assetService = inject(AssetService);
 
   readonly reportes = signal<MantenimientoAdminResponse[]>([]);
   readonly filtroEstado = signal<'TODOS' | EstadoMantenimiento>('TODOS');
+  selectedStatus: 'TODOS' | EstadoMantenimiento = 'TODOS';
   readonly cargando = signal(false);
   readonly actualizandoId = signal<number | null>(null);
   readonly successMsg = signal<string | null>(null);
   readonly errorMsg = signal<string | null>(null);
+  readonly pageSize = 5;
+  readonly currentPage = signal(1);
+  readonly assets = signal<AssetResponse[]>([]);
+  readonly isLoadingAssets = signal(false);
+  readonly isCreating = signal(false);
+  readonly createModalOpen = signal(false);
+  readonly createError = signal<string | null>(null);
+  readonly newReport = { activoId: 0, tipo: 'FALLA_REPORTADA' as TipoMantenimiento, descripcion: '' };
 
   readonly reportesFiltrados = computed(() => {
     const filtro = this.filtroEstado();
@@ -52,12 +66,77 @@ export class Maintenance implements OnInit {
     this.maintenanceService.listarTodos().subscribe({
       next: (data) => {
         this.reportes.set(data);
+        this.currentPage.set(1);
         this.cargando.set(false);
       },
       error: (err) => {
         this.errorMsg.set(err?.error?.message || 'Error loading maintenance reports.');
         this.cargando.set(false);
       },
+    });
+  }
+
+  applyFilters(): void {
+    this.filtroEstado.set(this.selectedStatus);
+    this.currentPage.set(1);
+  }
+
+  totalPages(): number {
+    return Math.max(1, Math.ceil(this.reportesFiltrados().length / this.pageSize));
+  }
+
+  changePage(page: number): void {
+    this.currentPage.set(Math.min(Math.max(page, 1), this.totalPages()));
+  }
+
+  firstVisibleReport(): number {
+    return this.reportesFiltrados().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1;
+  }
+
+  lastVisibleReport(): number {
+    return Math.min(this.currentPage() * this.pageSize, this.reportesFiltrados().length);
+  }
+
+  openCreateModal(): void {
+    this.errorMsg.set(null);
+    this.successMsg.set(null);
+    this.createError.set(null);
+    this.newReport.activoId = 0;
+    this.newReport.tipo = 'FALLA_REPORTADA';
+    this.newReport.descripcion = '';
+    this.createModalOpen.set(true);
+    if (this.assets().length > 0) return;
+
+    this.isLoadingAssets.set(true);
+    this.assetService.getAssets().pipe(finalize(() => this.isLoadingAssets.set(false))).subscribe({
+      next: (assets) => this.assets.set(assets),
+      error: (err: Error) => this.createError.set(err.message || 'Could not load assets.'),
+    });
+  }
+
+  closeCreateModal(): void {
+    if (!this.isCreating()) this.createModalOpen.set(false);
+  }
+
+  createReport(): void {
+    const payload: MantenimientoRequest = {
+      activoId: Number(this.newReport.activoId),
+      tipo: this.newReport.tipo,
+      descripcion: this.newReport.descripcion.trim(),
+    };
+    if (!payload.activoId || !payload.descripcion || this.isCreating()) return;
+
+    this.isCreating.set(true);
+    this.errorMsg.set(null);
+    this.createError.set(null);
+    this.successMsg.set(null);
+    this.maintenanceService.crear(payload).pipe(finalize(() => this.isCreating.set(false))).subscribe({
+      next: (response) => {
+        this.createModalOpen.set(false);
+        this.successMsg.set(response.message || 'Maintenance report created successfully.');
+        this.cargarReportes();
+      },
+      error: (err: Error) => this.createError.set(err.message || 'Could not create maintenance report.'),
     });
   }
 

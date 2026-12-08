@@ -1,188 +1,297 @@
-.page-wrapper {
-  max-width: 1220px;
-  margin: 0 auto;
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+:host {
+  display: block;
 }
 
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
+.maintenance-management-list .maintenance-table-card {
+  max-height: none;
 }
 
-.page-header h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  color: #111827;
-}
-
-.page-header p {
-  margin: 0.25rem 0 0;
-  color: #6b7280;
-  font-size: 0.92rem;
-}
-
-.summary-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.filter-chip {
-  background: #ffffff;
-  border: 1px solid #d1d5db;
-  color: #374151;
-  border-radius: 999px;
-  padding: 0.4rem 0.9rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.filter-chip.active {
-  background: #6347f9;
-  border-color: #6347f9;
-  color: #ffffff;
-}
-
-.card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 1.25rem;
-}
-
-.table-responsive {
-  overflow-x: auto;
-}
-
-table {
+.maintenance-table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
+  min-width: 0 !important;
+  table-layout: fixed;
 }
 
-th, td {
-  text-align: left;
-  padding: 0.75rem;
-  border-bottom: 1px solid #f3f4f6;
-  vertical-align: middle;
+.maintenance-management-list .table-scroll {
+  overflow-x: hidden;
 }
 
-th {
-  color: #6b7280;
-  font-weight: 600;
-  background: #f9fafb;
-}
+.maintenance-table col.maintenance-asset-column { width: 15%; }
+.maintenance-table col.maintenance-reported-by-column { width: 12%; }
+.maintenance-table col.maintenance-type-column { width: 11%; }
+.maintenance-table col.maintenance-description-column { width: 20%; }
+.maintenance-table col.maintenance-date-column { width: 14%; }
+.maintenance-table col.maintenance-status-column { width: 10%; }
+.maintenance-table col.actions-column { width: 18%; }
 
-.asset-cell {
+.maintenance-table .asset-cell {
   display: flex;
+  min-width: 150px;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 2px;
 }
 
-.asset-cell span {
-  color: #6b7280;
-  font-size: 0.82rem;
+.maintenance-table .asset-cell strong {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.desc-cell {
-  max-width: 260px;
+.maintenance-table .asset-cell span {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.empty-state {
-  text-align: center;
-  color: #6b7280;
-  padding: 1.75rem;
+.maintenance-table td.description-cell {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.status-pill {
-  padding: 0.22rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.76rem;
+.maintenance-table .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.status-pill[data-status="ABIERTO"] {
-  background: #fee2e2;
-  color: #b91c1c;
+.maintenance-table .status-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
 }
 
-.status-pill[data-status="EN_PROCESO"] {
-  background: #fef3c7;
-  color: #b45309;
+.maintenance-table .status-open {
+  color: #b54747;
 }
 
-.status-pill[data-status="RESUELTO"] {
-  background: #dcfce7;
-  color: #15803d;
+.maintenance-table .status-open .status-dot {
+  background: #d94848;
 }
 
-.action-buttons {
+.maintenance-table .status-progress {
+  color: #b7791f;
+}
+
+.maintenance-table .status-progress .status-dot {
+  background: #d69e2e;
+}
+
+.maintenance-table .status-resolved {
+  color: #16804a;
+}
+
+.maintenance-table .status-resolved .status-dot {
+  background: #21a366;
+}
+
+.maintenance-table .actions-heading,
+.maintenance-table .action-cell {
+  text-align: right;
+}
+
+.maintenance-table .row-actions {
   display: flex;
-  gap: 0.45rem;
   flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+  white-space: nowrap;
 }
 
-.btn-action {
-  border: none;
-  border-radius: 7px;
-  padding: 0.4rem 0.75rem;
-  font-size: 0.8rem;
+.maintenance-action-progress,
+.maintenance-action-resolve {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  white-space: nowrap;
 }
 
-.btn-action.progress {
-  background: #fef3c7;
-  color: #92400e;
+.maintenance-action-progress:hover:not(:disabled) {
+  border-color: #d69e2e;
+  background: #fffaf0;
 }
 
-.btn-action.progress:hover {
-  background: #fde68a;
+.maintenance-action-resolve:hover:not(:disabled) {
+  border-color: #21a366;
+  background: #f0fdf4;
 }
 
-.btn-action.resolve {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.btn-action.resolve:hover {
-  background: #bbf7d0;
-}
-
-.btn-action:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.maintenance-action-progress:disabled,
+.maintenance-action-resolve:disabled {
+  cursor: wait;
+  opacity: .6;
 }
 
 .resolved-date {
-  font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
 }
 
-.banner {
-  padding: 0.85rem 1rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-
-.banner.success {
-  background: #dcfce7;
-  color: #166534;
+.maintenance-management-list .state-success {
+  display: block;
+  margin: 0 0 16px;
+  padding: 11px 14px;
   border: 1px solid #bbf7d0;
+  border-radius: 4px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 14px;
 }
 
-.banner.error {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
+.maintenance-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(15 23 42 / 48%);
+}
+
+.maintenance-modal-panel {
+  position: relative;
+  width: min(100%, 540px);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  box-shadow: 0 20px 45px rgb(15 23 42 / 20%);
+}
+
+.maintenance-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.maintenance-modal-close:hover {
+  background: var(--color-primary-light);
+  color: var(--color-text);
+}
+
+.maintenance-modal-close:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.maintenance-form-header {
+  margin-bottom: 20px;
+  padding-right: 24px;
+}
+
+.maintenance-form-header h2 {
+  color: var(--color-text);
+  font-size: 20px;
+}
+
+.maintenance-form-header p {
+  margin-top: 5px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.maintenance-create-form {
+  display: grid;
+  gap: 16px;
+}
+
+.maintenance-form-field {
+  display: grid;
+  gap: 6px;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.maintenance-form-field select,
+.maintenance-form-field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.maintenance-form-field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.maintenance-form-field select:focus-visible,
+.maintenance-form-field textarea:focus-visible {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 1px;
+}
+
+.maintenance-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding-top: 6px;
+}
+
+.maintenance-form-actions .button-secondary {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.maintenance-form-actions .button-secondary:hover:not(:disabled) {
+  background: var(--color-background);
+}
+
+.maintenance-form-actions .button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+@media (max-width: 760px) {
+  .maintenance-table .row-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .maintenance-modal-panel {
+    padding: 22px 16px;
+  }
+
+  .maintenance-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .maintenance-form-actions .button {
+    width: 100%;
+  }
 }

@@ -31,3 +31,9 @@ export interface MantenimientoAdminResponse {
 export interface MantenimientoEstadoRequest {
   estado: EstadoMantenimiento;
 }
+
+export interface MantenimientoRequest {
+  activoId: number;
+  tipo: TipoMantenimiento;
+  descripcion: string;
+}

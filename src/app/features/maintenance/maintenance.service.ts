@@ -6,6 +6,7 @@ import {
   EstadoMantenimiento,
   MantenimientoAdminResponse,
   MantenimientoEstadoRequest,
+  MantenimientoRequest,
 } from './maintenance.model';
 
 @Injectable({ providedIn: 'root' })
@@ -28,5 +29,9 @@ export class MaintenanceService {
       `${this.apiUrl}/${id}/estado`,
       payload,
     );
+  }
+
+  crear(payload: MantenimientoRequest): Observable<ActionResponse<MantenimientoAdminResponse>> {
+    return this.http.post<ActionResponse<MantenimientoAdminResponse>>(this.apiUrl, payload);
   }
 }
