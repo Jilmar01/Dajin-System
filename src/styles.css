@@ -1,7 +1,13 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos globales de Dajin System */
 
 :root {
     --layout-gutter: 18px;
+    --topbar-height: 60px;
+    --sidebar-expanded: 250px;
+    --sidebar-collapsed: 72px;
+    --color-danger: #c24141;
+    --color-danger-hover: #a83434;
+    --color-success: #15803d;
     --color-primary: #6347F9;
     --color-primary-hover: #5238E5;
     --color-primary-light: #F0EDFF;
@@ -29,6 +35,10 @@ body {
 app-root {
     display: block;
     min-height: 100vh;
+}
+
+body.modal-open {
+    overflow: hidden;
 }
 
 /* Shared layout and table styles for all management lists. */
@@ -458,207 +468,329 @@ app-root {
 
 }
 
-/* Shared rounded corners for management controls, tables, and dialogs. */
+.management-list .state-success {
+    display: block;
+    flex: initial;
+    margin: 0 0 16px;
+    padding: 11px 14px;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    background: #f0fdf4;
+    color: var(--color-success);
+    text-align: left;
+}
+
+/* Bordes redondeados compartidos para controles y tablas. */
 :root .management-list button,
 :root .management-list input,
 :root .management-list select,
 :root .management-list textarea,
 :root .management-list .table-card,
-:root .management-list [class$="-modal-panel"],
-:root .management-list [class$="-modal-close"],
 :root .management-list .status-menu-trigger,
 :root .management-list .status-menu,
 :root .management-list .status-menu-option,
 :root .management-list .return-button,
-:root .management-list [class*="badge"],
-:root .management-list [class*="code"] {
+:root .management-list [class*="badge"] {
     border-radius: var(--ui-border-radius);
 }
 
-/* Shared compact layout for create/edit dialogs across all modules. */
-:root .user-modal-panel,
-:root .employee-modal-panel,
-:root .asset-modal-panel,
-:root .category-modal-panel,
-:root .department-modal-panel {
-    width: min(100%, 500px);
-    border-radius: 4px;
-}
-
-:root .user-modal-panel .form-header,
-:root .employee-modal-panel .form-header,
-:root .asset-modal-panel .form-header,
-:root .category-modal-panel .form-header,
-:root .department-modal-panel .form-header,
-:root .assignment-modal-panel .form-header {
-    margin-bottom: 12px;
-}
-
-:root .user-modal-panel .form-grid,
-:root .employee-modal-panel .form-grid,
-:root .asset-modal-panel .form-grid,
-:root .category-modal-panel .form-grid,
-:root .department-modal-panel .form-grid,
-:root .assignment-modal-panel .form-grid {
-    gap: 10px 12px;
-}
-
-:root .user-modal-panel .form-field,
-:root .employee-modal-panel .form-field,
-:root .asset-modal-panel .form-field,
-:root .category-modal-panel .form-field,
-:root .department-modal-panel .form-field,
-:root .assignment-modal-panel .form-field {
-    gap: 4px;
-}
-
-:root .user-modal-panel .form-field input,
-:root .user-modal-panel .form-field select,
-:root .employee-modal-panel .form-field input,
-:root .employee-modal-panel .form-field select,
-:root .asset-modal-panel .form-field input,
-:root .asset-modal-panel .form-field select,
-:root .category-modal-panel .form-field input,
-:root .category-modal-panel .form-field textarea,
-:root .department-modal-panel .form-field input,
-:root .assignment-modal-panel .form-field input,
-:root .assignment-modal-panel .form-field select {
-    min-height: 36px;
-    padding: 7px 9px;
-    border-radius: 4px;
-    font-size: 13px;
-}
-
-:root .category-modal-panel .form-field textarea {
-    height: 64px;
-    min-height: 64px;
-    resize: none;
-}
-
-:root .user-modal-panel .form-actions,
-:root .employee-modal-panel .form-actions,
-:root .asset-modal-panel .form-actions,
-:root .category-modal-panel .form-actions,
-:root .department-modal-panel .form-actions,
-:root .assignment-modal-panel .form-actions {
+/* =========================================================
+   Botones globales
+   ========================================================= */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
-    margin-top: 14px;
-    padding-top: 10px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
 
-:root .user-modal-panel .form-actions .button,
-:root .employee-modal-panel .form-actions .button,
-:root .asset-modal-panel .form-actions .button,
-:root .category-modal-panel .form-actions .button,
-:root .department-modal-panel .form-actions .button,
-:root .assignment-modal-panel .form-actions .button {
-    min-height: 36px;
-    padding: 0 14px;
-    border-radius: 4px;
+.button:disabled {
+    cursor: not-allowed;
+    opacity: .6;
 }
 
-:root .user-modal-panel .form-error,
-:root .employee-modal-panel .form-error,
-:root .asset-modal-panel .form-error,
-:root .category-modal-panel .form-error,
-:root .department-modal-panel .form-error,
-:root .assignment-modal-panel .form-error {
-    margin-bottom: 10px;
-    padding: 8px 10px;
-    border-radius: 4px;
+.button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.button-primary {
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: 0 3px 8px #6347f92b;
+}
+
+.button-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+}
+
+.button-secondary {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.button-secondary:hover:not(:disabled) {
+    background: var(--color-background);
+}
+
+.button-danger {
+    background: var(--color-danger);
+    color: #fff;
+    box-shadow: 0 3px 8px rgb(194 65 65 / 22%);
+}
+
+.button-danger:hover:not(:disabled) {
+    background: var(--color-danger-hover);
+}
+
+/* =========================================================
+   Formularios (usados dentro de los modales)
+   ========================================================= */
+.form-page {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex-direction: column;
+    color: var(--color-text);
+}
+
+.form-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding-right: 36px;
+}
+
+.form-header-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+}
+
+.form-header-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.form-header h1,
+.form-header h2 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -.025em;
+    line-height: 1.25;
+}
+
+.form-header p {
+    margin: 4px 0 0;
+    color: var(--color-text-secondary);
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.form-error {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border: 1px solid #f2caca;
+    border-left: 4px solid var(--color-danger);
+    border-radius: 8px;
+    background: #fff6f6;
+    color: #b42318;
     font-size: 13px;
 }
 
-:root .user-modal-panel .user-form-page .form-grid,
-:root .employee-modal-panel .employee-form-page .form-grid,
-:root .category-modal-panel .category-form-page .form-grid,
-:root .department-modal-panel .department-form-page .form-grid,
-:root .assignment-modal-panel .asset-form-page .form-grid {
+.options-message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 0;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+.options-message::before {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-primary-light);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    content: '';
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.form-section-title {
+    grid-column: 1 / -1;
+    margin: 4px 0 -2px;
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+
+.form-grid {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
 }
 
-:root .user-modal-panel .user-form-page,
-:root .employee-modal-panel .employee-form-page,
-:root .asset-modal-panel .asset-form-page,
-:root .category-modal-panel .category-form-page,
-:root .department-modal-panel .department-form-page,
-:root .assignment-modal-panel .asset-form-page {
+.form-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-field-wide {
+    grid-column: 1 / -1;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
     width: 100%;
-    max-width: none;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #d5dbe5;
+    border-radius: 8px;
+    outline: none;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    transition: border-color .15s ease, box-shadow .15s ease;
 }
 
-@media (max-width: 760px) {
-    :root .asset-modal-panel .asset-form-page .form-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
+.form-field textarea {
+    min-height: 88px;
+    resize: vertical;
 }
 
-@media (max-height: 620px) {
-    :root .user-modal-panel,
-    :root .employee-modal-panel,
-    :root .asset-modal-panel,
-    :root .category-modal-panel,
-    :root .department-modal-panel,
-    :root .assignment-modal-panel {
-        max-height: calc(100dvh - 12px);
-        padding: 10px;
+.form-field input:hover:not(:focus):not([readonly]),
+.form-field select:hover:not(:focus),
+.form-field textarea:hover:not(:focus) {
+    border-color: #b8c1d1;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgb(99 71 249 / 14%);
+}
+
+.form-field input.ng-touched.ng-invalid,
+.form-field select.ng-touched.ng-invalid,
+.form-field textarea.ng-touched.ng-invalid {
+    border-color: #e59a9a;
+}
+
+.form-field input[readonly] {
+    border-style: dashed;
+    background: var(--color-background);
+    color: var(--color-text-secondary);
+    cursor: default;
+}
+
+.required-mark,
+.field-error {
+    color: #b42318;
+}
+
+.field-error {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.field-hint {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Campo de código generado automáticamente. */
+.code-field-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.code-field-wrapper input {
+    padding-right: 96px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-weight: 600;
+    letter-spacing: .03em;
+}
+
+.code-badge {
+    position: absolute;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    font-size: 11px;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: 20px -24px 0;
+    padding: 14px 24px;
+    border-top: 1px solid var(--color-border);
+    background: #fbfbfe;
+}
+
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
     }
 
-    :root .user-modal-panel .form-header,
-    :root .employee-modal-panel .form-header,
-    :root .asset-modal-panel .form-header,
-    :root .category-modal-panel .form-header,
-    :root .department-modal-panel .form-header,
-    :root .assignment-modal-panel .form-header {
-        margin-bottom: 8px;
+    .form-field-wide {
+        grid-column: auto;
     }
 
-    :root .user-modal-panel .form-grid,
-    :root .employee-modal-panel .form-grid,
-    :root .asset-modal-panel .form-grid,
-    :root .category-modal-panel .form-grid,
-    :root .department-modal-panel .form-grid,
-    :root .assignment-modal-panel .form-grid {
-        gap: 7px 10px;
+    .form-actions {
+        flex-direction: column-reverse;
+        margin: 18px -16px 0;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     }
 
-    :root .user-modal-panel .form-field input,
-    :root .user-modal-panel .form-field select,
-    :root .employee-modal-panel .form-field input,
-    :root .employee-modal-panel .form-field select,
-    :root .asset-modal-panel .form-field input,
-    :root .asset-modal-panel .form-field select,
-    :root .category-modal-panel .form-field input,
-    :root .category-modal-panel .form-field textarea,
-    :root .department-modal-panel .form-field input,
-    :root .assignment-modal-panel .form-field input,
-    :root .assignment-modal-panel .form-field select {
-        min-height: 32px;
-        padding: 5px 8px;
-    }
-
-    :root .category-modal-panel .form-field textarea {
-        height: 48px;
-        min-height: 48px;
-    }
-
-    :root .user-modal-panel .form-actions,
-    :root .employee-modal-panel .form-actions,
-    :root .asset-modal-panel .form-actions,
-    :root .category-modal-panel .form-actions,
-    :root .department-modal-panel .form-actions,
-    :root .assignment-modal-panel .form-actions {
-        margin-top: 8px;
-        padding-top: 7px;
-    }
-
-    :root .user-modal-panel .form-actions .button,
-    :root .employee-modal-panel .form-actions .button,
-    :root .asset-modal-panel .form-actions .button,
-    :root .category-modal-panel .form-actions .button,
-    :root .department-modal-panel .form-actions .button,
-    :root .assignment-modal-panel .form-actions .button {
-        min-height: 32px;
+    .form-actions .button {
+        width: 100%;
     }
 }

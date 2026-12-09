@@ -85,7 +85,7 @@ export const routes: Routes = [
           {
             path: ':id',
             loadComponent: () => import('./core/record-detail/record-detail').then((m) => m.RecordDetail),
-            data: { detailResource: 'maintenances', detailTitle: 'Report details' },
+            data: { detailResource: 'maintenances', detailTitle: 'Detalle del reporte' },
           },
         ],
       },
@@ -102,14 +102,9 @@ export const routes: Routes = [
           {
             path: ':id',
             loadComponent: () => import('./core/record-detail/record-detail').then((m) => m.RecordDetail),
-            data: { detailResource: 'maintenances', detailTitle: 'Maintenance details' },
+            data: { detailResource: 'maintenances', detailTitle: 'Detalle del mantenimiento' },
           },
         ],
-      },
-      {
-        path: '',
-        redirectTo: '',
-        pathMatch: 'full',
       },
     ],
   },

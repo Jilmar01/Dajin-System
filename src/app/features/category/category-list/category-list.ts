@@ -7,9 +7,11 @@ import { CategoryForm } from '../category-form/category-form';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Rol } from '../../../models/rol';
 import { Router } from '@angular/router';
+import { Modal } from '../../../shared/modal/modal';
+import { ConfirmService } from '../../../shared/confirm-dialog/confirm.service';
 
 @Component({
-  imports: [AsyncPipe, CategoryForm],
+  imports: [AsyncPipe, CategoryForm, Modal],
   selector: 'app-category-list',
   styleUrl: './category-list.css',
   templateUrl: './category-list.html',
@@ -18,6 +20,7 @@ export class CategoryList implements OnInit {
   private readonly categoryService = inject(CategoryService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmService);
   readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
 
   categories$!: Observable<CategoryResponse[]>;
@@ -60,10 +63,14 @@ export class CategoryList implements OnInit {
     this.getCategories();
   }
 
-  deleteCategory(category: CategoryResponse): void {
+  async deleteCategory(category: CategoryResponse): Promise<void> {
     if (!this.isAdmin() || this.deletingCategoryId() !== null) return;
 
-    const confirmed = window.confirm(`Delete category "${category.nombre}"? This action cannot be undone.`);
+    const confirmed = await this.confirm.ask({
+      title: 'Eliminar categoría',
+      message: `¿Deseas eliminar la categoría "${category.nombre}"? Esta acción no se puede deshacer.`,
+      confirmText: 'Eliminar',
+    });
     if (!confirmed) return;
 
     this.error.set(null);
@@ -72,7 +79,7 @@ export class CategoryList implements OnInit {
       .pipe(finalize(() => this.deletingCategoryId.set(null)))
       .subscribe({
         next: () => this.getCategories(),
-        error: (err: Error) => this.error.set(err.message || 'Could not delete the category.'),
+        error: (err: Error) => this.error.set(err.message || 'No se pudo eliminar la categoría.'),
       });
   }
 
@@ -81,7 +88,7 @@ export class CategoryList implements OnInit {
     this.loading.set(true);
     this.categories$ = this.categoryService.getCategories().pipe(
       catchError(err => {
-        this.error.set(err.message);
+        this.error.set(err.message || 'No se pudieron cargar las categorías.');
         return of([]);
       }),
       finalize(() => this.loading.set(false))

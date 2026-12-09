@@ -1,8 +1,8 @@
 <section class="management-list my-reports-list" aria-labelledby="my-reports-title">
   <header class="page-header">
     <div>
-      <h1 id="my-reports-title">My Reports</h1>
-      <p class="page-description">Review the maintenance and issue reports you have submitted.</p>
+      <h1 id="my-reports-title">Mis reportes</h1>
+      <p class="page-description">Revisa los reportes de mantenimiento y daños que has enviado.</p>
     </div>
   </header>
 
@@ -10,9 +10,9 @@
     <div class="state-message state-error" role="alert">{{ error() }}</div>
   }
 
-  <section class="table-card my-reports-table-card" aria-label="My maintenance reports">
+  <section class="table-card my-reports-table-card" aria-label="Mis reportes de mantenimiento">
     @if (loading()) {
-      <div class="state-message">Loading your reports...</div>
+      <div class="state-message">Cargando tus reportes...</div>
     } @else if (reports().length > 0) {
       <div class="table-scroll">
         <table class="my-reports-table">
@@ -26,12 +26,12 @@
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Asset</th>
-              <th scope="col">Type</th>
-              <th scope="col">Description</th>
-              <th scope="col">Reported Date</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="actions-heading">Actions</th>
+              <th scope="col">Activo</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Descripción</th>
+              <th scope="col">Fecha de reporte</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="actions-heading">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -49,7 +49,7 @@
                 </td>
                 <td class="action-cell">
                   <div class="row-actions">
-                    <button class="icon-button icon-button-view" type="button" (click)="viewReport(report.id)" [attr.aria-label]="'View report ' + report.id" [title]="'View report ' + report.id">
+                    <button class="icon-button icon-button-view" type="button" (click)="viewReport(report.id)" [attr.aria-label]="'Ver reporte ' + report.id" [title]="'Ver reporte ' + report.id">
                       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg>
                     </button>
                   </div>
@@ -59,16 +59,16 @@
           </tbody>
         </table>
       </div>
-      <nav class="pagination" aria-label="My report pagination">
-        <span>Showing {{ firstVisibleReport() }}-{{ lastVisibleReport() }} of {{ reports().length }} reports</span>
+      <nav class="pagination" aria-label="Paginación de mis reportes">
+        <span>Mostrando {{ firstVisibleReport() }}-{{ lastVisibleReport() }} de {{ reports().length }} reportes</span>
         <div class="pagination-controls">
-          <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">Previous</button>
-          <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages() }}</span>
-          <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages()" (click)="changePage(currentPage() + 1)">Next</button>
+          <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">Anterior</button>
+          <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages() }}</span>
+          <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages()" (click)="changePage(currentPage() + 1)">Siguiente</button>
         </div>
       </nav>
     } @else {
-      <div class="state-message">You have not submitted any reports yet.</div>
+      <div class="state-message">Aún no has enviado ningún reporte.</div>
     }
   </section>
 </section>

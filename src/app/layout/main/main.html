@@ -1,7 +1,18 @@
-<!-- Usa el selector exacto que definiste en tu menubar.ts -->
-<div class="app-shell">
+<div
+  class="app-shell"
+  [class.sidebar-collapsed]="!layout.sidebarOpen()"
+  [class.is-mobile]="layout.isMobile()"
+  [class.mobile-open]="layout.isMobile() && layout.sidebarOpen()"
+>
   <app-menubar />
-  <main class="main-content">
+
+  @if (layout.isMobile() && layout.sidebarOpen()) {
+    <div class="sidebar-overlay" aria-hidden="true" (click)="layout.closeSidebar()"></div>
+  }
+
+  <main class="main-content" id="contenido-principal">
     <router-outlet />
   </main>
 </div>
+
+<app-confirm-dialog />

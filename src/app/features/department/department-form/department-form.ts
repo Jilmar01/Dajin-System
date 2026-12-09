@@ -1,8 +1,9 @@
-import { Component, EventEmitter, inject, Input, OnChanges, Output, signal, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, signal, SimpleChanges } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DepartmentRequest, DepartmentResponse } from '../department.model';
 import { DepartmentService } from '../department.service';
 import { finalize } from 'rxjs';
+import { CODE_PREFIX, generateNextCode } from '../../../shared/code-generator';
 
 @Component({
   selector: 'app-department-form',
@@ -10,7 +11,7 @@ import { finalize } from 'rxjs';
   templateUrl: './department-form.html',
   styleUrl: './department-form.css',
 })
-export class DepartmentForm implements OnChanges {
+export class DepartmentForm implements OnInit, OnChanges {
   private readonly departmentService = inject(DepartmentService);
 
   @Input() department: DepartmentResponse | null = null;
@@ -19,7 +20,9 @@ export class DepartmentForm implements OnChanges {
   @Output() cancelled = new EventEmitter<void>();
 
   readonly isSubmitting = signal(false);
+  readonly isGeneratingCode = signal(false);
   readonly formError = signal<string | null>(null);
+  private existingCodes: string[] | null = null;
 
   readonly form = new FormGroup({
     codigo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -28,6 +31,23 @@ export class DepartmentForm implements OnChanges {
     piso: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     presupuestoMaximo: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
   });
+
+  ngOnInit(): void {
+    if (this.department) return;
+    this.isGeneratingCode.set(true);
+    this.departmentService.getDepartment()
+      .pipe(finalize(() => this.isGeneratingCode.set(false)))
+      .subscribe({
+        next: (departments) => {
+          this.existingCodes = departments.map((department) => department.codigo);
+          this.assignGeneratedCode();
+        },
+        error: () => {
+          this.existingCodes = [];
+          this.assignGeneratedCode();
+        },
+      });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes['department']) return;
@@ -44,10 +64,17 @@ export class DepartmentForm implements OnChanges {
     }
 
     this.form.reset({ codigo: '', nombre: '', edificio: '', piso: '', presupuestoMaximo: null });
+    this.assignGeneratedCode();
+  }
+
+  /** Asigna el siguiente código de departamento disponible (solo al crear). */
+  private assignGeneratedCode(): void {
+    if (this.department || !this.existingCodes) return;
+    this.form.controls.codigo.setValue(generateNextCode(CODE_PREFIX.department, this.existingCodes, 3));
   }
 
   submit(): void {
-    if (this.form.invalid) {
+    if (this.form.invalid || this.isGeneratingCode()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -66,20 +93,20 @@ export class DepartmentForm implements OnChanges {
 
     this.formError.set(null);
     this.isSubmitting.set(true);
-  
+
     const saveRequest = this.department
       ? this.departmentService.updateDepartment(this.department.id, request)
       : this.departmentService.addDepartment(request);
 
     saveRequest
-    .pipe(
-      finalize(() => this.isSubmitting.set(false))
-    )
-    .subscribe({
-      next: () => this.submitted.emit(request),
-      error: (error: Error) => {
-        this.formError.set(error.message || (this.department ? 'Could not update the department.' : 'Could not create the department.'));
-      }
-    });
+      .pipe(finalize(() => this.isSubmitting.set(false)))
+      .subscribe({
+        next: () => this.submitted.emit(request),
+        error: (error: Error) => {
+          this.formError.set(
+            error.message || (this.department ? 'No se pudo actualizar el departamento.' : 'No se pudo crear el departamento.'),
+          );
+        },
+      });
   }
 }

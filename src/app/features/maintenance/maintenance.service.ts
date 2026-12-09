@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import {
   ActionResponse,
   EstadoMantenimiento,
@@ -12,7 +13,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class MaintenanceService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/v1/mantenimientos';
+  private readonly apiUrl = `${environment.apiURL}/mantenimientos`;
 
   listarTodos(): Observable<MantenimientoAdminResponse[]> {
     return this.http

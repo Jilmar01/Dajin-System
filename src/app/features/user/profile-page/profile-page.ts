@@ -4,6 +4,7 @@ import { finalize } from 'rxjs';
 import { UserResponse, ProfileUpdateRequest } from '../user.model';
 import { UserService } from '../user.service';
 import { Rol } from '../../../models/rol';
+import { roleLabel } from '../../../shared/labels';
 
 @Component({
   selector: 'app-profile-page',
@@ -34,7 +35,7 @@ export class ProfilePage implements OnInit {
         this.profile.set(profile);
         this.form.patchValue({ username: profile.username, email: profile.email, password: '', confirmPassword: '' });
       },
-      error: (err: Error) => this.error.set(err.message || 'Could not load your profile.'),
+      error: (err: Error) => this.error.set(err.message || 'No se pudo cargar tu perfil.'),
     });
   }
 
@@ -58,10 +59,10 @@ export class ProfilePage implements OnInit {
       next: (profile) => {
         this.profile.set(profile);
         this.form.patchValue({ username: profile.username, email: profile.email, password: '', confirmPassword: '' });
-        this.success.set('Profile updated successfully.');
+        this.success.set('Perfil actualizado correctamente.');
         this.isEditing.set(false);
       },
-      error: (err: Error) => this.error.set(err.message || 'Could not update your profile.'),
+      error: (err: Error) => this.error.set(err.message || 'No se pudo actualizar tu perfil.'),
     });
   }
 
@@ -86,11 +87,6 @@ export class ProfilePage implements OnInit {
   }
 
   roleLabel(role: Rol): string {
-    switch (role) {
-      case Rol.ADMIN: return 'Administrator';
-      case Rol.GESTOR: return 'Manager';
-      case Rol.EMPLEADO: return 'Employee';
-      default: return String(role);
-    }
+    return roleLabel(role);
   }
 }

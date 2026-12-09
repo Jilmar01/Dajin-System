@@ -8,6 +8,6 @@ export const USER_ROUTES: Routes = [
     },
     {
         path: ':id', component: RecordDetail,
-        data: { detailResource: 'users', detailTitle: 'User details' }
+        data: { detailResource: 'users', detailTitle: 'Detalle del usuario' }
     }
 ]

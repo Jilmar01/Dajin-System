@@ -5,8 +5,9 @@
 .welcome-page {
   --brand-violet: #6347f9;
 
-  position: fixed;
-  inset: 60px 0 0 250px;
+  /* Ocupa todo el área de contenido y se ajusta al abrir/cerrar el menú. */
+  position: absolute;
+  inset: 0;
   display: grid;
   min-height: 0;
   grid-template-columns: 55% 45%;
@@ -115,7 +116,6 @@ h1 {
 
 @media (max-width: 760px) {
   .welcome-page {
-    inset: 115px 0 0;
     grid-template-columns: 1fr;
     grid-template-rows: repeat(2, minmax(0, 1fr));
     overflow: hidden;

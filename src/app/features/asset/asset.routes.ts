@@ -10,6 +10,6 @@ export const ASSET_ROUTEa: Routes = [
     {
         path: ':id',
         component: RecordDetail,
-        data: { detailResource: 'assets', detailTitle: 'Asset details' }
+        data: { detailResource: 'assets', detailTitle: 'Detalle del activo' }
     }
 ]

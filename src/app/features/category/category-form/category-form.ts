@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, inject, Input, OnChanges, Output, signal, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, signal, SimpleChanges } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { CategoryRequest, CategoryResponse } from '../category.model';
 import { CategoryService } from '../category.service';
+import { CODE_PREFIX, generateNextCode } from '../../../shared/code-generator';
 
 @Component({
   selector: 'app-category-form',
@@ -11,7 +12,7 @@ import { CategoryService } from '../category.service';
   templateUrl: './category-form.html',
   styleUrl: './category-form.css',
 })
-export class CategoryForm implements OnChanges {
+export class CategoryForm implements OnInit, OnChanges {
   private readonly categoryService = inject(CategoryService);
 
   @Input() category: CategoryResponse | null = null;
@@ -21,16 +22,35 @@ export class CategoryForm implements OnChanges {
   @Output() cancelled = new EventEmitter<void>();
 
   readonly isSubmitting = signal(false);
+  readonly isGeneratingCode = signal(false);
   readonly formError = signal<string | null>(null);
+  private existingCodes: string[] | null = null;
 
   readonly form = new FormGroup({
     codigo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     nombre: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     descripcion: new FormControl('', { nonNullable: true }),
-    vidaUtilAnios: new FormControl<number | null>(null, Validators.required),
-    tasaDepreciacionAnual: new FormControl<number | null>(null, Validators.required),
+    vidaUtilAnios: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
+    tasaDepreciacionAnual: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
     stockMinimo: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
   });
+
+  ngOnInit(): void {
+    if (this.category) return;
+    this.isGeneratingCode.set(true);
+    this.categoryService.getCategories()
+      .pipe(finalize(() => this.isGeneratingCode.set(false)))
+      .subscribe({
+        next: (categories) => {
+          this.existingCodes = categories.map((category) => category.codigo);
+          this.assignGeneratedCode();
+        },
+        error: () => {
+          this.existingCodes = [];
+          this.assignGeneratedCode();
+        },
+      });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes['category']) return;
@@ -57,10 +77,17 @@ export class CategoryForm implements OnChanges {
       tasaDepreciacionAnual: null,
       stockMinimo: null,
     });
+    this.assignGeneratedCode();
+  }
+
+  /** Asigna el siguiente código de categoría disponible (solo al crear). */
+  private assignGeneratedCode(): void {
+    if (this.category || !this.existingCodes) return;
+    this.form.controls.codigo.setValue(generateNextCode(CODE_PREFIX.category, this.existingCodes, 3));
   }
 
   submit(): void {
-    if (this.form.invalid) {
+    if (this.form.invalid || this.isGeneratingCode()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -104,6 +131,6 @@ export class CategoryForm implements OnChanges {
   }
 
   private defaultErrorMessage(): string {
-    return this.category ? 'Could not update the category.' : 'Could not create the category.';
+    return this.category ? 'No se pudo actualizar la categoría.' : 'No se pudo crear la categoría.';
   }
 }

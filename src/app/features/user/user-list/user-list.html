@@ -1,17 +1,17 @@
 <section class="management-list" aria-labelledby="users-title">
   <header class="page-header">
     <div>
-      <h1 id="users-title">Users</h1>
-      <p class="page-description">Manage accounts and access permissions.</p>
+      <h1 id="users-title">Usuarios</h1>
+      <p class="page-description">Gestiona las cuentas y los permisos de acceso.</p>
     </div>
 
     @if (isAdmin()) {
-    <div class="toolbar" aria-label="User actions">
+    <div class="toolbar" aria-label="Acciones de usuarios">
       <button class="button button-primary" type="button" (click)="openCreateModal()">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
-        Add User
+        Nuevo usuario
       </button>
     </div>
     }
@@ -21,7 +21,7 @@
     <div class="state-message state-error" role="alert">{{ error() }}</div>
   }
 
-  <section class="table-card" aria-label="User list">
+  <section class="table-card" aria-label="Lista de usuarios">
     @if (users$ | async; as users) {
       @if (users.length > 0) {
         <div class="table-scroll">
@@ -35,11 +35,11 @@
             </colgroup>
             <thead>
               <tr>
-                <th scope="col">User</th>
-                <th scope="col">Email</th>
-                <th scope="col">Role</th>
-                <th scope="col">Status</th>
-                @if (isAdmin()) { <th scope="col" class="actions-heading">Actions</th> }
+                <th scope="col">Usuario</th>
+                <th scope="col">Correo</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Estado</th>
+                @if (isAdmin()) { <th scope="col" class="actions-heading">Acciones</th> }
               </tr>
             </thead>
             <tbody>
@@ -56,12 +56,12 @@
                   <td>
                     <span class="status" [class.status-active]="user.activo" [class.status-inactive]="!user.activo">
                       <span class="status-dot" aria-hidden="true"></span>
-                      {{ user.activo ? 'Active' : 'Inactive' }}
+                      {{ user.activo ? 'Activo' : 'Inactivo' }}
                     </span>
                   </td>
                   @if (isAdmin()) { <td class="action-cell">
                     <div class="row-actions">
-                      <button class="icon-button icon-button-view" type="button" (click)="viewUser(user)" [attr.aria-label]="'View user ' + user.username" [title]="'View user ' + user.username">
+                      <button class="icon-button icon-button-view" type="button" (click)="viewUser(user)" [attr.aria-label]="'Ver usuario ' + user.username" [title]="'Ver usuario ' + user.username">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                           <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                           <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" />
@@ -72,8 +72,8 @@
                         type="button"
                         [disabled]="deletingUserId() !== null"
                         (click)="openEditModal(user)"
-                        [attr.aria-label]="'Edit user ' + user.username"
-                        [title]="'Edit user ' + user.username"
+                        [attr.aria-label]="'Editar usuario ' + user.username"
+                        [title]="'Editar usuario ' + user.username"
                       >
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                           <path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.12 2.12 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -84,8 +84,8 @@
                         type="button"
                         [disabled]="deletingUserId() !== null"
                         (click)="deleteUser(user)"
-                        [attr.aria-label]="'Delete user ' + user.username"
-                        [title]="'Delete user ' + user.username"
+                        [attr.aria-label]="'Eliminar usuario ' + user.username"
+                        [title]="'Eliminar usuario ' + user.username"
                       >
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                           <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -98,9 +98,9 @@
             </tbody>
           </table>
         </div>
-        <nav class="pagination" aria-label="User pagination">
+        <nav class="pagination" aria-label="Paginación de usuarios">
           <span>
-            Showing {{ firstVisibleUser(users.length) }}–{{ lastVisibleUser(users.length) }} of {{ users.length }} users
+            Mostrando {{ firstVisibleUser(users.length) }}–{{ lastVisibleUser(users.length) }} de {{ users.length }} usuarios
           </span>
           <div class="pagination-controls">
             <button
@@ -108,40 +108,25 @@
               type="button"
               [disabled]="currentPage() === 1"
               (click)="changePage(currentPage() - 1, users.length)"
-            >
-              Previous
-            </button>
-            <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages(users.length) }}</span>
+            >Anterior</button>
+            <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages(users.length) }}</span>
             <button
               class="pagination-button"
               type="button"
               [disabled]="currentPage() >= totalPages(users.length)"
               (click)="changePage(currentPage() + 1, users.length)"
-            >
-              Next
-            </button>
+            >Siguiente</button>
           </div>
         </nav>
       } @else {
-        <div class="state-message">No users found.</div>
+        <div class="state-message">No se encontraron usuarios.</div>
       }
     }
   </section>
 </section>
 
 @if (isAdmin() && formModalOpen()) {
-  <div class="user-modal-backdrop">
-    <div
-      class="user-modal-panel"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="user-form-title"
-      (click)="$event.stopPropagation()"
-    >
-      <button class="user-modal-close" type="button" aria-label="Close user form" (click)="closeFormModal()">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <app-user-form [user]="selectedUser()" (cancelled)="closeFormModal()" (submitted)="onUserSubmitted()" />
-    </div>
-  </div>
+  <app-modal labelledBy="user-form-title" closeLabel="Cerrar formulario de usuario" (closed)="closeFormModal()">
+    <app-user-form [user]="selectedUser()" (cancelled)="closeFormModal()" (submitted)="onUserSubmitted()" />
+  </app-modal>
 }

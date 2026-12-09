@@ -2,6 +2,8 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MyAssetsService } from './my-assets.service';
+import { Modal } from '../../shared/modal/modal';
+import { maintenanceTypeLabel } from '../../shared/labels';
 import {
   MantenimientoRequest,
   MiAsignacionResponse,
@@ -11,7 +13,7 @@ import {
 @Component({
   selector: 'app-my-assets',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, Modal],
   templateUrl: './my-assets.html',
   styleUrl: './my-assets.css',
 })
@@ -53,7 +55,7 @@ export class MyAssets implements OnInit {
         this.cargando.set(false);
       },
       error: (err) => {
-        this.errorMsg.set(err?.error?.message || 'Could not load your assigned assets.');
+        this.errorMsg.set(err?.message || 'No se pudieron cargar tus activos asignados.');
         this.cargando.set(false);
       },
     });
@@ -84,8 +86,12 @@ export class MyAssets implements OnInit {
     this.errorMsg.set(null);
   }
 
+  readonly modalError = signal<string | null>(null);
+
   cerrarModal(): void {
+    if (this.enviando()) return;
     this.activoSeleccionado = null;
+    this.modalError.set(null);
   }
 
   enviarReporte(): void {
@@ -94,6 +100,7 @@ export class MyAssets implements OnInit {
 
     this.enviando.set(true);
     this.errorMsg.set(null);
+    this.modalError.set(null);
 
     const payload: MantenimientoRequest = {
       activoId: idActivo,
@@ -104,25 +111,18 @@ export class MyAssets implements OnInit {
     this.myAssetsService.reportarMantenimiento(payload).subscribe({
       next: (res) => {
         this.enviando.set(false);
-        this.successMsg.set(res.message || 'Issue reported successfully.');
+        this.successMsg.set(res.message || 'Reporte enviado correctamente.');
         this.cerrarModal();
         this.cargarDatos();
       },
       error: (err) => {
         this.enviando.set(false);
-        this.errorMsg.set(err?.error?.message || 'Could not submit the report.');
+        this.modalError.set(err?.message || 'No se pudo enviar el reporte.');
       },
     });
   }
 
   etiquetaTipo(tipo: TipoMantenimiento): string {
-    switch (tipo) {
-      case 'FALLA_REPORTADA':
-        return 'Damage / Failure';
-      case 'PREVENTIVO':
-        return 'Preventive';
-      case 'CORRECTIVO':
-        return 'Corrective';
-    }
+    return maintenanceTypeLabel(tipo);
   }
 }

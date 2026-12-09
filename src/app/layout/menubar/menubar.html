@@ -1,35 +1,50 @@
 <header class="topbar">
-  <a class="brand" routerLink="/" aria-label="Dajin System home">
-    <span class="brand-icon">DJN</span>
-    <span class="brand-text">Dajin System</span>
-  </a>
-  <div class="topbar-actions">
-   <!-- <button class="notif-btn" type="button" aria-label="Notifications">
-      <svg class="bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-      </svg>
-      <span class="badge">3</span>
+  <div class="topbar-start">
+    <button
+      class="hamburger"
+      type="button"
+      [class.is-open]="layout.sidebarOpen()"
+      [attr.aria-expanded]="layout.sidebarOpen()"
+      aria-controls="menu-lateral"
+      [attr.aria-label]="layout.sidebarOpen() ? 'Cerrar menú' : 'Abrir menú'"
+      [title]="layout.sidebarOpen() ? 'Cerrar menú' : 'Abrir menú'"
+      (click)="layout.toggleSidebar()"
+    >
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
     </button>
--->
+
+    <a class="brand" routerLink="/" aria-label="Dajin System, ir al inicio">
+      <span class="brand-icon">DJN</span>
+      <span class="brand-text">Dajin System</span>
+    </a>
+  </div>
+
+  <div class="topbar-actions">
     <div class="user-menu">
       <button
         class="user-profile"
         type="button"
         aria-haspopup="true"
-        [attr.aria-expanded]="menuOpen"
+        [attr.aria-expanded]="menuOpen()"
+        aria-label="Menú de la cuenta"
         (click)="toggleMenu()"
       >
-        <span class="avatar" [style.background-color]="avatarColor">{{ userInitial }}</span>
-        <span class="user-name">{{ userName }}</span>
-        <svg class="chevron-icon" [class.open]="menuOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <span class="avatar">{{ userInitial }}</span>
+        <span class="user-identity">
+          <span class="user-name">{{ userName }}</span>
+          <span class="user-role">{{ userRole }}</span>
+        </span>
+        <svg class="chevron-icon" [class.open]="menuOpen()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <polyline points="6 9 12 15 18 9"></polyline>
         </svg>
       </button>
 
-      @if (menuOpen) {
-        <section class="dropdown-menu" aria-label="User account">
+      @if (menuOpen()) {
+        <section class="dropdown-menu" aria-label="Cuenta de usuario">
           <div class="account-summary">
+            <span class="avatar avatar-lg">{{ userInitial }}</span>
             <div class="account-details">
               <p class="dropdown-name">{{ userName }}</p>
               @if (userEmail; as email) {
@@ -39,14 +54,18 @@
             </div>
           </div>
           <div class="dropdown-divider" role="separator"></div>
-          <button class="profile-button" type="button" (click)="openProfile()">
-            <span>Profile</span>
+          <button class="dropdown-button" type="button" (click)="openProfile()">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8" />
+              <path d="M4 20c.7-3.5 3.5-5.5 8-5.5s7.3 2 8 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span>Mi perfil</span>
           </button>
-          <button class="logout-button" type="button" (click)="logout()">
+          <button class="dropdown-button logout-button" type="button" (click)="logout()">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M10 17l5-5-5-5M15 12H3m9-7h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
-            <span>Sign out</span>
+            <span>Cerrar sesión</span>
           </button>
         </section>
       }
@@ -54,25 +73,45 @@
   </div>
 </header>
 
-<aside class="sidebar" aria-label="Main navigation">
+<aside
+  id="menu-lateral"
+  class="sidebar"
+  [class.collapsed]="!layout.sidebarOpen() && !layout.isMobile()"
+  [class.mobile]="layout.isMobile()"
+  [class.mobile-open]="layout.isMobile() && layout.sidebarOpen()"
+  [attr.aria-hidden]="layout.isMobile() && !layout.sidebarOpen()"
+  aria-label="Navegación principal"
+>
   <nav class="nav-menu">
+    @if (layout.sidebarOpen() || layout.isMobile()) {
+      <span class="nav-section">Menú principal</span>
+    }
     @for (item of visibleNavigation(); track item.route) {
       <a
         class="nav-item"
         [routerLink]="item.route"
         [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
         routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [title]="item.label"
+        [attr.tabindex]="layout.isMobile() && !layout.sidebarOpen() ? -1 : null"
       >
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           @switch (item.icon) {
             @case ('home') {
-              <rect x="3.5" y="3.5" width="17" height="17" rx="2" /><path d="M7 15.5 10 12l2.5 2.5L17.5 9" /><path d="M14.5 9h3v3" />
+              <path d="M3.5 11 12 4l8.5 7" /><path d="M5.5 9.5V20h13V9.5" /><path d="M10 20v-5h4v5" />
             }
             @case ('assignment') {
               <rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3" />
             }
             @case ('asset') {
               <rect x="3.5" y="4" width="17" height="16" rx="2" /><path d="M3.5 9h17M8 13h3v3H8zM14 13h3M14 16h3" />
+            }
+            @case ('maintenance') {
+              <path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z" />
+            }
+            @case ('report') {
+              <path d="M6 3.5h8l4 4V20.5H6z" /><path d="M14 3.5v4h4M9 12h6M9 16h4" />
             }
             @case ('category') {
               <path d="M4 5.5h16v13H4zM8 9h8M8 12h8M8 15h5" />
@@ -88,8 +127,17 @@
             }
           }
         </svg>
-        {{ item.label }}
+        <span class="nav-label">{{ item.label }}</span>
       </a>
     }
   </nav>
+
+  <footer class="sidebar-footer">
+    <button class="nav-item logout-nav" type="button" title="Cerrar sesión" (click)="logout()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M10 17l5-5-5-5M15 12H3m9-7h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span class="nav-label">Cerrar sesión</span>
+    </button>
+  </footer>
 </aside>

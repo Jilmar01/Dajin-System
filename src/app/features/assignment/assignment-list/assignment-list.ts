@@ -8,16 +8,20 @@ import { AssignmentService } from '../assignment.service';
 import { AssignmentStatus } from '../assignment.status';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Rol } from '../../../models/rol';
+import { Modal } from '../../../shared/modal/modal';
+import { ConfirmService } from '../../../shared/confirm-dialog/confirm.service';
+import { assignmentStatusLabel } from '../../../shared/labels';
 
 @Component({
   selector: 'app-assignment-list',
-  imports: [AsyncPipe, DatePipe, AssignmentForm],
+  imports: [AsyncPipe, DatePipe, AssignmentForm, Modal],
   templateUrl: './assignment-list.html',
   styleUrl: './assignment-list.css',
 })
 export class AssignmentList implements OnInit {
   private readonly assignmentService = inject(AssignmentService);
   private readonly authService = inject(AuthService);
+  private readonly confirm = inject(ConfirmService);
   readonly AssignmentStatus = AssignmentStatus;
   readonly canManageAssignments = computed(() => this.authService.isRol([Rol.ADMIN, Rol.GESTOR]));
 
@@ -57,7 +61,7 @@ export class AssignmentList implements OnInit {
 
     this.assignments$ = assignmentsRequest.pipe(
       catchError((err) => {
-        this.error.set(this.errorText(err, 'Could not load assignments.'));
+        this.error.set(this.errorText(err, 'No se pudieron cargar las asignaciones.'));
         return of([]);
       }),
       finalize(() => this.loading.set(false))
@@ -81,23 +85,24 @@ export class AssignmentList implements OnInit {
   }
 
   statusLabel(status: AssignmentStatus): string {
-    switch (status) {
-      case AssignmentStatus.ACTIVE:
-        return 'Assigned';
-      case AssignmentStatus.RETURNED:
-        return 'Returned';
-      default:
-        return status;
-    }
+    return assignmentStatusLabel(status);
   }
 
-  returnAsset(assignment: AssignmentResponse): void {
+  async returnAsset(assignment: AssignmentResponse): Promise<void> {
     if (
       this.returningAssignmentId() !== null ||
       assignment.estadoAsignacion !== AssignmentStatus.ACTIVE
     ) {
       return;
     }
+
+    const confirmed = await this.confirm.ask({
+      title: 'Registrar devolución',
+      message: `¿Confirmas la devolución del activo "${assignment.activo.nombre}" por parte de ${assignment.empleado.nombres} ${assignment.empleado.apellidos}?`,
+      confirmText: 'Registrar devolución',
+      tone: 'primary',
+    });
+    if (!confirmed) return;
 
     this.error.set(null);
     this.returningAssignmentId.set(assignment.id);
@@ -112,7 +117,7 @@ export class AssignmentList implements OnInit {
           assignment.activo = updatedAssignment.activo;
         },
         error: (err) => {
-          this.error.set(this.errorText(err, 'Could not process the asset return.'));
+          this.error.set(this.errorText(err, 'No se pudo registrar la devolución del activo.'));
         },
       });
   }

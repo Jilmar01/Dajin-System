@@ -1,17 +1,17 @@
 <section class="management-list" aria-labelledby="assignments-title">
   <header class="page-header">
     <div>
-      <h1 id="assignments-title">Assignments</h1>
-      <p class="page-description">Track assigned assets, custodians, and returns.</p>
+      <h1 id="assignments-title">Asignaciones</h1>
+      <p class="page-description">Controla los activos asignados, sus custodios y devoluciones.</p>
     </div>
 
     @if (canManageAssignments()) {
-      <div class="toolbar" aria-label="Assignment actions">
+      <div class="toolbar" aria-label="Acciones de asignaciones">
         <button class="button button-primary" type="button" (click)="openCreateModal()">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           </svg>
-          Add Assignment
+          Nueva asignación
         </button>
       </div>
     }
@@ -21,7 +21,7 @@
     <div class="state-message state-error" role="alert">{{ error() }}</div>
   }
 
-  <section class="table-card" aria-label="Assignment list">
+  <section class="table-card" aria-label="Lista de asignaciones">
     @if (assignments$ | async; as assignments) {
       @if (assignments.length > 0) {
         <div class="table-scroll">
@@ -38,14 +38,14 @@
             </colgroup>
             <thead>
               <tr>
-                <th scope="col">Asset</th>
-                <th scope="col">Inventory code</th>
-                <th scope="col">Employee</th>
-                <th scope="col">Assigned date</th>
-                <th scope="col">Return date</th>
-                <th scope="col">Status</th>
-                <th scope="col">Observations</th>
-                @if (canManageAssignments()) { <th scope="col" class="actions-heading">Actions</th> }
+                <th scope="col">Activo</th>
+                <th scope="col">Código</th>
+                <th scope="col">Empleado</th>
+                <th scope="col">Fecha asignación</th>
+                <th scope="col">Fecha devolución</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Observaciones</th>
+                @if (canManageAssignments()) { <th scope="col" class="actions-heading">Acciones</th> }
               </tr>
             </thead>
             <tbody>
@@ -75,10 +75,10 @@
                     <td class="action-cell">
                       @if (assignment.estadoAsignacion === AssignmentStatus.ACTIVE) {
                         <button class="return-button" type="button" [disabled]="returningAssignmentId() === assignment.id" (click)="returnAsset(assignment)">
-                          {{ returningAssignmentId() === assignment.id ? 'Recording...' : 'Register return' }}
+                          {{ returningAssignmentId() === assignment.id ? 'Registrando...' : 'Registrar devolución' }}
                         </button>
                       } @else {
-                        <span class="returned-label">Returned</span>
+                        <span class="returned-label">Devuelto</span>
                       }
                     </td>
                   }
@@ -88,28 +88,23 @@
           </table>
         </div>
 
-        <nav class="pagination" aria-label="Assignment pagination">
-          <span>Showing {{ firstVisibleAssignment(assignments.length) }}–{{ lastVisibleAssignment(assignments.length) }} of {{ assignments.length }} assignments</span>
+        <nav class="pagination" aria-label="Paginación de asignaciones">
+          <span>Mostrando {{ firstVisibleAssignment(assignments.length) }}–{{ lastVisibleAssignment(assignments.length) }} de {{ assignments.length }} asignaciones</span>
           <div class="pagination-controls">
-            <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, assignments.length)">Previous</button>
-            <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages(assignments.length) }}</span>
-            <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(assignments.length)" (click)="changePage(currentPage() + 1, assignments.length)">Next</button>
+            <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, assignments.length)">Anterior</button>
+            <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages(assignments.length) }}</span>
+            <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(assignments.length)" (click)="changePage(currentPage() + 1, assignments.length)">Siguiente</button>
           </div>
         </nav>
       } @else {
-        <div class="state-message">No assignments found.</div>
+        <div class="state-message">No se encontraron asignaciones.</div>
       }
     }
   </section>
 </section>
 
 @if (canManageAssignments() && formModalOpen()) {
-  <div class="assignment-modal-backdrop" (click)="closeFormModal()">
-    <div class="assignment-modal-panel" role="dialog" aria-modal="true" aria-labelledby="assignment-form-title" (click)="$event.stopPropagation()">
-      <button class="assignment-modal-close" type="button" aria-label="Close assignment form" (click)="closeFormModal()">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <app-assignment-form (cancelled)="closeFormModal()" (submitted)="onAssignmentSubmitted()" />
-    </div>
-  </div>
+  <app-modal labelledBy="assignment-form-title" closeLabel="Cerrar formulario de asignación" (closed)="closeFormModal()">
+    <app-assignment-form (cancelled)="closeFormModal()" (submitted)="onAssignmentSubmitted()" />
+  </app-modal>
 }

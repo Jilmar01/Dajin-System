@@ -8,6 +8,7 @@ import { DepartmentService } from '../../features/department/department.service'
 import { EmployeeService } from '../../features/employee/employee.service';
 import { MaintenanceService } from '../../features/maintenance/maintenance.service';
 import { UserService } from '../../features/user/user.service';
+import { assetStatusLabel, maintenanceStatusLabel, maintenanceTypeLabel, roleLabel } from '../../shared/labels';
 
 type DetailResource = 'users' | 'employees' | 'categories' | 'departments' | 'assets' | 'maintenances';
 
@@ -34,7 +35,7 @@ export class RecordDetail implements OnInit {
   private readonly assets = inject(AssetService);
   private readonly maintenances = inject(MaintenanceService);
 
-  readonly title = signal('Record details');
+  readonly title = signal('Detalles del registro');
   readonly rows = signal<DetailRow[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -42,17 +43,17 @@ export class RecordDetail implements OnInit {
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     const resource = this.route.snapshot.data['detailResource'] as DetailResource | undefined;
-    this.title.set(this.route.snapshot.data['detailTitle'] ?? 'Record details');
+    this.title.set(this.route.snapshot.data['detailTitle'] ?? 'Detalles del registro');
 
     if (!Number.isInteger(id) || id < 1 || !resource) {
-      this.error.set('The requested record could not be identified.');
+      this.error.set('No se pudo identificar el registro solicitado.');
       this.loading.set(false);
       return;
     }
 
     this.load(resource, id).pipe(finalize(() => this.loading.set(false))).subscribe({
       next: (record) => this.rows.set(this.formatRecord(record, resource)),
-      error: (err: Error) => this.error.set(err.message || 'Could not load record details.'),
+      error: (err: Error) => this.error.set(err.message || 'No se pudieron cargar los detalles del registro.'),
     });
   }
 
@@ -68,7 +69,7 @@ export class RecordDetail implements OnInit {
       case 'departments': return this.departments.getDepartmentById(id);
       case 'assets': return this.assets.getAssetById(id);
       case 'maintenances': return this.maintenances.obtenerPorId(id);
-      default: throw new Error('Unsupported details resource.');
+      default: throw new Error('Tipo de registro no soportado.');
     }
   }
 
@@ -99,7 +100,7 @@ export class RecordDetail implements OnInit {
         const id = Number(value);
         rows.push({
           label: idRelation?.label ?? this.label(name),
-          value: String(value),
+          value: this.displayValue(name, value, resource),
           ...(idRelation && Number.isInteger(id) && id > 0 ? { link: `/${idRelation.resource}/${id}` } : {}),
         });
       }
@@ -120,6 +121,20 @@ export class RecordDetail implements OnInit {
     return rows;
   }
 
+  /** Convierte valores técnicos (enums, booleanos, fechas) a texto legible en español. */
+  private displayValue(name: string, value: unknown, resource: DetailResource): string {
+    if (typeof value === 'boolean') return value ? 'Sí' : 'No';
+    const text = String(value);
+    switch (name) {
+      case 'rol': return roleLabel(text);
+      case 'tipo': return maintenanceTypeLabel(text);
+      case 'estado':
+        return resource === 'maintenances' ? maintenanceStatusLabel(text) : assetStatusLabel(text);
+    }
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(text)) return text.slice(0, 16).replace('T', ' ');
+    return text;
+  }
+
   private scalar(value: unknown): string {
     if (value === null || value === undefined) return '\u2014';
     if (typeof value === 'object') return JSON.stringify(value);
@@ -128,12 +143,12 @@ export class RecordDetail implements OnInit {
 
   private relation(name: string): { label: string; resource: DetailResource } | undefined {
     const relations: Record<string, { label: string; resource: DetailResource }> = {
-      departamento: { label: 'Department', resource: 'departments' },
-      empleado: { label: 'Employee', resource: 'employees' },
-      activo: { label: 'Asset', resource: 'assets' },
-      categoria: { label: 'Category', resource: 'categories' },
-      usuario: { label: 'User', resource: 'users' },
-      user: { label: 'User', resource: 'users' },
+      departamento: { label: 'Departamento', resource: 'departments' },
+      empleado: { label: 'Empleado', resource: 'employees' },
+      activo: { label: 'Activo', resource: 'assets' },
+      categoria: { label: 'Categoría', resource: 'categories' },
+      usuario: { label: 'Usuario', resource: 'users' },
+      user: { label: 'Usuario', resource: 'users' },
     };
     return relations[name.toLowerCase()];
   }
@@ -154,15 +169,16 @@ export class RecordDetail implements OnInit {
 
   private label(path: string): string {
     const labels: Record<string, string> = {
-      id: 'ID', username: 'Username', email: 'Email address', rol: 'Role', activo: 'Active',
-      nombres: 'First name', apellidos: 'Last name', nombreCompleto: 'Full name', cedula: 'National ID',
-      cargo: 'Position', codigo: 'Code', nombre: 'Name', edificio: 'Building', piso: 'Floor',
-      presupuestoMaximo: 'Maximum budget', valorActualActivos: 'Current asset value', creado: 'Created',
-      modificado: 'Updated', codigoInventario: 'Inventory code', costoAdquisicion: 'Acquisition cost',
-      moneda: 'Currency', estado: 'Status', marca: 'Brand', modelo: 'Model', numeroSerie: 'Serial number',
-      fechaAdquisicion: 'Acquisition date', finGarantia: 'Warranty expiration date', vidaUtilAnios: 'Useful life (years)',
-      tasaDepreciacionAnual: 'Annual depreciation rate', stockMinimo: 'Minimum stock', tipo: 'Type',
-      descripcion: 'Description', fechaReporte: 'Reported date', fechaResolucion: 'Resolution date',
+      id: 'ID', username: 'Usuario', email: 'Correo electrónico', rol: 'Rol', activo: 'Activo',
+      nombres: 'Nombres', apellidos: 'Apellidos', nombreCompleto: 'Nombre completo', cedula: 'Cédula',
+      cargo: 'Cargo', codigo: 'Código', nombre: 'Nombre', edificio: 'Edificio', piso: 'Piso',
+      presupuestoMaximo: 'Presupuesto máximo', valorActualActivos: 'Valor actual en activos', creado: 'Creado',
+      modificado: 'Modificado', codigoInventario: 'Código de inventario', costoAdquisicion: 'Costo de adquisición',
+      moneda: 'Moneda', estado: 'Estado', marca: 'Marca', modelo: 'Modelo', numeroSerie: 'Número de serie',
+      fechaAdquisicion: 'Fecha de adquisición', finGarantia: 'Fin de garantía', vidaUtilAnios: 'Vida útil (años)',
+      tasaDepreciacionAnual: 'Depreciación anual (%)', stockMinimo: 'Stock mínimo', tipo: 'Tipo',
+      descripcion: 'Descripción', fechaReporte: 'Fecha de reporte', fechaResolucion: 'Fecha de resolución',
+      departamentoId: 'Departamento', empleadoId: 'Empleado', activoId: 'Activo', categoriaId: 'Categoría',
     };
     const key = path.split('.').at(-1) ?? path;
     if (labels[key]) return labels[key];

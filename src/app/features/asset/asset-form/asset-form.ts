@@ -1,11 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, signal, SimpleChanges } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { CategoryResponse } from '../../category/category.model';
 import { CategoryService } from '../../category/category.service';
 import { AssetRequest, AssetResponse } from '../asset.model';
 import { AssetService } from '../asset.service';
+import { CODE_PREFIX, generateNextCode } from '../../../shared/code-generator';
 
 @Component({
   selector: 'app-asset-form',
@@ -22,9 +23,11 @@ export class AssetForm implements OnInit, OnChanges {
   @Input() asset: AssetResponse | null = null;
 
   readonly isSubmitting = signal(false);
-  readonly isLoadingCategories = signal(true);
+  readonly isLoadingOptions = signal(true);
   readonly formError = signal<string | null>(null);
   readonly categories = signal<CategoryResponse[]>([]);
+  private existingCodes: string[] | null = null;
+
   readonly form = new FormGroup({
     codigoInventario: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     nombre: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -39,11 +42,20 @@ export class AssetForm implements OnInit, OnChanges {
   });
 
   ngOnInit(): void {
-    this.categoryService.getCategories()
-      .pipe(finalize(() => this.isLoadingCategories.set(false)))
-      .subscribe({
-        next: categories => this.categories.set(categories),
-        error: error => this.formError.set(this.errorText(error, 'Could not load categories.')),
+    forkJoin({
+      categories: this.categoryService.getCategories().pipe(
+        catchError((error) => {
+          this.formError.set(this.errorText(error, 'No se pudieron cargar las categorías.'));
+          return of([] as CategoryResponse[]);
+        }),
+      ),
+      assets: this.assetService.getAssets().pipe(catchError(() => of([] as AssetResponse[]))),
+    })
+      .pipe(finalize(() => this.isLoadingOptions.set(false)))
+      .subscribe(({ categories, assets }) => {
+        this.categories.set(categories);
+        this.existingCodes = assets.map((asset) => asset.codigoInventario);
+        this.assignGeneratedCode();
       });
   }
 
@@ -70,6 +82,13 @@ export class AssetForm implements OnInit, OnChanges {
       codigoInventario: '', nombre: '', marca: '', modelo: '', numeroSerie: '',
       costoAdquisicion: null, moneda: 'USD', fechaAdquisicion: '', finGarantia: '', categoriaId: null,
     });
+    this.assignGeneratedCode();
+  }
+
+  /** Asigna el siguiente código de inventario disponible (solo al crear). */
+  private assignGeneratedCode(): void {
+    if (this.asset || !this.existingCodes) return;
+    this.form.controls.codigoInventario.setValue(generateNextCode(CODE_PREFIX.asset, this.existingCodes));
   }
 
   submit(): void {
@@ -104,7 +123,9 @@ export class AssetForm implements OnInit, OnChanges {
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: () => this.submitted.emit(request),
-        error: error => this.formError.set(this.errorText(error, this.asset ? 'Could not update the asset.' : 'Could not create the asset.')),
+        error: (error) => this.formError.set(
+          this.errorText(error, this.asset ? 'No se pudo actualizar el activo.' : 'No se pudo crear el activo.'),
+        ),
       });
   }
 

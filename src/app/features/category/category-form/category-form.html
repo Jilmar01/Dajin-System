@@ -1,8 +1,13 @@
-<section class="category-form-page" [attr.aria-labelledby]="'category-form-title'">
+<section class="form-page" aria-labelledby="category-form-title">
   <header class="form-header">
+    <span class="form-header-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 5.5h16v13H4zM8 9h8M8 12h8M8 15h5" />
+      </svg>
+    </span>
     <div>
-      <h1 id="category-form-title">{{ category ? 'Edit Category' : 'Create Category' }}</h1>
-      <p>{{ category ? 'Update the category details below.' : 'Enter the details for the new category.' }}</p>
+      <h1 id="category-form-title">{{ category ? 'Editar categoría' : 'Nueva categoría' }}</h1>
+      <p>{{ category ? 'Actualiza los datos de la categoría.' : 'Ingresa los datos de la categoría. El código se genera automáticamente.' }}</p>
     </div>
   </header>
 
@@ -10,60 +15,64 @@
     <div class="form-error" role="alert">{{ formError() || errorMessage }}</div>
   }
 
-  <form class="category-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="form-grid">
       <label class="form-field">
-        <span>Code <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="text" formControlName="codigo" autocomplete="off" required />
-        @if (form.controls.codigo.touched && form.controls.codigo.hasError('required')) {
-          <span class="field-error">Code is required.</span>
-        }
+        <span>Código</span>
+        <span class="code-field-wrapper">
+          <input type="text" formControlName="codigo" readonly aria-readonly="true" [placeholder]="isGeneratingCode() ? 'Generando...' : ''" />
+          <span class="code-badge">{{ category ? 'Fijo' : 'Automático' }}</span>
+        </span>
       </label>
 
       <label class="form-field">
-        <span>Name <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="text" formControlName="nombre" autocomplete="off" required />
+        <span>Nombre <span class="required-mark" aria-hidden="true">*</span></span>
+        <input type="text" formControlName="nombre" autocomplete="off" placeholder="Ej. Equipos de cómputo" required />
         @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) {
-          <span class="field-error">Name is required.</span>
+          <span class="field-error">El nombre es obligatorio.</span>
         }
       </label>
 
       <label class="form-field form-field-wide">
-        <span>Description</span>
-        <textarea formControlName="descripcion" rows="4"></textarea>
+        <span>Descripción</span>
+        <textarea formControlName="descripcion" rows="3" placeholder="Describe brevemente qué activos agrupa esta categoría"></textarea>
       </label>
 
       <label class="form-field">
-        <span>Useful life (years) <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="number" formControlName="vidaUtilAnios" step="1" required />
+        <span>Vida útil (años) <span class="required-mark" aria-hidden="true">*</span></span>
+        <input type="number" formControlName="vidaUtilAnios" min="1" step="1" required />
         @if (form.controls.vidaUtilAnios.touched && form.controls.vidaUtilAnios.hasError('required')) {
-          <span class="field-error">Useful life is required.</span>
+          <span class="field-error">La vida útil es obligatoria.</span>
+        } @else if (form.controls.vidaUtilAnios.touched && form.controls.vidaUtilAnios.hasError('min')) {
+          <span class="field-error">Debe ser de al menos 1 año.</span>
         }
       </label>
 
       <label class="form-field">
-        <span>Annual depreciation rate (%) <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="number" formControlName="tasaDepreciacionAnual" step="any" required />
+        <span>Depreciación anual (%) <span class="required-mark" aria-hidden="true">*</span></span>
+        <input type="number" formControlName="tasaDepreciacionAnual" min="0" step="any" required />
         @if (form.controls.tasaDepreciacionAnual.touched && form.controls.tasaDepreciacionAnual.hasError('required')) {
-          <span class="field-error">Depreciation rate is required.</span>
+          <span class="field-error">La tasa de depreciación es obligatoria.</span>
+        } @else if (form.controls.tasaDepreciacionAnual.touched && form.controls.tasaDepreciacionAnual.hasError('min')) {
+          <span class="field-error">La tasa no puede ser negativa.</span>
         }
       </label>
 
       <label class="form-field">
-        <span>Minimum stock <span class="required-mark" aria-hidden="true">*</span></span>
+        <span>Stock mínimo <span class="required-mark" aria-hidden="true">*</span></span>
         <input type="number" formControlName="stockMinimo" min="0" step="1" required />
         @if (form.controls.stockMinimo.touched && form.controls.stockMinimo.hasError('required')) {
-          <span class="field-error">Minimum stock is required.</span>
+          <span class="field-error">El stock mínimo es obligatorio.</span>
         } @else if (form.controls.stockMinimo.touched && form.controls.stockMinimo.hasError('min')) {
-          <span class="field-error">Minimum stock cannot be negative.</span>
+          <span class="field-error">El stock mínimo no puede ser negativo.</span>
         }
       </label>
     </div>
 
     <footer class="form-actions">
-      <button class="button button-secondary" type="button" [disabled]="isSubmitting()" (click)="cancelled.emit()">Cancel</button>
-      <button class="button button-primary" type="submit" [disabled]="isSubmitting()">
-        {{ isSubmitting() ? 'Saving...' : (category ? 'Save Changes' : 'Create Category') }}
+      <button class="button button-secondary" type="button" [disabled]="isSubmitting()" (click)="cancelled.emit()">Cancelar</button>
+      <button class="button button-primary" type="submit" [disabled]="isSubmitting() || isGeneratingCode()">
+        {{ isSubmitting() ? 'Guardando...' : (category ? 'Guardar cambios' : 'Crear categoría') }}
       </button>
     </footer>
   </form>

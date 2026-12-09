@@ -1,8 +1,13 @@
-<section class="department-form-page" aria-labelledby="department-form-title">
+<section class="form-page" aria-labelledby="department-form-title">
   <header class="form-header">
+    <span class="form-header-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.5 20h17M5.5 20V8l6.5-4 6.5 4v12M9 10h1M14 10h1M9 13h1M14 13h1M10 20v-3h4v3" />
+      </svg>
+    </span>
     <div>
-      <h1 id="department-form-title">{{ department ? 'Edit Department' : 'Create Department' }}</h1>
-      <p>{{ department ? 'Update the department details below.' : 'Enter the details for the new department.' }}</p>
+      <h1 id="department-form-title">{{ department ? 'Editar departamento' : 'Nuevo departamento' }}</h1>
+      <p>{{ department ? 'Actualiza los datos del departamento.' : 'Ingresa los datos del departamento. El código se genera automáticamente.' }}</p>
     </div>
   </header>
 
@@ -10,55 +15,55 @@
     <div class="form-error" role="alert">{{ formError() }}</div>
   }
 
-  <form class="department-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="form-grid">
       <label class="form-field">
-        <span>Code <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="text" formControlName="codigo" autocomplete="off" required />
-        @if (form.controls.codigo.touched && form.controls.codigo.hasError('required')) {
-          <span class="field-error">Code is required.</span>
-        }
+        <span>Código</span>
+        <span class="code-field-wrapper">
+          <input type="text" formControlName="codigo" readonly aria-readonly="true" [placeholder]="isGeneratingCode() ? 'Generando...' : ''" />
+          <span class="code-badge">{{ department ? 'Fijo' : 'Automático' }}</span>
+        </span>
       </label>
 
       <label class="form-field">
-        <span>Name <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="text" formControlName="nombre" autocomplete="off" required />
+        <span>Nombre <span class="required-mark" aria-hidden="true">*</span></span>
+        <input type="text" formControlName="nombre" autocomplete="off" placeholder="Ej. Tecnología" required />
         @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) {
-          <span class="field-error">Name is required.</span>
+          <span class="field-error">El nombre es obligatorio.</span>
         }
       </label>
 
       <label class="form-field">
-        <span>Building <span class="required-mark" aria-hidden="true">*</span></span>
+        <span>Edificio <span class="required-mark" aria-hidden="true">*</span></span>
         <input type="text" formControlName="edificio" autocomplete="off" required />
         @if (form.controls.edificio.touched && form.controls.edificio.hasError('required')) {
-          <span class="field-error">Building is required.</span>
+          <span class="field-error">El edificio es obligatorio.</span>
         }
       </label>
 
       <label class="form-field">
-        <span>Floor <span class="required-mark" aria-hidden="true">*</span></span>
+        <span>Piso <span class="required-mark" aria-hidden="true">*</span></span>
         <input type="text" formControlName="piso" autocomplete="off" required />
         @if (form.controls.piso.touched && form.controls.piso.hasError('required')) {
-          <span class="field-error">Floor is required.</span>
+          <span class="field-error">El piso es obligatorio.</span>
         }
       </label>
 
       <label class="form-field form-field-wide">
-        <span>Maximum budget (USD) <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="number" formControlName="presupuestoMaximo" min="0" step="0.01" required />
+        <span>Presupuesto máximo (USD) <span class="required-mark" aria-hidden="true">*</span></span>
+        <input type="number" formControlName="presupuestoMaximo" min="0" step="0.01" placeholder="0.00" required />
         @if (form.controls.presupuestoMaximo.touched && form.controls.presupuestoMaximo.hasError('required')) {
-          <span class="field-error">Maximum budget is required.</span>
+          <span class="field-error">El presupuesto máximo es obligatorio.</span>
         } @else if (form.controls.presupuestoMaximo.touched && form.controls.presupuestoMaximo.hasError('min')) {
-          <span class="field-error">Budget cannot be negative.</span>
+          <span class="field-error">El presupuesto no puede ser negativo.</span>
         }
       </label>
     </div>
 
     <footer class="form-actions">
-      <button class="button button-secondary" type="button" [disabled]="isSubmitting()" (click)="cancelled.emit()">Cancel</button>
-      <button class="button button-primary" type="submit" [disabled]="isSubmitting()">
-        {{ isSubmitting() ? 'Saving...' : (department ? 'Save Changes' : 'Create Department') }}
+      <button class="button button-secondary" type="button" [disabled]="isSubmitting()" (click)="cancelled.emit()">Cancelar</button>
+      <button class="button button-primary" type="submit" [disabled]="isSubmitting() || isGeneratingCode()">
+        {{ isSubmitting() ? 'Guardando...' : (department ? 'Guardar cambios' : 'Crear departamento') }}
       </button>
     </footer>
   </form>

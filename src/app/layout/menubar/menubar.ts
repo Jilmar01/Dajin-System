@@ -1,16 +1,22 @@
-import { Component, computed, ElementRef, HostListener, inject, OnInit, signal, DestroyRef } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { LayoutService } from '../../core/layout/layout.service';
 import { Rol } from '../../models/rol';
 import { UserService } from '../../features/user/user.service';
 import { UserResponse } from '../../features/user/user.model';
+import { roleLabel } from '../../shared/labels';
+
+type NavigationIcon =
+  | 'home' | 'assignment' | 'asset' | 'category' | 'department'
+  | 'employee' | 'user' | 'maintenance' | 'report';
 
 interface NavigationItem {
   label: string;
   route: string;
-  icon: 'home' | 'assignment' | 'asset' | 'category' | 'department' | 'employee' | 'user';
+  icon: NavigationIcon;
   roles: Rol[];
   exact?: boolean;
 }
@@ -28,33 +34,38 @@ export class Menubar implements OnInit {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
   private readonly session = this.authService.userSession;
+  protected readonly layout = inject(LayoutService);
 
   readonly navigationItems: NavigationItem[] = [
-    { label: 'Start', route: '/', icon: 'home', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO], exact: true },
-    { label: 'My Assets', route: '/my-assets', icon: 'asset', roles: [Rol.EMPLEADO] },
-    { label: 'Reports', route: '/my-reports', icon: 'assignment', roles: [Rol.EMPLEADO] },
-    { label: 'Assignments', route: '/assignment', icon: 'assignment', roles: [Rol.ADMIN, Rol.GESTOR] },
-    { label: 'Assets', route: '/assets', icon: 'asset', roles: [Rol.ADMIN, Rol.GESTOR] },
-    { label: 'Maintenances', route: '/maintenances', icon: 'assignment', roles: [Rol.ADMIN, Rol.GESTOR] },
-    { label: 'Categories', route: '/categories', icon: 'category', roles: [Rol.ADMIN, Rol.GESTOR] },
-    { label: 'Departments', route: '/departments', icon: 'department', roles: [Rol.ADMIN, Rol.GESTOR] },
-    { label: 'Employees', route: '/employees', icon: 'employee', roles: [Rol.ADMIN, Rol.GESTOR] },
-    { label: 'Users', route: '/users', icon: 'user', roles: [Rol.ADMIN] },
+    { label: 'Inicio', route: '/', icon: 'home', roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO], exact: true },
+    { label: 'Mis activos', route: '/my-assets', icon: 'asset', roles: [Rol.EMPLEADO] },
+    { label: 'Mis reportes', route: '/my-reports', icon: 'report', roles: [Rol.EMPLEADO] },
+    { label: 'Asignaciones', route: '/assignment', icon: 'assignment', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Activos', route: '/assets', icon: 'asset', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Mantenimientos', route: '/maintenances', icon: 'maintenance', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Categorías', route: '/categories', icon: 'category', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Departamentos', route: '/departments', icon: 'department', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Empleados', route: '/employees', icon: 'employee', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Usuarios', route: '/users', icon: 'user', roles: [Rol.ADMIN] },
   ];
   readonly visibleNavigation = computed(() =>
     this.navigationItems.filter((item) => this.authService.isRol(item.roles)),
   );
 
-  menuOpen = false;
-  readonly avatarColor = this.pickAvatarColor();
+  readonly menuOpen = signal(false);
   readonly profile = signal<UserResponse | null>(null);
 
   ngOnInit(): void {
-    this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      takeUntilDestroyed(this.destroyRef),
-    ).subscribe(() => this.loadProfile());
     this.loadProfile();
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.layout.closeOnMobile();
+        this.loadProfile();
+      });
   }
 
   private loadProfile(): void {
@@ -65,25 +76,15 @@ export class Menubar implements OnInit {
   }
 
   get userName(): string {
-    return this.profile()?.username || this.session()?.username || 'User';
+    return this.profile()?.username || this.session()?.username || 'Usuario';
   }
 
   get userEmail(): string | null {
-    const email = this.profile()?.email?.trim();
-    return email || null;
+    return this.profile()?.email?.trim() || null;
   }
 
   get userRole(): string {
-    switch (this.profile()?.rol ?? this.session()?.rol) {
-      case Rol.ADMIN:
-        return 'Administrator';
-      case Rol.GESTOR:
-        return 'Manager';
-      case Rol.EMPLEADO:
-        return 'Employee';
-      default:
-        return 'User';
-    }
+    return roleLabel(this.profile()?.rol ?? this.session()?.rol);
   }
 
   get userInitial(): string {
@@ -91,30 +92,29 @@ export class Menubar implements OnInit {
   }
 
   toggleMenu(): void {
-    this.menuOpen = !this.menuOpen;
+    this.menuOpen.update((open) => !open);
   }
 
   logout(): void {
     this.authService.logout();
-    this.menuOpen = false;
+    this.menuOpen.set(false);
     void this.router.navigate(['/login']);
   }
 
   openProfile(): void {
-    this.menuOpen = false;
+    this.menuOpen.set(false);
     void this.router.navigate(['/profile']);
   }
 
   @HostListener('document:click', ['$event'])
   closeMenuWhenClickingOutside(event: MouseEvent): void {
-    if (!this.elementRef.nativeElement.contains(event.target as Node)) {
-      this.menuOpen = false;
-    }
+    const userMenu = this.elementRef.nativeElement.querySelector('.user-menu');
+    if (userMenu && !userMenu.contains(event.target as Node)) this.menuOpen.set(false);
   }
 
-  private pickAvatarColor(): string {
-    //const colors = ['#6347f9', '#0f766e', '#c2410c', '#2563eb', '#be185d', '#4d7c0f'];
-    const colors = ['#6347f9'];
-    return colors[Math.floor(Math.random() * colors.length)];
+  @HostListener('document:keydown.escape')
+  closeOnEscape(): void {
+    this.menuOpen.set(false);
+    this.layout.closeOnMobile();
   }
 }

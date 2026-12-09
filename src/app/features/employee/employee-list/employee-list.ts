@@ -7,9 +7,11 @@ import { EmployeeForm } from '../employee-form/employee-form';
 import { EmployeeDirectoryEntry, EmployeeResponse } from '../employee.model';
 import { EmployeeService } from '../employee.service';
 import { Router } from '@angular/router';
+import { Modal } from '../../../shared/modal/modal';
+import { ConfirmService } from '../../../shared/confirm-dialog/confirm.service';
 
 @Component({
-  imports: [AsyncPipe, EmployeeForm],
+  imports: [AsyncPipe, EmployeeForm, Modal],
   selector: 'app-employee-list',
   templateUrl: './employee-list.html',
   styleUrl: './employee-list.css',
@@ -18,6 +20,7 @@ export class EmployeeList implements OnInit {
   private readonly employeeService = inject(EmployeeService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmService);
   readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
 
   adminEmployees$!: Observable<EmployeeResponse[]>;
@@ -49,7 +52,7 @@ export class EmployeeList implements OnInit {
           return records;
         }),
         catchError((error: Error) => {
-          this.error.set(error.message || 'Could not load employees.');
+          this.error.set(error.message || 'No se pudieron cargar los empleados.');
           return of([] as EmployeeResponse[]);
         }),
         finalize(() => this.loading.set(false)),
@@ -57,7 +60,7 @@ export class EmployeeList implements OnInit {
     } else {
       this.directoryEmployees$ = this.employeeService.getEmployeeDirectory().pipe(
         catchError((error: Error) => {
-          this.error.set(error.message || 'Could not load employees.');
+          this.error.set(error.message || 'No se pudieron cargar los empleados.');
           return of([] as EmployeeDirectoryEntry[]);
         }),
         finalize(() => this.loading.set(false)),
@@ -93,10 +96,14 @@ export class EmployeeList implements OnInit {
     this.getEmployees();
   }
 
-  deleteEmployee(employee: EmployeeResponse): void {
+  async deleteEmployee(employee: EmployeeResponse): Promise<void> {
     if (!this.isAdmin() || this.deletingEmployeeId() !== null) return;
 
-    const confirmed = window.confirm(`Delete employee "${employee.nombres} ${employee.apellidos}"? This action cannot be undone.`);
+    const confirmed = await this.confirm.ask({
+      title: 'Eliminar empleado',
+      message: `¿Deseas eliminar al empleado "${employee.nombres} ${employee.apellidos}"? Esta acción no se puede deshacer.`,
+      confirmText: 'Eliminar',
+    });
     if (!confirmed) return;
 
     this.error.set(null);
@@ -105,7 +112,7 @@ export class EmployeeList implements OnInit {
       .pipe(finalize(() => this.deletingEmployeeId.set(null)))
       .subscribe({
         next: () => this.getEmployees(),
-        error: (error: Error) => this.error.set(error.message || 'Could not delete the employee.'),
+        error: (error: Error) => this.error.set(error.message || 'No se pudo eliminar el empleado.'),
       });
   }
 

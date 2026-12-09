@@ -43,13 +43,13 @@ export class AssignmentForm implements OnInit {
     forkJoin({
       assets: this.assetService.getAssets().pipe(
         catchError((error) => {
-          this.assetOptionsError.set(this.errorText(error, 'Could not load available assets.'));
+          this.assetOptionsError.set(this.errorText(error, 'No se pudieron cargar los activos disponibles.'));
           return of([] as AssetResponse[]);
         }),
       ),
       employees: this.employeeService.getEmployeeDirectory().pipe(
         catchError((error) => {
-          this.employeeOptionsError.set(this.errorText(error, 'Could not load employees.'));
+          this.employeeOptionsError.set(this.errorText(error, 'No se pudieron cargar los empleados.'));
           return of([] as EmployeeDirectoryEntry[]);
         }),
       ),
@@ -93,12 +93,13 @@ export class AssignmentForm implements OnInit {
       .subscribe({
         next: () => this.submitted.emit(request),
         error: (error) =>
-          this.formError.set(this.errorText(error, 'Could not create the assignment.')),
+          this.formError.set(this.errorText(error, 'No se pudo registrar la asignación.')),
       });
   }
 
   private todayIsoDate(): string {
-    return new Date().toISOString().split('T')[0];
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
   }
 
   private errorText(error: unknown, fallback: string): string {

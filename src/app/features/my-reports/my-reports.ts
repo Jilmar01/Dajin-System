@@ -3,6 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { MyAssetsService } from '../my-assets/my-assets.service';
 import { MantenimientoResponse } from '../my-assets/my-assets.model';
 import { Router } from '@angular/router';
+import { maintenanceStatusLabel, maintenanceTypeLabel } from '../../shared/labels';
 
 @Component({
   selector: 'app-my-reports',
@@ -30,7 +31,7 @@ export class MyReports implements OnInit {
         this.loading.set(false);
       },
       error: (err: Error) => {
-        this.error.set(err.message || 'Could not load your reports.');
+        this.error.set(err.message || 'No se pudieron cargar tus reportes.');
         this.loading.set(false);
       },
     });
@@ -53,19 +54,11 @@ export class MyReports implements OnInit {
   }
 
   statusLabel(status: MantenimientoResponse['estado']): string {
-    switch (status) {
-      case 'ABIERTO': return 'Open';
-      case 'EN_PROCESO': return 'In Progress';
-      case 'RESUELTO': return 'Resolved';
-    }
+    return maintenanceStatusLabel(status);
   }
 
   typeLabel(type: MantenimientoResponse['tipo']): string {
-    switch (type) {
-      case 'FALLA_REPORTADA': return 'Damage / Failure';
-      case 'PREVENTIVO': return 'Preventive';
-      case 'CORRECTIVO': return 'Corrective';
-    }
+    return maintenanceTypeLabel(type);
   }
 
   viewReport(id: number): void {

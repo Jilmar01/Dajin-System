@@ -1,24 +1,38 @@
 <section class="management-list maintenance-management-list" aria-labelledby="maintenance-title">
   <header class="page-header">
     <div>
-      <h1 id="maintenance-title">Maintenance</h1>
-      <p class="page-description">Review employee damage reports and update repair progress.</p>
+      <h1 id="maintenance-title">Mantenimientos</h1>
+      <p class="page-description">Revisa los reportes de daños de los empleados y actualiza el avance de las reparaciones.</p>
     </div>
 
-    <section class="asset-search-panel" aria-label="Search and filter maintenance reports">
+    <section class="asset-search-panel" aria-label="Filtrar reportes de mantenimiento">
       <label class="asset-field">
-        <span>Status</span>
-        <select aria-label="Filter by status" [ngModel]="selectedStatus" (ngModelChange)="selectedStatus = $event">
-          <option value="TODOS">All statuses</option>
-          <option value="ABIERTO">Open</option>
-          <option value="EN_PROCESO">In progress</option>
-          <option value="RESUELTO">Resolved</option>
+        <span>Estado</span>
+        <select aria-label="Filtrar por estado" [ngModel]="selectedStatus" (ngModelChange)="selectedStatus = $event">
+          <option value="TODOS">Todos los estados</option>
+          <option value="ABIERTO">Abierto</option>
+          <option value="EN_PROCESO">En proceso</option>
+          <option value="RESUELTO">Resuelto</option>
         </select>
-        <!-- Future filter counts: All statuses ({{ conteos().total }}), Open ({{ conteos().abiertos }}), In progress ({{ conteos().enProceso }}), Resolved ({{ conteos().resueltos }}). -->
       </label>
-      <button class="button button-primary" type="button" (click)="applyFilters()">Apply filters</button>
+      <button class="button button-primary" type="button" (click)="applyFilters()">Aplicar filtros</button>
     </section>
   </header>
+
+  <div class="maintenance-summary" role="group" aria-label="Resumen de reportes">
+    <button type="button" class="summary-chip" [class.active]="filtroEstado() === 'TODOS'" (click)="filtrarPor('TODOS')">
+      Total <strong>{{ conteos().total }}</strong>
+    </button>
+    <button type="button" class="summary-chip chip-open" [class.active]="filtroEstado() === 'ABIERTO'" (click)="filtrarPor('ABIERTO')">
+      Abiertos <strong>{{ conteos().abiertos }}</strong>
+    </button>
+    <button type="button" class="summary-chip chip-progress" [class.active]="filtroEstado() === 'EN_PROCESO'" (click)="filtrarPor('EN_PROCESO')">
+      En proceso <strong>{{ conteos().enProceso }}</strong>
+    </button>
+    <button type="button" class="summary-chip chip-resolved" [class.active]="filtroEstado() === 'RESUELTO'" (click)="filtrarPor('RESUELTO')">
+      Resueltos <strong>{{ conteos().resueltos }}</strong>
+    </button>
+  </div>
 
   @if (errorMsg()) {
     <div class="state-message state-error" role="alert">{{ errorMsg() }}</div>
@@ -27,9 +41,9 @@
     <div class="state-message state-success" role="status">{{ successMsg() }}</div>
   }
 
-  <section class="table-card maintenance-table-card" aria-label="Maintenance reports">
-    @if (cargando()) {
-      <div class="state-message">Loading maintenance reports...</div>
+  <section class="table-card maintenance-table-card" aria-label="Reportes de mantenimiento">
+    @if (cargando() && reportes().length === 0) {
+      <div class="state-message">Cargando reportes de mantenimiento...</div>
     } @else if (reportesFiltrados().length > 0) {
       <div class="table-scroll">
         <table class="maintenance-table">
@@ -44,13 +58,13 @@
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Asset</th>
-              <th scope="col">Reported By</th>
-              <th scope="col">Type</th>
-              <th scope="col">Description</th>
-              <th scope="col">Reported Date</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="actions-heading">Actions</th>
+              <th scope="col">Activo</th>
+              <th scope="col">Reportado por</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Descripción</th>
+              <th scope="col">Fecha de reporte</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="actions-heading">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -58,7 +72,8 @@
               <tr>
                 <td>
                   <div class="asset-cell">
-                    <strong>{{ item.activo?.nombre }}</strong>
+                    <strong [title]="item.activo?.nombre">{{ item.activo?.nombre }}</strong>
+                    <span>{{ item.activo?.codigoInventario }}</span>
                   </div>
                 </td>
                 <td>{{ nombreEmpleado(item.empleado) }}</td>
@@ -68,25 +83,24 @@
                 <td>
                   <span class="status" [class.status-open]="item.estado === 'ABIERTO'" [class.status-progress]="item.estado === 'EN_PROCESO'" [class.status-resolved]="item.estado === 'RESUELTO'">
                     <span class="status-dot" aria-hidden="true"></span>
-                    {{ item.estado === 'ABIERTO' ? 'Open' : item.estado === 'EN_PROCESO' ? 'In Progress' : 'Resolved' }}
+                    {{ etiquetaEstado(item.estado) }}
                   </span>
                 </td>
                 <td class="action-cell">
                   <div class="row-actions">
-                    <button class="icon-button icon-button-view" type="button" (click)="viewMaintenance(item)" [attr.aria-label]="'View maintenance report ' + item.id" [title]="'View maintenance report ' + item.id">
+                    <button class="icon-button icon-button-view" type="button" (click)="viewMaintenance(item)" [attr.aria-label]="'Ver reporte de mantenimiento ' + item.id" [title]="'Ver reporte de mantenimiento ' + item.id">
                       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg>
                     </button>
                     @if (item.estado === 'ABIERTO') {
-                      <button type="button" class="status-menu-trigger maintenance-action-progress" [disabled]="actualizandoId() === item.id" (click)="cambiarEstado(item, 'EN_PROCESO')">
-                        Start repair
+                      <button type="button" class="status-menu-trigger maintenance-action-progress" [disabled]="actualizandoId() !== null" (click)="cambiarEstado(item, 'EN_PROCESO')">
+                        {{ actualizandoId() === item.id ? 'Guardando...' : 'Iniciar reparación' }}
                       </button>
-                    }
-                    @if (item.estado !== 'RESUELTO') {
-                      <button type="button" class="status-menu-trigger maintenance-action-resolve" [disabled]="actualizandoId() === item.id" (click)="cambiarEstado(item, 'RESUELTO')">
-                        Mark resolved
+                    } @else if (item.estado === 'EN_PROCESO') {
+                      <button type="button" class="status-menu-trigger maintenance-action-resolve" [disabled]="actualizandoId() !== null" (click)="cambiarEstado(item, 'RESUELTO')">
+                        {{ actualizandoId() === item.id ? 'Guardando...' : 'Marcar resuelto' }}
                       </button>
                     } @else {
-                      <span class="resolved-date">{{ item.fechaResolucion ? (item.fechaResolucion | date:'yyyy-MM-dd') : 'Closed' }}</span>
+                      <span class="resolved-date">{{ item.fechaResolucion ? (item.fechaResolucion | date:'yyyy-MM-dd') : 'Cerrado' }}</span>
                     }
                   </div>
                 </td>
@@ -95,68 +109,16 @@
           </tbody>
         </table>
       </div>
-      <nav class="pagination" aria-label="Maintenance report pagination">
-        <span>Showing {{ firstVisibleReport() }}-{{ lastVisibleReport() }} of {{ reportesFiltrados().length }} reports</span>
+      <nav class="pagination" aria-label="Paginación de reportes de mantenimiento">
+        <span>Mostrando {{ firstVisibleReport() }}–{{ lastVisibleReport() }} de {{ reportesFiltrados().length }} reportes</span>
         <div class="pagination-controls">
-          <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">Previous</button>
-          <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages() }}</span>
-          <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages()" (click)="changePage(currentPage() + 1)">Next</button>
+          <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">Anterior</button>
+          <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages() }}</span>
+          <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages()" (click)="changePage(currentPage() + 1)">Siguiente</button>
         </div>
       </nav>
     } @else {
-      <div class="state-message">No maintenance reports found for this filter.</div>
+      <div class="state-message">No hay reportes de mantenimiento para este filtro.</div>
     }
   </section>
 </section>
-
-@if (createModalOpen()) {
-  <div class="maintenance-modal-backdrop" (click)="closeCreateModal()">
-    <section class="maintenance-modal-panel" role="dialog" aria-modal="true" aria-labelledby="create-report-title" (click)="$event.stopPropagation()">
-      <button class="maintenance-modal-close" type="button" aria-label="Close report form" (click)="closeCreateModal()" [disabled]="isCreating()">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <div class="maintenance-form-header">
-        <h2 id="create-report-title">Create maintenance report</h2>
-        <p>Record an issue or maintenance request for an asset.</p>
-      </div>
-
-      @if (createError()) {
-        <div class="state-message state-error" role="alert">{{ createError() }}</div>
-      }
-
-      @if (isLoadingAssets()) {
-        <div class="state-message">Loading assets...</div>
-      } @else {
-        <form class="maintenance-create-form" (ngSubmit)="createReport()">
-          <label class="maintenance-form-field">
-            <span>Asset</span>
-            <select name="assetId" [(ngModel)]="newReport.activoId" required>
-              <option [ngValue]="0" disabled>Select an asset</option>
-              @for (asset of assets(); track asset.id) {
-                <option [ngValue]="asset.id">{{ asset.codigoInventario }} - {{ asset.nombre }}</option>
-              }
-            </select>
-          </label>
-          <label class="maintenance-form-field">
-            <span>Type</span>
-            <select name="type" [(ngModel)]="newReport.tipo" required>
-              <option value="FALLA_REPORTADA">Damage / Failure</option>
-              <option value="PREVENTIVO">Preventive</option>
-              <option value="CORRECTIVO">Corrective</option>
-            </select>
-          </label>
-          <label class="maintenance-form-field">
-            <span>Description</span>
-            <textarea name="description" rows="4" [(ngModel)]="newReport.descripcion" required maxlength="1000" placeholder="Describe the issue or requested maintenance..."></textarea>
-          </label>
-          <footer class="maintenance-form-actions">
-            <button class="button button-secondary" type="button" [disabled]="isCreating()" (click)="closeCreateModal()">Cancel</button>
-            <button class="button button-primary" type="submit" [disabled]="isCreating() || isLoadingAssets() || assets().length === 0 || !newReport.activoId || !newReport.descripcion.trim()">
-              {{ isCreating() ? 'Creating...' : 'Create report' }}
-            </button>
-          </footer>
-        </form>
-      }
-    </section>
-  </div>
-}

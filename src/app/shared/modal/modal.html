@@ -1,0 +1,28 @@
+<div class="modal-backdrop" (mousedown)="onBackdropClick($event)">
+  <section
+    #panel
+    class="modal-panel"
+    [class.modal-sm]="size() === 'sm'"
+    [class.modal-lg]="size() === 'lg'"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    [attr.aria-labelledby]="labelledBy()"
+  >
+    <button
+      class="modal-close"
+      type="button"
+      [attr.aria-label]="closeLabel()"
+      [title]="closeLabel()"
+      [disabled]="closeDisabled()"
+      (click)="requestClose()"
+    >
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
+    <div class="modal-body">
+      <ng-content />
+    </div>
+  </section>
+</div>

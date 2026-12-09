@@ -1,17 +1,17 @@
 <section class="management-list" aria-labelledby="departments-title">
   <header class="page-header">
     <div>
-      <h1 id="departments-title">Departments</h1>
-      <p class="page-description">Manage departments and locations.</p>
+      <h1 id="departments-title">Departamentos</h1>
+      <p class="page-description">Gestiona los departamentos y sus ubicaciones.</p>
     </div>
 
     @if (isAdmin()) {
-    <div class="toolbar" aria-label="Department actions">
+    <div class="toolbar" aria-label="Acciones de departamentos">
       <button class="button button-primary" type="button" (click)="openCreateModal()">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
-        Add Department
+        Nuevo departamento
       </button>
     </div>
     }
@@ -21,7 +21,7 @@
     <div class="state-message state-error" role="alert">{{ error() }}</div>
   }
 
-  <section class="table-card" aria-label="Department list">
+  <section class="table-card" aria-label="Lista de departamentos">
     @if (departments$ | async; as departments) {
       @if (departments.length > 0) {
         <div class="table-scroll">
@@ -36,12 +36,12 @@
             </colgroup>
             <thead>
               <tr>
-                <th scope="col">Department</th>
-                <th scope="col">Code</th>
-                <th scope="col">Location</th>
-                <th scope="col">Asset value</th>
-                <th scope="col">Budget</th>
-                <th scope="col" class="actions-heading">Actions</th>
+                <th scope="col">Departamento</th>
+                <th scope="col">Código</th>
+                <th scope="col">Ubicación</th>
+                <th scope="col">Valor en activos</th>
+                <th scope="col">Presupuesto</th>
+                <th scope="col" class="actions-heading">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -53,21 +53,21 @@
                     </div>
                   </td>
                   <td><span class="role-badge">{{ department.codigo }}</span></td>
-                  <td class="location-cell">{{ department.edificio }}<span>Floor {{ department.piso }}</span></td>
+                  <td class="location-cell">{{ department.edificio }}<span>Piso {{ department.piso }}</span></td>
                   <td class="money-cell">{{ department.valorActualActivos | currency:'USD':'symbol':'1.2-2' }}</td>
                   <td class="money-cell">{{ department.presupuestoMaximo | currency:'USD':'symbol':'1.2-2' }}</td>
                   <td class="action-cell">
                     <div class="row-actions">
-                      <button class="icon-button icon-button-view" type="button" (click)="viewDepartment(department)" [attr.aria-label]="'View department ' + department.nombre" [title]="'View department ' + department.nombre">
+                      <button class="icon-button icon-button-view" type="button" (click)="viewDepartment(department)" [attr.aria-label]="'Ver departamento ' + department.nombre" [title]="'Ver departamento ' + department.nombre">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg>
                       </button>
                       @if (isAdmin()) {
-                        <button class="icon-button icon-button-edit" type="button" [disabled]="deletingDepartmentId() !== null" (click)="openEditModal(department)" [attr.aria-label]="'Edit department ' + department.nombre" [title]="'Edit department ' + department.nombre">
+                        <button class="icon-button icon-button-edit" type="button" [disabled]="deletingDepartmentId() !== null" (click)="openEditModal(department)" [attr.aria-label]="'Editar departamento ' + department.nombre" [title]="'Editar departamento ' + department.nombre">
                           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                             <path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.12 2.12 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                           </svg>
                         </button>
-                        <button class="icon-button icon-button-delete" type="button" [disabled]="deletingDepartmentId() !== null" (click)="deleteDepartment(department)" [attr.aria-label]="'Delete department ' + department.nombre" [title]="'Delete department ' + department.nombre">
+                        <button class="icon-button icon-button-delete" type="button" [disabled]="deletingDepartmentId() !== null" (click)="deleteDepartment(department)" [attr.aria-label]="'Eliminar departamento ' + department.nombre" [title]="'Eliminar departamento ' + department.nombre">
                           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                             <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                           </svg>
@@ -80,38 +80,23 @@
             </tbody>
           </table>
         </div>
-        <nav class="pagination" aria-label="Department pagination">
-          <span>Showing {{ firstVisibleRecord(departments.length) }}–{{ lastVisibleRecord(departments.length) }} of {{ departments.length }} departments</span>
+        <nav class="pagination" aria-label="Paginación de departamentos">
+          <span>Mostrando {{ firstVisibleRecord(departments.length) }}–{{ lastVisibleRecord(departments.length) }} de {{ departments.length }} departamentos</span>
           <div class="pagination-controls">
-            <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, departments.length)">Previous</button>
-            <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages(departments.length) }}</span>
-            <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(departments.length)" (click)="changePage(currentPage() + 1, departments.length)">Next</button>
+            <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, departments.length)">Anterior</button>
+            <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages(departments.length) }}</span>
+            <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(departments.length)" (click)="changePage(currentPage() + 1, departments.length)">Siguiente</button>
           </div>
         </nav>
       } @else {
-        <div class="state-message">No departments found.</div>
+        <div class="state-message">No se encontraron departamentos.</div>
       }
     }
   </section>
 </section>
 
 @if (isAdmin() && formModalOpen()) {
-  <div class="department-modal-backdrop">
-    <div
-      class="department-modal-panel"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="department-form-title"
-      (click)="$event.stopPropagation()"
-    >
-      <button class="department-modal-close" type="button" aria-label="Close department form" (click)="closeFormModal()">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <app-department-form
-        [department]="selectedDepartment()"
-        (cancelled)="closeFormModal()"
-        (submitted)="onDepartmentSubmitted()"
-      />
-    </div>
-  </div>
+  <app-modal labelledBy="department-form-title" closeLabel="Cerrar formulario de departamento" (closed)="closeFormModal()">
+    <app-department-form [department]="selectedDepartment()" (cancelled)="closeFormModal()" (submitted)="onDepartmentSubmitted()" />
+  </app-modal>
 }

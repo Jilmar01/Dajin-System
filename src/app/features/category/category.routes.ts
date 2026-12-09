@@ -8,6 +8,6 @@ export const CATEGORY_ROUTES: Routes = [
     },
     {
         path: ':id', component: RecordDetail,
-        data: { detailResource: 'categories', detailTitle: 'Category details' }
+        data: { detailResource: 'categories', detailTitle: 'Detalle de la categoría' }
     }
 ]

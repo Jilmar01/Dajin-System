@@ -1,8 +1,8 @@
 <section class="management-list my-assets-list" aria-labelledby="my-assets-title">
   <header class="page-header">
     <div>
-      <h1 id="my-assets-title">My Assigned Assets</h1>
-      <p class="page-description">View the equipment under your custody and report damages or technical issues.</p>
+      <h1 id="my-assets-title">Mis activos asignados</h1>
+      <p class="page-description">Consulta los equipos bajo tu custodia y reporta daños o problemas técnicos.</p>
     </div>
   </header>
 
@@ -15,7 +15,7 @@
 
   <section class="table-card assets-card" aria-labelledby="assigned-assets-heading">
     @if (cargando()) {
-      <div class="state-message">Loading your assigned assets...</div>
+      <div class="state-message">Cargando tus activos asignados...</div>
     } @else {
       <div class="table-scroll">
         <table class="my-assets-table assigned-assets-table">
@@ -28,11 +28,11 @@
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Code</th>
-              <th scope="col">Asset</th>
-              <th scope="col">Assigned Date</th>
-              <th scope="col">Custody Type</th>
-              <th scope="col">Action</th>
+              <th scope="col">Código</th>
+              <th scope="col">Activo</th>
+              <th scope="col">Fecha de asignación</th>
+              <th scope="col">Tipo de custodia</th>
+              <th scope="col">Acción</th>
             </tr>
           </thead>
           <tbody>
@@ -43,32 +43,32 @@
                 <td>{{ item.fechaAsignacion }}</td>
                 <td>
                   @if (item.esPrestamo) {
-                    <span class="custody-badge loan">Loan - Due {{ item.fechaLimiteDevolucion || 'N/A' }}</span>
+                    <span class="custody-badge loan">Préstamo · vence {{ item.fechaLimiteDevolucion || 'N/D' }}</span>
                   } @else {
-                    <span class="custody-badge fixed">Permanent</span>
+                    <span class="custody-badge fixed">Permanente</span>
                   }
                 </td>
                 <td>
                   <button type="button" class="button button-primary report-button" (click)="abrirModal(item)">
-                    Report Issue / Damage
+                    Reportar daño
                   </button>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="5" class="table-empty">You currently have no assets assigned to your name.</td>
+                <td colspan="5" class="table-empty">Actualmente no tienes activos asignados a tu nombre.</td>
               </tr>
             }
           </tbody>
         </table>
       </div>
       @if (asignacionesActivas().length > 0) {
-        <nav class="pagination" aria-label="Assigned assets pagination">
-          <span>Showing {{ firstVisibleAssignment() }}-{{ lastVisibleAssignment() }} of {{ asignacionesActivas().length }} assets</span>
+        <nav class="pagination" aria-label="Paginación de activos asignados">
+          <span>Mostrando {{ firstVisibleAssignment() }}-{{ lastVisibleAssignment() }} de {{ asignacionesActivas().length }} activos</span>
           <div class="pagination-controls">
-            <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">Previous</button>
-            <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages() }}</span>
-            <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages()" (click)="changePage(currentPage() + 1)">Next</button>
+            <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">Anterior</button>
+            <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages() }}</span>
+            <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages()" (click)="changePage(currentPage() + 1)">Siguiente</button>
           </div>
         </nav>
       }
@@ -76,34 +76,53 @@
   </section>
 
   @if (activoSeleccionado) {
-    <div class="modal-backdrop" (click)="cerrarModal()">
-      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" (click)="$event.stopPropagation()">
-        <h3 id="report-modal-title">Report Issue for {{ activoSeleccionado.activo?.nombre || activoSeleccionado.activoNombre }}</h3>
-        <p class="modal-subtitle">
-          Asset ID: <strong>{{ activoSeleccionado.activo?.codigoInventario || activoSeleccionado.activo?.id || activoSeleccionado.activoId }}</strong>
-        </p>
+    <app-modal labelledBy="report-modal-title" closeLabel="Cerrar reporte" [closeDisabled]="enviando()" (closed)="cerrarModal()">
+      <section class="form-page">
+        <header class="form-header">
+          <span class="form-header-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+            </svg>
+          </span>
+          <div>
+            <h1 id="report-modal-title">Reportar daño o problema</h1>
+            <p>
+              {{ activoSeleccionado.activo?.nombre || activoSeleccionado.activoNombre }}
+              · Código <strong>{{ activoSeleccionado.activo?.codigoInventario || activoSeleccionado.activo?.id || activoSeleccionado.activoId }}</strong>
+            </p>
+          </div>
+        </header>
 
-        <div class="form-group">
-          <label for="tipoReporte">Issue Category</label>
-          <select id="tipoReporte" [(ngModel)]="tipoReporte">
-            <option value="FALLA_REPORTADA">Damaged / Hardware or Software Failure</option>
-            <option value="PREVENTIVO">Preventive Maintenance Request</option>
-            <option value="CORRECTIVO">Corrective Repair</option>
-          </select>
-        </div>
+        @if (modalError()) {
+          <div class="form-error" role="alert">{{ modalError() }}</div>
+        }
 
-        <div class="form-group">
-          <label for="descripcion">Description</label>
-          <textarea id="descripcion" rows="4" [(ngModel)]="descripcion" placeholder="Describe what happened, error messages, physical damage, or accessories affected..."></textarea>
-        </div>
+        <form (ngSubmit)="enviarReporte()">
+          <div class="form-grid">
+            <label class="form-field form-field-wide">
+              <span>Tipo de problema <span class="required-mark" aria-hidden="true">*</span></span>
+              <select name="tipoReporte" [(ngModel)]="tipoReporte">
+                <option value="FALLA_REPORTADA">Daño / falla de hardware o software</option>
+                <option value="PREVENTIVO">Solicitud de mantenimiento preventivo</option>
+                <option value="CORRECTIVO">Reparación correctiva</option>
+              </select>
+            </label>
 
-        <div class="modal-footer">
-          <button type="button" class="btn-secondary" (click)="cerrarModal()" [disabled]="enviando()">Cancel</button>
-          <button type="button" class="button button-primary" (click)="enviarReporte()" [disabled]="enviando() || !descripcion.trim()">
-            {{ enviando() ? 'Submitting...' : 'Submit Report' }}
-          </button>
-        </div>
-      </div>
-    </div>
+            <label class="form-field form-field-wide">
+              <span>Descripción <span class="required-mark" aria-hidden="true">*</span></span>
+              <textarea name="descripcion" rows="4" maxlength="1000" [(ngModel)]="descripcion" placeholder="Describe lo ocurrido: mensajes de error, daño físico o accesorios afectados..."></textarea>
+              <span class="field-hint">{{ descripcion.length }}/1000 caracteres</span>
+            </label>
+          </div>
+
+          <footer class="form-actions">
+            <button type="button" class="button button-secondary" (click)="cerrarModal()" [disabled]="enviando()">Cancelar</button>
+            <button type="submit" class="button button-primary" [disabled]="enviando() || !descripcion.trim()">
+              {{ enviando() ? 'Enviando...' : 'Enviar reporte' }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </app-modal>
   }
 </section>

@@ -1,8 +1,13 @@
-<section class="asset-form-page" aria-labelledby="asset-form-title">
+<section class="form-page" aria-labelledby="asset-form-title">
   <header class="form-header">
+    <span class="form-header-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="4" width="17" height="16" rx="2" /><path d="M3.5 9h17M8 13h3v3H8zM14 13h3M14 16h3" />
+      </svg>
+    </span>
     <div>
-      <h1 id="asset-form-title">{{ asset ? 'Update Asset' : 'Create Asset' }}</h1>
-      <p>{{ asset ? 'Update the asset details and category.' : 'Enter the asset details and select its category.' }}</p>
+      <h1 id="asset-form-title">{{ asset ? 'Editar activo' : 'Nuevo activo' }}</h1>
+      <p>{{ asset ? 'Actualiza los datos y la categoría del activo.' : 'Ingresa los datos del activo. El código de inventario se genera automáticamente.' }}</p>
     </div>
   </header>
 
@@ -10,74 +15,79 @@
     <div class="form-error" role="alert">{{ formError() }}</div>
   }
 
-  @if (isLoadingCategories()) {
-    <p class="options-message" role="status">Loading categories...</p>
+  @if (isLoadingOptions()) {
+    <p class="options-message" role="status">Cargando categorías...</p>
   } @else {
-    <form class="asset-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <div class="form-grid">
+        <p class="form-section-title">Identificación</p>
         <label class="form-field">
-          <span>Inventory code <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="codigoInventario" autocomplete="off" required />
-          @if (form.controls.codigoInventario.touched && form.controls.codigoInventario.hasError('required')) { <span class="field-error">Inventory code is required.</span> }
+          <span>Código de inventario</span>
+          <span class="code-field-wrapper">
+            <input type="text" formControlName="codigoInventario" readonly aria-readonly="true" />
+            <span class="code-badge">{{ asset ? 'Fijo' : 'Automático' }}</span>
+          </span>
         </label>
         <label class="form-field">
-          <span>Name <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="nombre" autocomplete="off" required />
-          @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) { <span class="field-error">Name is required.</span> }
+          <span>Nombre <span class="required-mark" aria-hidden="true">*</span></span>
+          <input type="text" formControlName="nombre" autocomplete="off" placeholder="Ej. Laptop Dell Latitude" required />
+          @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) { <span class="field-error">El nombre es obligatorio.</span> }
         </label>
         <label class="form-field">
-          <span>Brand <span class="required-mark" aria-hidden="true">*</span></span>
+          <span>Marca <span class="required-mark" aria-hidden="true">*</span></span>
           <input type="text" formControlName="marca" autocomplete="off" required />
-          @if (form.controls.marca.touched && form.controls.marca.hasError('required')) { <span class="field-error">Brand is required.</span> }
+          @if (form.controls.marca.touched && form.controls.marca.hasError('required')) { <span class="field-error">La marca es obligatoria.</span> }
         </label>
         <label class="form-field">
-          <span>Model <span class="required-mark" aria-hidden="true">*</span></span>
+          <span>Modelo <span class="required-mark" aria-hidden="true">*</span></span>
           <input type="text" formControlName="modelo" autocomplete="off" required />
-          @if (form.controls.modelo.touched && form.controls.modelo.hasError('required')) { <span class="field-error">Model is required.</span> }
+          @if (form.controls.modelo.touched && form.controls.modelo.hasError('required')) { <span class="field-error">El modelo es obligatorio.</span> }
         </label>
         <label class="form-field">
-          <span>Serial number <span class="required-mark" aria-hidden="true">*</span></span>
+          <span>Número de serie <span class="required-mark" aria-hidden="true">*</span></span>
           <input type="text" formControlName="numeroSerie" autocomplete="off" required />
-          @if (form.controls.numeroSerie.touched && form.controls.numeroSerie.hasError('required')) { <span class="field-error">Serial number is required.</span> }
+          @if (form.controls.numeroSerie.touched && form.controls.numeroSerie.hasError('required')) { <span class="field-error">El número de serie es obligatorio.</span> }
         </label>
         <label class="form-field">
-          <span>Acquisition cost <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="number" formControlName="costoAdquisicion" min="0" step="0.01" required />
-          @if (form.controls.costoAdquisicion.touched && form.controls.costoAdquisicion.hasError('required')) { <span class="field-error">Acquisition cost is required.</span> }
-          @else if (form.controls.costoAdquisicion.touched && form.controls.costoAdquisicion.hasError('min')) { <span class="field-error">Cost cannot be negative.</span> }
-        </label>
-        <label class="form-field">
-          <span>Currency <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="moneda" maxlength="3" autocomplete="off" required />
-        </label>
-        <label class="form-field">
-          <span>Acquisition date <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="date" formControlName="fechaAdquisicion" required />
-          @if (form.controls.fechaAdquisicion.touched && form.controls.fechaAdquisicion.hasError('required')) { <span class="field-error">Acquisition date is required.</span> }
-        </label>
-        <label class="form-field">
-          <span>Warranty end date</span>
-          <input type="date" formControlName="finGarantia" />
-        </label>
-        <label class="form-field">
-          <span>Category <span class="required-mark" aria-hidden="true">*</span></span>
+          <span>Categoría <span class="required-mark" aria-hidden="true">*</span></span>
           <select formControlName="categoriaId" required>
-            <option [ngValue]="null" disabled>Select a category</option>
+            <option [ngValue]="null" disabled>Selecciona una categoría</option>
             @for (category of categories(); track category.id) {
               <option [ngValue]="category.id">{{ category.nombre }} ({{ category.codigo }})</option>
             }
           </select>
           @if (form.controls.categoriaId.touched && form.controls.categoriaId.hasError('required')) {
-            <span class="field-error">Select a category.</span>
+            <span class="field-error">Selecciona una categoría.</span>
           }
-          @if (categories().length === 0) { <span class="field-error">No categories are available.</span> }
+          @if (categories().length === 0) { <span class="field-error">No hay categorías disponibles.</span> }
+        </label>
+
+        <p class="form-section-title">Adquisición</p>
+        <label class="form-field">
+          <span>Costo de adquisición <span class="required-mark" aria-hidden="true">*</span></span>
+          <input type="number" formControlName="costoAdquisicion" min="0" step="0.01" placeholder="0.00" required />
+          @if (form.controls.costoAdquisicion.touched && form.controls.costoAdquisicion.hasError('required')) { <span class="field-error">El costo es obligatorio.</span> }
+          @else if (form.controls.costoAdquisicion.touched && form.controls.costoAdquisicion.hasError('min')) { <span class="field-error">El costo no puede ser negativo.</span> }
+        </label>
+        <label class="form-field">
+          <span>Moneda <span class="required-mark" aria-hidden="true">*</span></span>
+          <input type="text" formControlName="moneda" maxlength="3" autocomplete="off" required />
+        </label>
+        <label class="form-field">
+          <span>Fecha de adquisición <span class="required-mark" aria-hidden="true">*</span></span>
+          <input type="date" formControlName="fechaAdquisicion" required />
+          @if (form.controls.fechaAdquisicion.touched && form.controls.fechaAdquisicion.hasError('required')) { <span class="field-error">La fecha de adquisición es obligatoria.</span> }
+        </label>
+        <label class="form-field">
+          <span>Fin de garantía</span>
+          <input type="date" formControlName="finGarantia" />
         </label>
       </div>
 
       <footer class="form-actions">
-        <button class="button button-secondary" type="button" [disabled]="isSubmitting()" (click)="cancelled.emit()">Cancel</button>
+        <button class="button button-secondary" type="button" [disabled]="isSubmitting()" (click)="cancelled.emit()">Cancelar</button>
         <button class="button button-primary" type="submit" [disabled]="isSubmitting() || categories().length === 0">
-          {{ isSubmitting() ? (asset ? 'Updating...' : 'Creating...') : (asset ? 'Update Asset' : 'Create Asset') }}
+          {{ isSubmitting() ? 'Guardando...' : (asset ? 'Guardar cambios' : 'Crear activo') }}
         </button>
       </footer>
     </form>

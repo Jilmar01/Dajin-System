@@ -1,32 +1,32 @@
 <section class="management-list asset-management-list" aria-labelledby="assets-title">
   <header class="page-header">
     <div>
-      <h1 id="assets-title">Assets</h1>
-      <p class="page-description">Manage inventory, assignments, and asset status.</p>
+      <h1 id="assets-title">Activos</h1>
+      <p class="page-description">Gestiona el inventario y el estado de los activos.</p>
     </div>
 
     @if (canManageAssets()) {
-      <div class="toolbar" aria-label="Asset actions">
+      <div class="toolbar" aria-label="Acciones de activos">
         <button class="button button-primary" type="button" (click)="openCreateModal()">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           </svg>
-          Add Asset
+          Nuevo activo
         </button>
       </div>
     }
 
-    <section class="asset-search-panel" aria-label="Search and filter assets">
+    <section class="asset-search-panel" aria-label="Filtrar activos">
       <label class="asset-field">
-        <span>Status</span>
-        <select aria-label="Filter by status" [(ngModel)]="selectedStatus">
-          <option [ngValue]="''">All statuses</option>
+        <span>Estado</span>
+        <select aria-label="Filtrar por estado" [(ngModel)]="selectedStatus">
+          <option [ngValue]="''">Todos los estados</option>
           @for (status of statuses; track status) {
             <option [ngValue]="status">{{ statusLabel(status) }}</option>
           }
         </select>
       </label>
-      <button class="button button-primary" type="button" (click)="applyFilters()">Apply filters</button>
+      <button class="button button-primary" type="button" (click)="applyFilters()">Aplicar filtros</button>
     </section>
   </header>
 
@@ -34,7 +34,7 @@
     <div class="state-message state-error" role="alert">{{ error() }}</div>
   }
 
-  <section class="table-card asset-table-card" aria-label="Asset list">
+  <section class="table-card asset-table-card" aria-label="Lista de activos">
     @if (assets$ | async; as assets) {
       @if (assets.length > 0) {
         <div class="table-scroll">
@@ -49,12 +49,12 @@
             </colgroup>
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Inventory code</th>
-                <th scope="col">Cost</th>
-                <th scope="col">Status</th>
-                <th scope="col">Category</th>
-                <th scope="col" class="actions-heading">Actions</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Código</th>
+                <th scope="col">Costo</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Categoría</th>
+                <th scope="col" class="actions-heading">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -72,7 +72,7 @@
                   <td class="asset-related-cell" [title]="asset.categoria.nombre">{{ asset.categoria.nombre }}</td>
                   <td class="action-cell">
                     <div class="row-actions">
-                      <button class="icon-button icon-button-view" type="button" (click)="viewAsset(asset)" [attr.aria-label]="'View asset ' + asset.nombre" [title]="'View asset ' + asset.nombre">
+                      <button class="icon-button icon-button-view" type="button" (click)="viewAsset(asset)" [attr.aria-label]="'Ver activo ' + asset.nombre" [title]="'Ver activo ' + asset.nombre">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg>
                       </button>
                       @if (canManageAssets()) {
@@ -85,13 +85,13 @@
                           [attr.aria-controls]="'asset-status-menu-' + asset.id"
                           (click)="openStatusMenuId.set(openStatusMenuId() === asset.id ? null : asset.id)"
                         >
-                          Change status
+                          Cambiar estado
                           <svg class="status-menu-chevron" [class.status-menu-chevron-open]="openStatusMenuId() === asset.id" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                             <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                           </svg>
                         </button>
                         @if (openStatusMenuId() === asset.id) {
-                          <div class="status-menu" [class.status-menu-above]="shouldOpenStatusMenuAbove($index, assets.length)" [id]="'asset-status-menu-' + asset.id" role="group" [attr.aria-label]="'Change status for ' + asset.nombre">
+                          <div class="status-menu" [class.status-menu-above]="shouldOpenStatusMenuAbove($index, assets.length)" [id]="'asset-status-menu-' + asset.id" role="group" [attr.aria-label]="'Cambiar estado de ' + asset.nombre">
                             @for (status of statuses; track status) {
                               @if (status !== asset.estado) {
                                 <button type="button" class="status-menu-option" [disabled]="updatingStatusAssetId() !== null" (click)="changeAssetStatus(asset, status)">{{ statusLabel(status) }}</button>
@@ -100,12 +100,12 @@
                           </div>
                         }
                       </div>
-                      <button class="icon-button icon-button-edit" type="button" (click)="openEditModal(asset)" [attr.aria-label]="'Edit asset ' + asset.nombre" [title]="'Edit asset ' + asset.nombre">
+                      <button class="icon-button icon-button-edit" type="button" (click)="openEditModal(asset)" [attr.aria-label]="'Editar activo ' + asset.nombre" [title]="'Editar activo ' + asset.nombre">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                           <path d="m15 5 4 4M4 20l4.2-.8L19 8.4a2.12 2.12 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                       </button>
-                      <button class="icon-button icon-button-delete" type="button" [disabled]="deletingAssetId() !== null" (click)="deleteAsset(asset)" [attr.aria-label]="'Delete asset ' + asset.nombre" [title]="'Delete asset ' + asset.nombre">
+                      <button class="icon-button icon-button-delete" type="button" [disabled]="deletingAssetId() !== null" (click)="deleteAsset(asset)" [attr.aria-label]="'Eliminar activo ' + asset.nombre" [title]="'Eliminar activo ' + asset.nombre">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                           <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
@@ -118,28 +118,23 @@
             </tbody>
           </table>
         </div>
-        <nav class="pagination" aria-label="Asset pagination">
-          <span>Showing {{ firstVisibleAsset(assets.length) }}–{{ lastVisibleAsset(assets.length) }} of {{ assets.length }} assets</span>
+        <nav class="pagination" aria-label="Paginación de activos">
+          <span>Mostrando {{ firstVisibleAsset(assets.length) }}–{{ lastVisibleAsset(assets.length) }} de {{ assets.length }} activos</span>
           <div class="pagination-controls">
-            <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, assets.length)">Previous</button>
-            <span class="pagination-page">Page {{ currentPage() }} of {{ totalPages(assets.length) }}</span>
-            <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(assets.length)" (click)="changePage(currentPage() + 1, assets.length)">Next</button>
+            <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, assets.length)">Anterior</button>
+            <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages(assets.length) }}</span>
+            <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(assets.length)" (click)="changePage(currentPage() + 1, assets.length)">Siguiente</button>
           </div>
         </nav>
       } @else {
-        <div class="state-message">No assets found.</div>
+        <div class="state-message">No se encontraron activos.</div>
       }
     }
   </section>
 </section>
 
 @if (canManageAssets() && formModalOpen()) {
-  <div class="asset-modal-backdrop">
-    <div class="asset-modal-panel" role="dialog" aria-modal="true" aria-labelledby="asset-form-title" (click)="$event.stopPropagation()">
-      <button class="asset-modal-close" type="button" aria-label="Close asset form" (click)="closeFormModal()">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <app-asset-form [asset]="selectedAsset()" (cancelled)="closeFormModal()" (submitted)="onAssetSubmitted()" />
-    </div>
-  </div>
+  <app-modal size="lg" labelledBy="asset-form-title" closeLabel="Cerrar formulario de activo" (closed)="closeFormModal()">
+    <app-asset-form [asset]="selectedAsset()" (cancelled)="closeFormModal()" (submitted)="onAssetSubmitted()" />
+  </app-modal>
 }

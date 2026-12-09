@@ -1,8 +1,13 @@
-<section class="asset-form-page" aria-labelledby="assignment-form-title">
+<section class="form-page" aria-labelledby="assignment-form-title">
   <header class="form-header">
+    <span class="form-header-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3" />
+      </svg>
+    </span>
     <div>
-      <h1 id="assignment-form-title">Assign Asset</h1>
-      <p>Select an available asset and assign it to an employee.</p>
+      <h1 id="assignment-form-title">Asignar activo</h1>
+      <p>Selecciona un activo disponible y asígnalo a un empleado.</p>
     </div>
   </header>
 
@@ -11,81 +16,61 @@
   }
 
   @if (isLoadingOptions()) {
-    <p class="options-message" role="status">Loading available assets and employees...</p>
+    <p class="options-message" role="status">Cargando activos disponibles y empleados...</p>
   } @else {
-    <form class="asset-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <div class="form-grid">
-        <label class="form-field">
-          <span>Available Asset <span class="required-mark" aria-hidden="true">*</span></span>
+        <label class="form-field form-field-wide">
+          <span>Activo disponible <span class="required-mark" aria-hidden="true">*</span></span>
           <select formControlName="activoId" required>
-            <option [ngValue]="null" disabled>Select an available asset</option>
+            <option [ngValue]="null" disabled>Selecciona un activo disponible</option>
             @for (asset of availableAssets(); track asset.id) {
-              <option [ngValue]="asset.id">
-                {{ asset.nombre }} ({{ asset.codigoInventario }})
-              </option>
+              <option [ngValue]="asset.id">{{ asset.nombre }} ({{ asset.codigoInventario }})</option>
             }
           </select>
           @if (form.controls.activoId.touched && form.controls.activoId.hasError('required')) {
-            <span class="field-error">Select an asset.</span>
+            <span class="field-error">Selecciona un activo.</span>
           }
           @if (assetOptionsError()) {
             <span class="field-error">{{ assetOptionsError() }}</span>
           } @else if (availableAssets().length === 0) {
-            <span class="field-error">No available assets found (only available assets can be assigned).</span>
+            <span class="field-error">No hay activos disponibles (solo se pueden asignar activos en estado Disponible).</span>
           }
         </label>
 
-        <label class="form-field">
-          <span>Employee <span class="required-mark" aria-hidden="true">*</span></span>
+        <label class="form-field form-field-wide">
+          <span>Empleado <span class="required-mark" aria-hidden="true">*</span></span>
           <select formControlName="empleadoId" required>
-            <option [ngValue]="null" disabled>Select an employee</option>
+            <option [ngValue]="null" disabled>Selecciona un empleado</option>
             @for (employee of employees(); track employee.id) {
-              <option [ngValue]="employee.id">
-                {{ employee.nombres }} {{ employee.apellidos }}
-              </option>
+              <option [ngValue]="employee.id">{{ employee.nombres }} {{ employee.apellidos }} — {{ employee.departamento }}</option>
             }
           </select>
           @if (form.controls.empleadoId.touched && form.controls.empleadoId.hasError('required')) {
-            <span class="field-error">Select an employee.</span>
+            <span class="field-error">Selecciona un empleado.</span>
           }
           @if (employeeOptionsError()) {
             <span class="field-error">{{ employeeOptionsError() }}</span>
           } @else if (employees().length === 0) {
-            <span class="field-error">No employees are available.</span>
+            <span class="field-error">No hay empleados disponibles.</span>
           }
         </label>
 
         <label class="form-field">
-          <span>Assignment Date</span>
+          <span>Fecha de asignación</span>
           <input type="date" formControlName="fechaAsignacion" />
         </label>
 
         <label class="form-field">
-          <span>Observations</span>
-          <input
-            type="text"
-            formControlName="observaciones"
-            placeholder="Delivery notes, accessories included..."
-            autocomplete="off"
-          />
+          <span>Observaciones</span>
+          <input type="text" formControlName="observaciones" placeholder="Notas de entrega, accesorios..." autocomplete="off" />
         </label>
       </div>
 
       <footer class="form-actions">
-        <button
-          class="button button-secondary"
-          type="button"
-          [disabled]="isSubmitting()"
-          (click)="cancelled.emit()"
-        >
-          Cancel
-        </button>
-        <button
-          class="button button-primary"
-          type="submit"
-          [disabled]="isSubmitting() || availableAssets().length === 0 || employees().length === 0"
-        >
-          {{ isSubmitting() ? 'Assigning...' : 'Assign Asset' }}
+        <button class="button button-secondary" type="button" [disabled]="isSubmitting()" (click)="cancelled.emit()">Cancelar</button>
+        <button class="button button-primary" type="submit" [disabled]="isSubmitting() || availableAssets().length === 0 || employees().length === 0">
+          {{ isSubmitting() ? 'Asignando...' : 'Asignar activo' }}
         </button>
       </footer>
     </form>

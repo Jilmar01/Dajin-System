@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
@@ -15,6 +15,9 @@ export class Login {
   private readonly frmBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  readonly sessionExpired = signal(this.route.snapshot.queryParamMap.get('sesion') === 'expirada');
 
   readonly error = signal<string | null>(null);
   readonly loading = signal<boolean>(false);
@@ -36,7 +39,7 @@ export class Login {
     this.authService.login(this.frmLogin.getRawValue()).subscribe({
       next: () => this.router.navigate(['/']),
       error: (er: Error) => {
-        this.error.set(er.message);
+        this.error.set(er.message || 'No se pudo iniciar sesión.');
         this.loading.set(false);
       }
     })

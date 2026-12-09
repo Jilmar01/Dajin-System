@@ -7,9 +7,11 @@ import { DepartmentForm } from '../department-form/department-form';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Rol } from '../../../models/rol';
 import { Router } from '@angular/router';
+import { Modal } from '../../../shared/modal/modal';
+import { ConfirmService } from '../../../shared/confirm-dialog/confirm.service';
 
 @Component({
-  imports: [AsyncPipe, CurrencyPipe, DepartmentForm],
+  imports: [AsyncPipe, CurrencyPipe, DepartmentForm, Modal],
   selector: 'app-department-list',
   styleUrl: './department-list.css',
   templateUrl: './department-list.html',
@@ -18,6 +20,7 @@ export class DepartmentList implements OnInit {
   private readonly departmentService = inject(DepartmentService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmService);
   readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
 
   departments$!: Observable<DepartmentResponse[]>;
@@ -39,7 +42,7 @@ export class DepartmentList implements OnInit {
     this.departments$ = this.departmentService.getDepartment()
       .pipe(
         catchError(err => {
-          this.error.set(err.message);
+          this.error.set(err.message || 'No se pudieron cargar los departamentos.');
           return of([]);
         }),
         finalize(() => this.loading.set(false))
@@ -73,10 +76,14 @@ export class DepartmentList implements OnInit {
     this.getDepartments();
   }
 
-  deleteDepartment(department: DepartmentResponse): void {
+  async deleteDepartment(department: DepartmentResponse): Promise<void> {
     if (!this.isAdmin() || this.deletingDepartmentId() !== null) return;
 
-    const confirmed = window.confirm(`Delete department "${department.nombre}"? This action cannot be undone.`);
+    const confirmed = await this.confirm.ask({
+      title: 'Eliminar departamento',
+      message: `¿Deseas eliminar el departamento "${department.nombre}"? Esta acción no se puede deshacer.`,
+      confirmText: 'Eliminar',
+    });
     if (!confirmed) return;
 
     this.error.set(null);
@@ -85,7 +92,7 @@ export class DepartmentList implements OnInit {
       .pipe(finalize(() => this.deletingDepartmentId.set(null)))
       .subscribe({
         next: () => this.getDepartments(),
-        error: (err: Error) => this.error.set(err.message || 'Could not delete the department.'),
+        error: (err: Error) => this.error.set(err.message || 'No se pudo eliminar el departamento.'),
       });
   }
 

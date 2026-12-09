@@ -7,6 +7,7 @@ import { UserRequest, UserResponse } from '../user.model';
 import { UserService } from '../user.service';
 import { EmployeeResponse } from '../../employee/employee.model';
 import { EmployeeService } from '../../employee/employee.service';
+import { roleLabel } from '../../../shared/labels';
 
 @Component({
   selector: 'app-user-form',
@@ -43,7 +44,7 @@ export class UserForm implements OnChanges, OnInit {
     this.isLoadingEmployees.set(true);
     this.employeeService.getEmployees().pipe(finalize(() => this.isLoadingEmployees.set(false))).subscribe({
       next: (employees) => this.employees.set(employees),
-      error: (error: Error) => this.employeeLoadError.set(error.message || 'Could not load employees.'),
+      error: (error: Error) => this.employeeLoadError.set(error.message || 'No se pudieron cargar los empleados.'),
     });
   }
 
@@ -72,12 +73,7 @@ export class UserForm implements OnChanges, OnInit {
   }
 
   roleLabel(role: Rol): string {
-    switch (role) {
-      case Rol.ADMIN: return 'Administrator';
-      case Rol.GESTOR: return 'Manager';
-      case Rol.EMPLEADO: return 'Employee';
-      default: return String(role);
-    }
+    return roleLabel(role);
   }
 
   submit(): void {
@@ -110,7 +106,7 @@ export class UserForm implements OnChanges, OnInit {
       .subscribe({
         next: () => this.submitted.emit(request),
         error: (error: Error) => {
-          this.formError.set(error.message || (this.user ? 'Could not update the user.' : 'Could not create the user.'));
+          this.formError.set(error.message || (this.user ? 'No se pudo actualizar el usuario.' : 'No se pudo crear el usuario.'));
         }
       });
   }

@@ -7,9 +7,12 @@ import { UserForm } from '../user-form/user-form';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Rol } from '../../../models/rol';
 import { Router } from '@angular/router';
+import { Modal } from '../../../shared/modal/modal';
+import { ConfirmService } from '../../../shared/confirm-dialog/confirm.service';
+import { roleLabel } from '../../../shared/labels';
 
 @Component({
-  imports: [AsyncPipe, UserForm],
+  imports: [AsyncPipe, UserForm, Modal],
   selector: 'app-user-list',
   styleUrl: './user-list.css',
   templateUrl: './user-list.html',
@@ -18,6 +21,7 @@ export class UserList implements OnInit {
   private readonly userService = inject(UserService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmService);
   readonly isAdmin = computed(() => this.authService.isRol([Rol.ADMIN]));
 
   users$!: Observable<UserResponse[]>;
@@ -38,7 +42,7 @@ export class UserList implements OnInit {
     this.loading.set(true);
     this.users$ = this.userService.getUsers().pipe(
       catchError(err => {
-        this.error.set(err.message);
+        this.error.set(err.message || 'No se pudieron cargar los usuarios.');
         return of([]);
       }),
       finalize(() => this.loading.set(false))
@@ -62,12 +66,7 @@ export class UserList implements OnInit {
   }
 
   roleLabel(role: Rol): string {
-    switch (role) {
-      case Rol.ADMIN: return 'Administrator';
-      case Rol.GESTOR: return 'Manager';
-      case Rol.EMPLEADO: return 'Employee';
-      default: return String(role);
-    }
+    return roleLabel(role);
   }
 
   closeFormModal(): void {
@@ -80,10 +79,14 @@ export class UserList implements OnInit {
     this.getUsers();
   }
 
-  deleteUser(user: UserResponse): void {
+  async deleteUser(user: UserResponse): Promise<void> {
     if (!this.isAdmin() || this.deletingUserId() !== null) return;
 
-    const confirmed = window.confirm(`Delete user "${user.username}"? This action cannot be undone.`);
+    const confirmed = await this.confirm.ask({
+      title: 'Eliminar usuario',
+      message: `¿Deseas eliminar al usuario "${user.username}"? Esta acción no se puede deshacer.`,
+      confirmText: 'Eliminar',
+    });
     if (!confirmed) return;
 
     this.error.set(null);
@@ -92,7 +95,7 @@ export class UserList implements OnInit {
       .pipe(finalize(() => this.deletingUserId.set(null)))
       .subscribe({
         next: () => this.getUsers(),
-        error: (err: Error) => this.error.set(err.message || 'Could not delete the user.'),
+        error: (err: Error) => this.error.set(err.message || 'No se pudo eliminar el usuario.'),
       });
   }
 

@@ -10,6 +10,6 @@ export const EMPLOYEE_ROUTES: Routes = [
   {
     path: ':id',
     component: RecordDetail,
-    data: { detailResource: 'employees', detailTitle: 'Employee details' },
+    data: { detailResource: 'employees', detailTitle: 'Detalle del empleado' },
   },
 ];

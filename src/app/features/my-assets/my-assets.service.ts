@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import {
   ActionResponse,
   MantenimientoRequest,
@@ -11,7 +12,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class MyAssetsService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/v1';
+  private readonly apiUrl = environment.apiURL;
 
   getMisAsignaciones(): Observable<MiAsignacionResponse[]> {
     return this.http

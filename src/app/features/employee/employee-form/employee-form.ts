@@ -39,7 +39,7 @@ export class EmployeeForm implements OnInit, OnChanges {
       .pipe(finalize(() => this.isLoadingDepartments.set(false)))
       .subscribe({
         next: (departments) => this.departments.set(departments),
-        error: (error: Error) => this.departmentError.set(error.message || 'Could not load departments.'),
+        error: (error: Error) => this.departmentError.set(error.message || 'No se pudieron cargar los departamentos.'),
       });
   }
 
@@ -82,7 +82,7 @@ export class EmployeeForm implements OnInit, OnChanges {
     saveRequest.pipe(finalize(() => this.isSubmitting.set(false))).subscribe({
       next: () => this.submitted.emit(request),
       error: (error: Error) => {
-        this.formError.set(error.message || (this.employee ? 'Could not update the employee.' : 'Could not create the employee.'));
+        this.formError.set(error.message || (this.employee ? 'No se pudo actualizar el empleado.' : 'No se pudo crear el empleado.'));
       },
     });
   }

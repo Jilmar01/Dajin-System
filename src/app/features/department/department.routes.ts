@@ -10,6 +10,6 @@ export const DEPARTMENT_ROUTE: Routes = [
     {
         path: ':id',
         component: RecordDetail,
-        data: { detailResource: 'departments', detailTitle: 'Department details' }
+        data: { detailResource: 'departments', detailTitle: 'Detalle del departamento' }
     }
 ]

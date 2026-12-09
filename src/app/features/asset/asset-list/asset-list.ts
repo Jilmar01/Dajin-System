@@ -9,9 +9,12 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { Rol } from '../../../models/rol';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Modal } from '../../../shared/modal/modal';
+import { ConfirmService } from '../../../shared/confirm-dialog/confirm.service';
+import { assetStatusLabel } from '../../../shared/labels';
 
 @Component({
-  imports: [AsyncPipe, CurrencyPipe, FormsModule, AssetForm],
+  imports: [AsyncPipe, CurrencyPipe, FormsModule, AssetForm, Modal],
   selector: 'app-asset-list',
   styleUrl: './asset-list.css',
   templateUrl: './asset-list.html',
@@ -20,6 +23,7 @@ export class AssetList implements OnInit {
   private readonly assetService = inject(AssetService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmService);
   readonly canManageAssets = computed(() => this.authService.isRol([Rol.ADMIN, Rol.GESTOR]));
   readonly AssetStatus = AssetStatus;
 
@@ -84,7 +88,7 @@ export class AssetList implements OnInit {
     this.loading.set(true);
     this.assets$ = this.assetService.filterAssets(filters).pipe(
       catchError(err => {
-        this.error.set(err.message || 'Could not load assets.');
+        this.error.set(err.message || 'No se pudieron cargar los activos.');
         return of([]);
       }),
       finalize(() => this.loading.set(false))
@@ -114,18 +118,7 @@ export class AssetList implements OnInit {
   }
 
   statusLabel(status: AssetStatus): string {
-    switch (status) {
-      case AssetStatus.ASSIGNED:
-        return 'Assigned';
-      case AssetStatus.AVAILABLE:
-        return 'Available';
-      case AssetStatus.IN_MAINTENANCE:
-        return 'In Maintenance';
-      case AssetStatus.RETIRED:
-        return 'Retired';
-      default:
-        return status;
-    }
+    return assetStatusLabel(status);
   }
 
   changeAssetStatus(asset: AssetResponse, status: AssetStatus): void {
@@ -145,17 +138,21 @@ export class AssetList implements OnInit {
           asset.estado = updatedAsset.estado;
         },
         error: (err: Error) => {
-          this.error.set(err.message || 'Could not update the asset status.');
+          this.error.set(err.message || 'No se pudo actualizar el estado del activo.');
         },
       });
   }
 
-  deleteAsset(asset: AssetResponse): void {
+  async deleteAsset(asset: AssetResponse): Promise<void> {
     if (!this.canManageAssets() || this.deletingAssetId() !== null) {
       return;
     }
 
-    const confirmed = window.confirm(`Delete asset "${asset.nombre}"? This action cannot be undone.`);
+    const confirmed = await this.confirm.ask({
+      title: 'Eliminar activo',
+      message: `¿Deseas eliminar el activo "${asset.nombre}"? Esta acción no se puede deshacer.`,
+      confirmText: 'Eliminar',
+    });
     if (!confirmed) {
       return;
     }
@@ -167,7 +164,7 @@ export class AssetList implements OnInit {
       .subscribe({
         next: () => this.applyFilters(),
         error: (err: Error) => {
-          this.error.set(err.message || 'Could not delete the asset.');
+          this.error.set(err.message || 'No se pudo eliminar el activo.');
         },
       });
   }
