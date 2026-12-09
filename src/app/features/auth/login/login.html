@@ -1,60 +1,74 @@
-<div class="login-container">
-  <section class="login-card" aria-labelledby="login-title">
-    <header class="login-header">
-      <h2 id="login-title">Iniciar sesión</h2>
-      <p>Ingresa tus credenciales para continuar</p>
-    </header>
+<div class="login-page">
+  <div class="login-background" aria-hidden="true">
+    <img src="/img/main.webp" alt="" />
+  </div>
 
-    <form class="login-form" [formGroup]="frmLogin" (ngSubmit)="login()" novalidate>
-      <div class="form-group" [class.error]="frmLogin.controls.username.touched && frmLogin.controls.username.invalid">
-        <div class="input-wrapper">
-          <input
-            id="username"
-            type="text"
-            formControlName="username"
-            autocomplete="username"
-            autocapitalize="none"
-            spellcheck="false"
-            placeholder=" "
-            aria-describedby="usernameError"
-            required
-          />
-          <label for="username">Usuario</label>
-        </div>
-        @if (frmLogin.controls.username.touched && frmLogin.controls.username.invalid) {
-          <span class="error-message show" id="usernameError">El usuario es obligatorio</span>
-        }
+  <div class="login-container">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="login-brand">
+        <img class="login-logo" src="/favicon.svg" alt="" width="64" height="64" />
+        <span class="login-brand-name">Dajin System</span>
+        <span class="login-brand-tagline">Gestión de activos</span>
       </div>
 
-      <div class="form-group" [class.error]="frmLogin.controls.password.touched && frmLogin.controls.password.invalid">
-        <div class="input-wrapper">
-          <input
-            id="password"
-            type="password"
-            formControlName="password"
-            autocomplete="current-password"
-            placeholder=" "
-            aria-describedby="passwordError"
-            required
-          />
-          <label for="password">Contraseña</label>
+      <header class="login-header">
+        <h2 id="login-title">Iniciar sesión</h2>
+        <p>Ingresa tus credenciales para continuar</p>
+      </header>
+
+      <form class="login-form" [formGroup]="frmLogin" (ngSubmit)="login()" novalidate>
+        <div class="form-group" [class.error]="frmLogin.controls.username.touched && frmLogin.controls.username.invalid">
+          <div class="input-wrapper">
+            <input
+              id="username"
+              type="text"
+              formControlName="username"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder=" "
+              aria-describedby="usernameError"
+              required
+            />
+            <label for="username">Usuario</label>
+          </div>
+          @if (frmLogin.controls.username.touched && frmLogin.controls.username.invalid) {
+            <span class="error-message show" id="usernameError">El usuario es obligatorio</span>
+          }
         </div>
-        @if (frmLogin.controls.password.touched && frmLogin.controls.password.invalid) {
-          <span class="error-message show" id="passwordError">La contraseña es obligatoria</span>
+
+        <div class="form-group" [class.error]="frmLogin.controls.password.touched && frmLogin.controls.password.invalid">
+          <div class="input-wrapper">
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder=" "
+              aria-describedby="passwordError"
+              required
+            />
+            <label for="password">Contraseña</label>
+          </div>
+          @if (frmLogin.controls.password.touched && frmLogin.controls.password.invalid) {
+            <span class="error-message show" id="passwordError">La contraseña es obligatoria</span>
+          }
+        </div>
+
+        @if (sessionExpired() && !error()) {
+          <p class="error-message show" role="status">Tu sesión expiró. Inicia sesión nuevamente.</p>
         }
-      </div>
+        @if (error()) {
+          <p class="error-message show" role="alert">{{ error() }}</p>
+        }
 
-      @if (sessionExpired() && !error()) {
-        <p class="error-message show" role="status">Tu sesión expiró. Inicia sesión nuevamente.</p>
-      }
-      @if (error()) {
-        <p class="error-message show" role="alert">{{ error() }}</p>
-      }
+        <button class="login-btn" [class.loading]="loading()" type="submit" [disabled]="loading()">
+          <span class="btn-text">{{ loading() ? 'Ingresando...' : 'Ingresar' }}</span>
+          <span class="btn-loader" aria-hidden="true"></span>
+        </button>
+      </form>
 
-      <button class="login-btn" [class.loading]="loading()" type="submit" [disabled]="loading()">
-        <span class="btn-text">{{ loading() ? 'Ingresando...' : 'Ingresar' }}</span>
-        <span class="btn-loader" aria-hidden="true"></span>
-      </button>
-    </form>
-  </section>
+      <p class="login-footer">© {{ year }} Dajin System</p>
+    </section>
+  </div>
 </div>

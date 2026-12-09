@@ -1,12 +1,35 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, signal, SimpleChanges } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { CategoryResponse } from '../../category/category.model';
 import { CategoryService } from '../../category/category.service';
 import { AssetRequest, AssetResponse } from '../asset.model';
 import { AssetService } from '../asset.service';
 import { CODE_PREFIX, generateNextCode } from '../../../shared/code-generator';
+
+/** Monedas más comunes (código ISO 4217). El backend convierte el costo a USD. */
+export const CURRENCIES = [
+  { code: 'USD', name: 'Dólar estadounidense' },
+  { code: 'EUR', name: 'Euro' },
+  { code: 'COP', name: 'Peso colombiano' },
+  { code: 'PEN', name: 'Sol peruano' },
+  { code: 'MXN', name: 'Peso mexicano' },
+  { code: 'CLP', name: 'Peso chileno' },
+  { code: 'ARS', name: 'Peso argentino' },
+  { code: 'BRL', name: 'Real brasileño' },
+  { code: 'GBP', name: 'Libra esterlina' },
+  { code: 'CAD', name: 'Dólar canadiense' },
+  { code: 'CNY', name: 'Yuan chino' },
+  { code: 'JPY', name: 'Yen japonés' },
+] as const;
+
+/** El fin de garantía, si se indica, debe ser posterior a la fecha de adquisición. */
+const warrantyAfterAcquisition: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
+  const acquisition = group.get('fechaAdquisicion')?.value as string;
+  const warranty = group.get('finGarantia')?.value as string;
+  return acquisition && warranty && warranty <= acquisition ? { warrantyBeforeAcquisition: true } : null;
+};
 
 @Component({
   selector: 'app-asset-form',
@@ -27,6 +50,7 @@ export class AssetForm implements OnInit, OnChanges {
   readonly formError = signal<string | null>(null);
   readonly categories = signal<CategoryResponse[]>([]);
   private existingCodes: string[] | null = null;
+  readonly currencies = CURRENCIES;
 
   readonly form = new FormGroup({
     codigoInventario: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -34,12 +58,29 @@ export class AssetForm implements OnInit, OnChanges {
     marca: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     modelo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     numeroSerie: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    costoAdquisicion: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
+    costoAdquisicion: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01)]),
     moneda: new FormControl('USD', { nonNullable: true, validators: [Validators.required] }),
     fechaAdquisicion: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     finGarantia: new FormControl('', { nonNullable: true }),
     categoriaId: new FormControl<number | null>(null, Validators.required),
-  });
+  }, { validators: warrantyAfterAcquisition });
+
+  /** Fecha mínima permitida para el fin de garantía (día siguiente a la adquisición). */
+  minWarrantyDate(): string | null {
+    const acquisition = this.form.controls.fechaAdquisicion.value;
+    if (!acquisition) return null;
+    const next = new Date(`${acquisition}T00:00:00`);
+    next.setDate(next.getDate() + 1);
+    return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+  }
+
+  /** Si el activo tiene una moneda que no está en la lista, se agrega para no perderla al editar. */
+  currencyOptions(): { code: string; name: string }[] {
+    const current = this.form.controls.moneda.value;
+    return current && !this.currencies.some((c) => c.code === current)
+      ? [...this.currencies, { code: current, name: current }]
+      : [...this.currencies];
+  }
 
   ngOnInit(): void {
     forkJoin({

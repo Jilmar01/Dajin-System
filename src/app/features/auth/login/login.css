@@ -3,32 +3,113 @@
   --brand-violet-dark: #5238e5;
 
   display: block;
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% 0%, #eeeaff 0, transparent 48%),
-    #F7F8FC;
+  min-height: 100dvh;
 }
 
+/* ---------- Fondo: imagen a la derecha que se difumina hacia la izquierda ---------- */
+.login-page {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #f4f2ff;
+}
+
+.login-background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.login-background img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 78%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(2px) saturate(1.05);
+  transform: scale(1.03);
+  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 35%, rgb(0 0 0 / 55%) 65%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, #000 35%, rgb(0 0 0 / 55%) 65%, transparent 100%);
+}
+
+/* Velo de color que acompaña el difuminado y da contraste a la tarjeta. */
+.login-background::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, #f4f2ff 0%, rgb(244 242 255 / 85%) 30%, rgb(99 71 249 / 12%) 70%, rgb(23 18 64 / 20%) 100%);
+  content: '';
+}
+
+/* ---------- Tarjeta a la izquierda, semitransparente ---------- */
 .login-container {
-  display: grid;
-  width: min(100%, 440px);
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 24px 20px;
-  place-items: center;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  padding: 32px clamp(20px, 7vw, 120px);
 }
 
 .login-card {
-  width: 100%;
-  padding: 36px;
-  border: 1px solid #e6e0ff;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 20px 60px rgb(38 30 96 / 10%);
+  width: min(100%, 420px);
+  padding: 32px 36px 24px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 22px;
+  background: rgb(255 255 255 / 62%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 24px 64px rgb(38 30 96 / 18%), inset 0 1px 0 rgb(255 255 255 / 80%);
+  animation: card-in .45s ease-out;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Logo ---------- */
+.login-brand {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.login-logo {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  box-shadow: 0 10px 24px rgb(99 71 249 / 35%);
+}
+
+.login-brand-name {
+  color: var(--brand-violet);
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -.03em;
+}
+
+.login-brand-tagline {
+  color: #667085;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.login-footer {
+  margin: 22px 0 0;
+  color: #8a8fa3;
+  font-size: 12px;
+  text-align: center;
 }
 
 .login-header {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
   text-align: center;
 }
 
@@ -184,13 +265,21 @@
   to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 760px) {
   .login-container {
+    justify-content: center;
     padding: 20px 16px;
   }
 
+  .login-background img {
+    width: 100%;
+    -webkit-mask-image: linear-gradient(to left, #000 0%, rgb(0 0 0 / 60%) 60%, rgb(0 0 0 / 25%) 100%);
+    mask-image: linear-gradient(to left, #000 0%, rgb(0 0 0 / 60%) 60%, rgb(0 0 0 / 25%) 100%);
+  }
+
   .login-card {
-    padding: 28px 24px;
+    padding: 28px 22px 20px;
+    background: rgb(255 255 255 / 75%);
   }
 }
 

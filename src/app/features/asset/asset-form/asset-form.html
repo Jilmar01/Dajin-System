@@ -65,13 +65,18 @@
         <p class="form-section-title">Adquisición</p>
         <label class="form-field">
           <span>Costo de adquisición <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="number" formControlName="costoAdquisicion" min="0" step="0.01" placeholder="0.00" required />
+          <input type="number" formControlName="costoAdquisicion" min="0.01" step="0.01" placeholder="0.00" required />
           @if (form.controls.costoAdquisicion.touched && form.controls.costoAdquisicion.hasError('required')) { <span class="field-error">El costo es obligatorio.</span> }
-          @else if (form.controls.costoAdquisicion.touched && form.controls.costoAdquisicion.hasError('min')) { <span class="field-error">El costo no puede ser negativo.</span> }
+          @else if (form.controls.costoAdquisicion.touched && form.controls.costoAdquisicion.hasError('min')) { <span class="field-error">El costo debe ser mayor a cero.</span> }
         </label>
         <label class="form-field">
           <span>Moneda <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="moneda" maxlength="3" autocomplete="off" required />
+          <select formControlName="moneda" required>
+            @for (currency of currencyOptions(); track currency.code) {
+              <option [value]="currency.code">{{ currency.code }} — {{ currency.name }}</option>
+            }
+          </select>
+          @if (form.controls.moneda.value !== 'USD') { <span class="field-hint">El costo se convertirá a USD al guardar.</span> }
         </label>
         <label class="form-field">
           <span>Fecha de adquisición <span class="required-mark" aria-hidden="true">*</span></span>
@@ -80,7 +85,12 @@
         </label>
         <label class="form-field">
           <span>Fin de garantía</span>
-          <input type="date" formControlName="finGarantia" />
+          <input type="date" formControlName="finGarantia" [min]="minWarrantyDate()" [class.ng-invalid]="form.hasError('warrantyBeforeAcquisition')" [class.ng-touched]="form.hasError('warrantyBeforeAcquisition')" />
+          @if (form.hasError('warrantyBeforeAcquisition')) {
+            <span class="field-error">El fin de garantía debe ser posterior a la fecha de adquisición.</span>
+          } @else {
+            <span class="field-hint">Opcional. Debe ser posterior a la adquisición.</span>
+          }
         </label>
       </div>
 

@@ -21,6 +21,7 @@ export class Login {
 
   readonly error = signal<string | null>(null);
   readonly loading = signal<boolean>(false);
+  readonly year = new Date().getFullYear();
 
   readonly frmLogin = this.frmBuilder.nonNullable.group({
     username: ['admin', Validators.required],
