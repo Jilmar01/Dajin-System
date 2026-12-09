@@ -40,21 +40,25 @@
 
       <label class="form-field">
         <span>Vida útil (años) <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="number" formControlName="vidaUtilAnios" min="1" step="1" required />
+        <input type="number" formControlName="vidaUtilAnios" min="1" max="50" step="1" required />
         @if (form.controls.vidaUtilAnios.touched && form.controls.vidaUtilAnios.hasError('required')) {
           <span class="field-error">La vida útil es obligatoria.</span>
         } @else if (form.controls.vidaUtilAnios.touched && form.controls.vidaUtilAnios.hasError('min')) {
           <span class="field-error">Debe ser de al menos 1 año.</span>
+        } @else if (form.controls.vidaUtilAnios.touched && form.controls.vidaUtilAnios.hasError('max')) {
+          <span class="field-error">La vida útil no puede superar 50 años.</span>
         }
       </label>
 
       <label class="form-field">
         <span>Depreciación anual (%) <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="number" formControlName="tasaDepreciacionAnual" min="0" step="any" required />
+        <input type="number" formControlName="tasaDepreciacionAnual" min="0" max="100" step="any" required />
         @if (form.controls.tasaDepreciacionAnual.touched && form.controls.tasaDepreciacionAnual.hasError('required')) {
           <span class="field-error">La tasa de depreciación es obligatoria.</span>
         } @else if (form.controls.tasaDepreciacionAnual.touched && form.controls.tasaDepreciacionAnual.hasError('min')) {
           <span class="field-error">La tasa no puede ser negativa.</span>
+        } @else if (form.controls.tasaDepreciacionAnual.touched && form.controls.tasaDepreciacionAnual.hasError('max')) {
+          <span class="field-error">La tasa no puede superar el 100 %.</span>
         }
       </label>
 

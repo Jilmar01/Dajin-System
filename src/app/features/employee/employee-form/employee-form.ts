@@ -5,6 +5,7 @@ import { DepartmentResponse } from '../../department/department.model';
 import { DepartmentService } from '../../department/department.service';
 import { EmployeeRequest, EmployeeResponse } from '../employee.model';
 import { EmployeeService } from '../employee.service';
+import { ecuadorianIdValidator } from '../../../shared/cedula.validator';
 
 @Component({
   selector: 'app-employee-form',
@@ -27,7 +28,7 @@ export class EmployeeForm implements OnInit, OnChanges {
   readonly departments = signal<DepartmentResponse[]>([]);
 
   readonly form = new FormGroup({
-    cedula: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    cedula: new FormControl('', { nonNullable: true, validators: [Validators.required, ecuadorianIdValidator] }),
     nombres: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     apellidos: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     cargo: new FormControl('', { nonNullable: true }),

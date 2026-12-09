@@ -30,8 +30,8 @@ export class CategoryForm implements OnInit, OnChanges {
     codigo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     nombre: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     descripcion: new FormControl('', { nonNullable: true }),
-    vidaUtilAnios: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
-    tasaDepreciacionAnual: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
+    vidaUtilAnios: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(50)]),
+    tasaDepreciacionAnual: new FormControl<number | null>(null, [Validators.required, Validators.min(0), Validators.max(100)]),
     stockMinimo: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
   });
 

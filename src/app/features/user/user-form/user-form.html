@@ -41,6 +41,8 @@
         @if (user) { <span class="field-hint">Déjala en blanco para conservar la contraseña actual.</span> }
         @if (form.controls.password.touched && form.controls.password.hasError('required')) {
           <span class="field-error">La contraseña es obligatoria.</span>
+        } @else if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
+          <span class="field-error">La contraseña debe tener al menos 6 caracteres.</span>
         }
       </label>
 

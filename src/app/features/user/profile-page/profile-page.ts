@@ -25,7 +25,7 @@ export class ProfilePage implements OnInit {
   readonly form = new FormGroup({
     username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-    password: new FormControl('', { nonNullable: true }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.minLength(6)] }),
     confirmPassword: new FormControl('', { nonNullable: true }),
   });
 

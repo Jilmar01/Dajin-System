@@ -22,9 +22,11 @@
       <div class="form-grid">
         <label class="form-field">
           <span>Cédula <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="cedula" autocomplete="off" inputmode="numeric" maxlength="13" required />
+          <input type="text" formControlName="cedula" autocomplete="off" inputmode="numeric" maxlength="10" required />
           @if (form.controls.cedula.touched && form.controls.cedula.hasError('required')) {
             <span class="field-error">La cédula es obligatoria.</span>
+          } @else if (form.controls.cedula.touched && form.controls.cedula.hasError('cedulaInvalida')) {
+            <span class="field-error">Ingresa una cédula ecuatoriana válida (10 dígitos con dígito verificador correcto).</span>
           }
         </label>
 

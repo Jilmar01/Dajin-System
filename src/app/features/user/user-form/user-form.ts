@@ -34,7 +34,7 @@ export class UserForm implements OnChanges, OnInit {
   readonly form = new FormGroup({
     username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(6)] }),
     rol: new FormControl<Rol>(Rol.EMPLEADO, { nonNullable: true, validators: [Validators.required] }),
     empleadoId: new FormControl<number | null>(null),
   });
@@ -51,7 +51,7 @@ export class UserForm implements OnChanges, OnInit {
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes['user']) return;
 
-    this.form.controls.password.setValidators(this.user ? [] : [Validators.required]);
+    this.form.controls.password.setValidators(this.user ? [Validators.minLength(6)] : [Validators.required, Validators.minLength(6)]);
     this.form.controls.password.updateValueAndValidity();
     this.formError.set(null);
     this.form.reset({
