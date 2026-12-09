@@ -27,6 +27,10 @@
   padding: var(--layout-gutter);
 }
 
+.main-content:has(app-welcome) {
+  background: #fff;
+}
+
 /* Móvil: el menú es un panel superpuesto y el contenido ocupa todo el ancho. */
 .app-shell.is-mobile {
   grid-template-columns: minmax(0, 1fr);
