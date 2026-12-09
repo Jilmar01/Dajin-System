@@ -27,11 +27,21 @@
   table-layout: fixed;
 }
 
-.assigned-assets-table col.assignment-code-column { width: 18%; }
-.assigned-assets-table col.assignment-asset-column { width: 24%; }
-.assigned-assets-table col.assignment-date-column { width: 18%; }
-.assigned-assets-table col.assignment-custody-column { width: 20%; }
+.assigned-assets-table col.assignment-code-column { width: 22%; }
+.assigned-assets-table col.assignment-asset-column { width: 38%; }
+.assigned-assets-table col.assignment-date-column { width: 20%; }
 .assigned-assets-table col.actions-column { width: 20%; }
+
+/* La acción va alineada a la derecha para cerrar la fila. */
+.assigned-assets-table th:last-child,
+.assigned-assets-table td:last-child {
+  text-align: right;
+}
+
+.assigned-assets-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .my-assets-table td strong {
   color: var(--color-text);
@@ -49,7 +59,6 @@
   text-align: center;
 }
 
-.custody-badge,
 .status-pill {
   display: inline-flex;
   align-items: center;
@@ -60,16 +69,6 @@
   font-weight: 650;
   line-height: 1.2;
   white-space: nowrap;
-}
-
-.custody-badge.fixed {
-  background: var(--color-primary-light);
-  color: var(--color-primary);
-}
-
-.custody-badge.loan {
-  background: #fff4d6;
-  color: #9a6700;
 }
 
 .status-pill {
