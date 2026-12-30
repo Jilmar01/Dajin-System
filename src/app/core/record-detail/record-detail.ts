@@ -2,6 +2,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
+import { AssetDepreciation } from '../../features/asset/asset-depreciation/asset-depreciation';
 import { AssetService } from '../../features/asset/asset.service';
 import { CategoryService } from '../../features/category/category.service';
 import { DepartmentService } from '../../features/department/department.service';
@@ -21,7 +22,7 @@ interface DetailRow {
 @Component({
   selector: 'app-record-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [AssetDepreciation, CommonModule, RouterLink],
   templateUrl: './record-detail.html',
   styleUrl: './record-detail.css',
 })
@@ -37,6 +38,8 @@ export class RecordDetail implements OnInit {
 
   readonly title = signal('Detalles del registro');
   readonly rows = signal<DetailRow[]>([]);
+  /** Solo tiene valor en el detalle de un activo. */
+  readonly assetId = signal<number | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
 
@@ -50,6 +53,8 @@ export class RecordDetail implements OnInit {
       this.loading.set(false);
       return;
     }
+
+    if (resource === 'assets') this.assetId.set(id);
 
     this.load(resource, id).pipe(finalize(() => this.loading.set(false))).subscribe({
       next: (record) => this.rows.set(this.formatRecord(record, resource)),

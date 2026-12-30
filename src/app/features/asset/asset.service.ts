@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { AssetFilters, AssetRequest, AssetResponse } from './asset.model';
+import { AssetDepreciation, AssetFilters, AssetRequest, AssetResponse } from './asset.model';
 import { ActionResponse } from '../../models/action-response';
 import { environment } from '../../../environments/environment';
 import { AssetStatus } from './asset.status';
@@ -21,6 +21,12 @@ export class AssetService {
     getAssetById(id: number): Observable<AssetResponse> {
         return this.httpClient
             .get<ActionResponse<AssetResponse>>(`${this.routeAssets}/${id}`)
+            .pipe(map((res) => res.results));
+    }
+
+    getDepreciation(id: number): Observable<AssetDepreciation> {
+        return this.httpClient
+            .get<ActionResponse<AssetDepreciation>>(`${this.routeAssets}/${id}/depreciacion`)
             .pipe(map((res) => res.results));
     }
 

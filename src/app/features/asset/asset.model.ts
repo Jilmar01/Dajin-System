@@ -30,6 +30,29 @@ export interface AssetRequest {
     categoriaId: number;
 }
 
+export interface DepreciationPeriod {
+    anio: number;
+    fechaCorte: string;
+    depreciacionAnual: number;
+    depreciacionAcumulada: number;
+    valorEnLibros: number;
+    porcentajeRestante: number;
+}
+
+export interface AssetDepreciation {
+    activoId: number;
+    fechaAdquisicion: string;
+    fechaCalculo: string;
+    finVidaUtil: string;
+    costoAdquisicion: number;
+    tasaAnual: number;
+    vidaUtilAnios: number;
+    depreciacionAcumulada: number;
+    valorActual: number;
+    totalmenteDepreciado: boolean;
+    periodos: DepreciationPeriod[];
+}
+
 export interface AssetFilters {
     estado?: AssetStatus;
 }

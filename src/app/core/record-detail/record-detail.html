@@ -28,6 +28,9 @@
           <p class="detail-message">No hay detalles disponibles.</p>
         }
       </div>
+      @if (assetId(); as id) {
+        <app-asset-depreciation [assetId]="id" />
+      }
     </section>
   }
 </section>

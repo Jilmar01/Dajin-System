@@ -1,0 +1,79 @@
+<section class="depreciation" aria-labelledby="depreciation-title">
+  <h2 id="depreciation-title">Depreciación</h2>
+
+  @if (error()) {
+    <p class="message error" role="alert">{{ error() }}</p>
+  } @else if (data(); as d) {
+    <p class="description">
+      Pierde {{ d.tasaAnual | number: '1.0-2' }}% de su costo por año durante {{ d.vidaUtilAnios }}
+      {{ d.vidaUtilAnios === 1 ? 'año' : 'años' }}. Calculado al {{ d.fechaCalculo | date: 'dd/MM/yyyy' }}.
+    </p>
+
+    <dl class="summary">
+      <div><dt>Valor actual</dt><dd>{{ d.valorActual | currency: 'USD' : 'symbol-narrow' }}</dd></div>
+      <div><dt>Costo de compra</dt><dd>{{ d.costoAdquisicion | currency: 'USD' : 'symbol-narrow' }}</dd></div>
+      <div><dt>Depreciación acumulada</dt><dd>{{ d.depreciacionAcumulada | currency: 'USD' : 'symbol-narrow' }}</dd></div>
+      <div>
+        <dt>{{ d.totalmenteDepreciado ? 'Vida útil terminada' : 'Fin de vida útil' }}</dt>
+        <dd>{{ d.finVidaUtil | date: 'dd/MM/yyyy' }}</dd>
+      </div>
+    </dl>
+
+    @if (d.periodos.length) {
+      <h3>Valor restante al cierre de cada año (% del costo)</h3>
+      <div class="chart-scroll" tabindex="0" role="group" aria-label="Gráfico del valor restante por año">
+        <div class="chart" [style.min-width.px]="bars().length * 46 + 48">
+          @for (line of gridLines; track line) {
+            <div class="grid-line" [style.bottom.%]="line"><span>{{ line }}%</span></div>
+          }
+          <div class="bars">
+            @for (bar of bars(); track bar.label) {
+              <div
+                class="column"
+                tabindex="0"
+                role="img"
+                [attr.aria-label]="bar.label + ': ' + (bar.percentage | number: '1.0-1') + '%, ' + (bar.value | currency: 'USD' : 'symbol-narrow')"
+              >
+                <div class="bar" [style.height.%]="bar.percentage"></div>
+                <div class="tooltip" aria-hidden="true">
+                  <strong>{{ bar.value | currency: 'USD' : 'symbol-narrow' }}</strong>
+                  <span>{{ bar.label }} · {{ bar.percentage | number: '1.0-1' }}%</span>
+                </div>
+                <span class="axis-label" aria-hidden="true">{{ bar.label }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Año</th>
+              <th scope="col">Depreciación del año</th>
+              <th scope="col">Acumulada</th>
+              <th scope="col">Valor</th>
+              <th scope="col">Restante</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (period of d.periodos; track period.anio) {
+              <tr>
+                <th scope="row">{{ period.anio }}{{ $last ? ' (hasta hoy)' : '' }}</th>
+                <td>{{ period.depreciacionAnual | currency: 'USD' : 'symbol-narrow' }}</td>
+                <td>{{ period.depreciacionAcumulada | currency: 'USD' : 'symbol-narrow' }}</td>
+                <td>{{ period.valorEnLibros | currency: 'USD' : 'symbol-narrow' }}</td>
+                <td>{{ period.porcentajeRestante | number: '1.0-1' }}%</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="message">La fecha de compra es futura: todavía no hay depreciación.</p>
+    }
+  } @else {
+    <p class="message" role="status">Calculando depreciación...</p>
+  }
+</section>
