@@ -45,9 +45,9 @@
   border-radius: 50%;
 }
 
-.my-reports-table .status-open { color: #b54747; }
+.my-reports-table .status-open { color: var(--color-danger-text); }
 .my-reports-table .status-open .status-dot { background: #d94848; }
-.my-reports-table .status-progress { color: #b7791f; }
+.my-reports-table .status-progress { color: var(--color-warning-text); }
 .my-reports-table .status-progress .status-dot { background: #d69e2e; }
-.my-reports-table .status-resolved { color: #16804a; }
+.my-reports-table .status-resolved { color: var(--color-success-text); }
 .my-reports-table .status-resolved .status-dot { background: #21a366; }

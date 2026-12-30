@@ -44,9 +44,9 @@
   font-weight: 600;
 }
 .employee-status .status-dot { width: 7px; height: 7px; border-radius: 50%; }
-.employee-status-active { color: #16804a; }
+.employee-status-active { color: var(--color-success-text); }
 .employee-status-active .status-dot { background: #21a366; }
-.employee-status-inactive { color: #b54747; }
+.employee-status-inactive { color: var(--color-danger-text); }
 .employee-status-inactive .status-dot { background: #d94848; }
 
 

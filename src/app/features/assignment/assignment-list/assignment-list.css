@@ -31,9 +31,9 @@
   font-weight: 600;
 }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; }
-.status-assigned { color: var(--color-primary); }
+.status-assigned { color: var(--color-accent); }
 .status-assigned .status-dot { background: var(--color-primary); }
-.status-returned { color: #16804a; }
+.status-returned { color: var(--color-success-text); }
 .status-returned .status-dot { background: #21a366; }
 
 .return-button {
@@ -50,9 +50,9 @@
   cursor: pointer;
 }
 .return-button:hover,
-.return-button:focus-visible { border-color: var(--color-primary); }
+.return-button:focus-visible { border-color: var(--color-accent); }
 .return-button:disabled { cursor: wait; opacity: .6; }
-.return-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.return-button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .returned-label { color: var(--color-text-secondary); font-size: 12px; }
 
 

@@ -51,10 +51,10 @@ import { ConfirmService } from './confirm.service';
       place-items: center;
       border-radius: 50%;
       background: var(--color-primary-light);
-      color: var(--color-primary);
+      color: var(--color-accent);
     }
     .confirm-icon svg { width: 26px; height: 26px; }
-    .confirm-icon-danger { background: #fdecec; color: #c24141; }
+    .confirm-icon-danger { background: var(--color-danger-soft); color: var(--color-danger-text); }
     h2 { margin: 0; color: var(--color-text); font-size: 18px; letter-spacing: -.02em; }
     p { margin: 0; color: var(--color-text-secondary); font-size: 14px; }
   `,

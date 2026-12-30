@@ -72,23 +72,23 @@
 }
 
 .status-pill {
-  background: #e5e7eb;
-  color: #374151;
+  background: var(--color-hover);
+  color: var(--color-text);
 }
 
 .status-pill[data-status='ABIERTO'] {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .status-pill[data-status='EN_PROCESO'] {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
 }
 
 .status-pill[data-status='RESUELTO'] {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .report-button {
@@ -106,15 +106,15 @@
 }
 
 .feedback-success {
-  border-color: #bbf7d0;
-  background: #f0fdf4;
-  color: #166534;
+  border-color: var(--color-success-border);
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .feedback-error {
-  border-color: #fecaca;
-  background: #fef2f2;
-  color: #991b1b;
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .report-button:disabled {

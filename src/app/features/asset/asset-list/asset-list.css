@@ -88,7 +88,7 @@
 }
 
 .status-assigned {
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 
 .status-assigned .status-dot {
@@ -96,7 +96,7 @@
 }
 
 .status-available {
-  color: #16804a;
+  color: var(--color-success-text);
 }
 
 .status-available .status-dot {
@@ -104,7 +104,7 @@
 }
 
 .status-maintenance {
-  color: #b7791f;
+  color: var(--color-warning-text);
 }
 
 .status-maintenance .status-dot {
@@ -112,7 +112,7 @@
 }
 
 .status-retired {
-  color: #b54747;
+  color: var(--color-danger-text);
 }
 
 .status-retired .status-dot {
@@ -168,7 +168,7 @@
 
 .status-menu-trigger:hover,
 .status-menu-trigger:focus-visible {
-  border-color: var(--color-primary);
+  border-color: var(--color-accent);
 }
 
 .status-menu-trigger:disabled,
@@ -179,7 +179,7 @@
 
 .status-menu-trigger:focus-visible,
 .status-menu-option:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -193,7 +193,7 @@
   padding: 5px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: var(--color-surface);
+  background: var(--color-popover);
   box-shadow: 0 8px 24px rgb(23 43 77 / 14%);
 }
 

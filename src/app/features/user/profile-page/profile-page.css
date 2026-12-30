@@ -8,7 +8,6 @@
   margin: -18px;
   padding: 42px max(20px, calc((100% - 1120px) / 2)) 32px;
   color: var(--color-text);
-  background: #fff;
 }
 
 .profile-header {
@@ -51,23 +50,26 @@
 .edit-button {
   min-height: 38px;
   padding: 0 17px;
-  border-color: #e5e7eb;
-  background: #fff;
-  color: #475569;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
   font-size: 13px;
   font-weight: 500;
 }
 
 .edit-button:hover,
 .cancel-button:hover:not(:disabled) {
-  border-color: #cbd5e1;
-  background: #f8fafc;
-  color: #334155;
+  border-color: var(--color-border-strong);
+  background: var(--color-hover);
+  color: var(--color-text);
 }
 
 .profile-details {
   width: 100%;
-  border-top: 1px solid var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 24%), inset 0 1px 0 rgb(255 255 255 / 20%);
 }
 
 .detail-row {
@@ -107,7 +109,7 @@
 }
 
 .detail-value input:focus {
-  border-color: var(--color-primary);
+  border-color: var(--color-accent);
   box-shadow: 0 0 0 3px rgb(99 71 249 / 12%);
 }
 
@@ -124,7 +126,7 @@
 
 .field-error,
 .error-message {
-  color: #b42318;
+  color: var(--color-danger-text);
 }
 
 .field-error {
@@ -141,14 +143,14 @@
 }
 
 .error-message {
-  border-color: #f2caca;
-  background: #fff6f6;
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-soft);
 }
 
 .success-message {
-  border-color: #a7e2c0;
-  background: #f0fdf4;
-  color: #15803d;
+  border-color: var(--color-success-border);
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .form-actions {
@@ -159,7 +161,7 @@
 }
 
 .save-button {
-  border-color: var(--color-primary);
+  border-color: var(--color-accent);
   background: var(--color-primary);
   color: #fff;
 }

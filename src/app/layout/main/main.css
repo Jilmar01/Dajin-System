@@ -3,9 +3,31 @@
   height: 100dvh;
 }
 
+/* Mismo fondo del login. La imagen se difumina una sola vez y las tarjetas solo
+   son translúcidas: así el desplazamiento no recalcula ningún desenfoque. */
+.app-shell::before,
+.app-shell::after {
+  position: fixed;
+  z-index: -1;
+  inset: -60px;
+  content: '';
+  pointer-events: none;
+}
+
+.app-shell::before {
+  background: url('/img/plataforma.webp') left center / cover no-repeat;
+  filter: blur(22px);
+}
+
+.app-shell::after {
+  background: linear-gradient(to left, rgb(20 18 58 / 84%), rgb(20 18 58 / 74%));
+}
+
 .app-shell {
   --sidebar-width: var(--sidebar-expanded);
 
+  position: relative;
+  z-index: 0;
   display: grid;
   height: 100dvh;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
@@ -27,10 +49,6 @@
   padding: var(--layout-gutter);
 }
 
-.main-content:has(app-welcome) {
-  background: #fff;
-}
-
 /* Móvil: el menú es un panel superpuesto y el contenido ocupa todo el ancho. */
 .app-shell.is-mobile {
   grid-template-columns: minmax(0, 1fr);
@@ -45,7 +63,7 @@
   position: fixed;
   z-index: 40;
   inset: var(--topbar-height) 0 0 0;
-  background: rgb(15 23 42 / 40%);
+  background: rgb(10 8 34 / 60%);
   animation: overlay-fade .2s ease-out;
 }
 

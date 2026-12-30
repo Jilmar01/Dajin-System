@@ -70,7 +70,7 @@
 }
 
 .maintenance-table .status-open {
-  color: #b54747;
+  color: var(--color-danger-text);
 }
 
 .maintenance-table .status-open .status-dot {
@@ -78,7 +78,7 @@
 }
 
 .maintenance-table .status-progress {
-  color: #b7791f;
+  color: var(--color-warning-text);
 }
 
 .maintenance-table .status-progress .status-dot {
@@ -86,7 +86,7 @@
 }
 
 .maintenance-table .status-resolved {
-  color: #16804a;
+  color: var(--color-success-text);
 }
 
 .maintenance-table .status-resolved .status-dot {
@@ -121,12 +121,12 @@
 
 .maintenance-action-progress:hover:not(:disabled) {
   border-color: #d69e2e;
-  background: #fffaf0;
+  background: var(--color-warning-soft);
 }
 
 .maintenance-action-resolve:hover:not(:disabled) {
   border-color: #21a366;
-  background: #f0fdf4;
+  background: var(--color-success-soft);
 }
 
 .maintenance-action-progress:disabled,
@@ -145,10 +145,10 @@
   display: block;
   margin: 0 0 16px;
   padding: 11px 14px;
-  border: 1px solid #bbf7d0;
+  border: 1px solid var(--color-success-border);
   border-radius: 4px;
-  background: #f0fdf4;
-  color: #166534;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
   font-size: 14px;
 }
 
@@ -207,7 +207,7 @@
 
 .maintenance-form-field select:focus-visible,
 .maintenance-form-field textarea:focus-visible {
-  border-color: var(--color-primary);
+  border-color: var(--color-accent);
   outline: 2px solid var(--color-primary-light);
   outline-offset: 1px;
 }
@@ -226,7 +226,7 @@
 }
 
 .maintenance-form-actions .button-secondary:hover:not(:disabled) {
-  background: var(--color-background);
+  background: var(--color-hover);
 }
 
 .maintenance-form-actions .button:disabled {
@@ -267,7 +267,7 @@
   padding: 0 12px;
   border: 1px solid var(--color-border);
   border-radius: 999px !important;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-text-secondary);
   font: inherit;
   font-size: 13px;
@@ -280,7 +280,7 @@
   min-width: 22px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--color-background);
+  background: var(--color-hover);
   color: var(--color-text);
   font-size: 12px;
   text-align: center;
@@ -288,14 +288,14 @@
 
 .summary-chip:hover,
 .summary-chip.active {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .summary-chip.active {
   background: var(--color-primary-light);
 }
 
-.chip-open strong { background: #fdecec; color: #b54747; }
-.chip-progress strong { background: #fff4e5; color: #b45309; }
-.chip-resolved strong { background: #e9f8ef; color: #15803d; }
+.chip-open strong { background: var(--color-danger-soft); color: var(--color-danger-text); }
+.chip-progress strong { background: var(--color-warning-soft); color: var(--color-warning-text); }
+.chip-resolved strong { background: var(--color-success-soft); color: var(--color-success-text); }

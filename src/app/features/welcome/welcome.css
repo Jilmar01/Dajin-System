@@ -10,7 +10,6 @@
   gap: clamp(24px, 5vw, 72px);
   overflow: hidden;
   padding: clamp(18px, 3vw, 44px);
-  background: #fff;
 }
 
 .welcome-copy-block {
@@ -34,7 +33,7 @@
 
 h1 {
   margin: 0;
-  color: #1e1b4b;
+  color: var(--color-text);
   font-size: clamp(28px, 3.2vw, 46px);
   font-weight: 750;
   letter-spacing: -.04em;
@@ -43,7 +42,7 @@ h1 {
 
 .welcome-heading-secondary {
   margin: 12px 0 0;
-  color: #5b21b6;
+  color: var(--color-accent);
   font-size: clamp(19px, 2vw, 26px);
   font-weight: 700;
   letter-spacing: -.03em;
@@ -51,7 +50,7 @@ h1 {
 
 .welcome-copy {
   margin: 6px 0 0;
-  color: #4b5563;
+  color: var(--color-text-secondary);
   font-size: clamp(15px, 1.3vw, 18px);
   line-height: 1.6;
 }
