@@ -43,7 +43,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (user of users.slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track user.id) {
+              @for (user of users.slice((currentPage() - 1) * pageSize(), currentPage() * pageSize()); track user.id) {
                 <tr>
                   <td>
                     <div class="user-cell">
@@ -103,6 +103,7 @@
             Mostrando {{ firstVisibleUser(users.length) }}–{{ lastVisibleUser(users.length) }} de {{ users.length }} usuarios
           </span>
           <div class="pagination-controls">
+            <app-page-size [(size)]="pageSize" (sizeChange)="currentPage.set(1)" />
             <button
               class="pagination-button"
               type="button"

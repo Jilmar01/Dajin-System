@@ -1,0 +1,128 @@
+<section class="management-list depreciation-page" aria-labelledby="depreciation-page-title">
+  <header class="page-header">
+    <div>
+      <h1 id="depreciation-page-title">Depreciación</h1>
+      <p class="page-description">Cuánto valen hoy los activos y cuánto pierden cada año (línea recta).</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="state-message state-error" role="alert">{{ error() }}</div>
+  }
+
+  <h2>Activos registrados</h2>
+  <section class="table-card" aria-label="Depreciación de los activos registrados">
+    @if (loading()) {
+      <div class="state-message" role="status">Calculando depreciación...</div>
+    } @else if (rows().length > 0) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Activo</th>
+              <th scope="col">Categoría</th>
+              <th scope="col">Compra</th>
+              <th scope="col" class="number">Costo</th>
+              <th scope="col" class="number">Tasa anual</th>
+              <th scope="col" class="number">Depreciado</th>
+              <th scope="col" class="number">Valor hoy</th>
+              <th scope="col">Fin de vida útil</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of visibleRows(); track row.activoId) {
+              <tr>
+                <td><a [routerLink]="['/assets', row.activoId]">{{ row.nombre }}</a><small>{{ row.codigoInventario }}</small></td>
+                <td>{{ row.categoria }}</td>
+                <td class="date-cell">{{ row.fechaAdquisicion | date: 'yyyy-MM-dd' }}</td>
+                <td class="number">{{ row.costoAdquisicion | currency: 'USD' : 'symbol-narrow' }}</td>
+                <td class="number">{{ row.tasaAnual | number: '1.0-2' }} %</td>
+                <td class="number">{{ row.depreciacionAcumulada | currency: 'USD' : 'symbol-narrow' }}</td>
+                <td class="number"><strong>{{ row.valorActual | currency: 'USD' : 'symbol-narrow' }}</strong></td>
+                <td class="date-cell">{{ row.finVidaUtil | date: 'yyyy-MM-dd' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="3">Total de los {{ rows().length }} activos</th>
+              <td class="number">{{ totals().cost | currency: 'USD' : 'symbol-narrow' }}</td>
+              <td></td>
+              <td class="number">{{ totals().depreciated | currency: 'USD' : 'symbol-narrow' }}</td>
+              <td class="number"><strong>{{ totals().value | currency: 'USD' : 'symbol-narrow' }}</strong></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <nav class="pagination" aria-label="Paginación de la depreciación">
+        <span>Mostrando {{ firstRow() + 1 }}–{{ firstRow() + visibleRows().length }} de {{ rows().length }} activos</span>
+        <div class="pagination-controls">
+          <app-page-size [(size)]="pageSize" (sizeChange)="currentPage.set(1)" />
+          <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="currentPage.set(currentPage() - 1)">Anterior</button>
+          <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages() }}</span>
+          <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages()" (click)="currentPage.set(currentPage() + 1)">Siguiente</button>
+        </div>
+      </nav>
+    } @else if (!error()) {
+      <div class="state-message">Todavía no hay activos registrados.</div>
+    }
+  </section>
+
+  <h2>Productos reales de referencia</h2>
+  <p class="page-description">
+    Precios publicados por tiendas de Ecuador, consultados el {{ pricesCheckedOn | date: 'dd/MM/yyyy' }}. Pueden cambiar.
+  </p>
+  <section class="table-card" aria-label="Productos reales de referencia">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col" class="number">Precio</th>
+            <th scope="col" class="number">Tasa anual</th>
+            <th scope="col" class="number">Pierde por año</th>
+            <th scope="col" class="number">Valor tras 1 año</th>
+            <th scope="col" class="number">Valor tras 2 años</th>
+            <th scope="col">Fuente</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of products; track product.id) {
+            <tr>
+              <td>{{ product.nombre }}<small>{{ product.nota }}</small></td>
+              <td class="number">{{ product.precio | currency: 'USD' : 'symbol-narrow' }}</td>
+              <td class="number">{{ product.rate.tasa }} %</td>
+              <td class="number">{{ product.yearly | currency: 'USD' : 'symbol-narrow' }}</td>
+              <td class="number">{{ product.afterOne | currency: 'USD' : 'symbol-narrow' }}</td>
+              <td class="number">{{ product.afterTwo | currency: 'USD' : 'symbol-narrow' }}</td>
+              <td><a [href]="product.url" target="_blank" rel="noopener noreferrer">{{ product.tienda }}</a></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <h2>Tasas máximas en Ecuador</h2>
+  <p class="page-description">
+    Reglamento a la Ley de Régimen Tributario Interno, art. 28, numeral 6. Fuentes:
+    @for (source of legalSources; track source.url) {
+      <a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.nombre }}</a>{{ $last ? '.' : ', ' }}
+    }
+  </p>
+  <section class="table-card" aria-label="Tasas máximas de depreciación">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">Tipo de bien</th><th scope="col" class="number">Máximo por año</th><th scope="col" class="number">Vida útil</th></tr>
+        </thead>
+        <tbody>
+          @for (rate of legalRates; track rate.id) {
+            <tr><td>{{ rate.nombre }}</td><td class="number">{{ rate.tasa }} %</td><td class="number">{{ rate.vidaUtilAnios }} años</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

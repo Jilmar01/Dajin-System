@@ -20,6 +20,18 @@
   } @else {
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <div class="form-grid">
+        @if (!asset) {
+          <label class="form-field form-field-wide">
+            <span>Producto de referencia</span>
+            <select (change)="applyReference($event)">
+              <option value="">Ninguno: escribir los datos</option>
+              @for (product of referenceProducts; track product.id) {
+                <option [value]="product.id">{{ product.nombre }} — {{ product.precio }} USD</option>
+              }
+            </select>
+            <span class="field-hint">Opcional. Completa los datos con un producto y precio reales; cambia el costo por el de tu factura.</span>
+          </label>
+        }
         <p class="form-section-title">Identificación</p>
         <label class="form-field">
           <span>Código de inventario</span>
@@ -30,22 +42,22 @@
         </label>
         <label class="form-field">
           <span>Nombre <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="nombre" autocomplete="off" placeholder="Ej. Laptop Dell Latitude" required />
+          <input type="text" formControlName="nombre" maxlength="150" autocomplete="off" placeholder="Ej. Laptop Dell Latitude" required />
           @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) { <span class="field-error">El nombre es obligatorio.</span> }
         </label>
         <label class="form-field">
           <span>Marca <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="marca" autocomplete="off" required />
+          <input type="text" formControlName="marca" maxlength="100" autocomplete="off" required />
           @if (form.controls.marca.touched && form.controls.marca.hasError('required')) { <span class="field-error">La marca es obligatoria.</span> }
         </label>
         <label class="form-field">
           <span>Modelo <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="modelo" autocomplete="off" required />
+          <input type="text" formControlName="modelo" maxlength="100" autocomplete="off" required />
           @if (form.controls.modelo.touched && form.controls.modelo.hasError('required')) { <span class="field-error">El modelo es obligatorio.</span> }
         </label>
         <label class="form-field">
           <span>Número de serie <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="numeroSerie" autocomplete="off" required />
+          <input type="text" formControlName="numeroSerie" maxlength="100" autocomplete="off" required />
           @if (form.controls.numeroSerie.touched && form.controls.numeroSerie.hasError('required')) { <span class="field-error">El número de serie es obligatorio.</span> }
         </label>
         <label class="form-field">
@@ -80,7 +92,7 @@
         </label>
         <label class="form-field">
           <span>Fecha de adquisición <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="date" formControlName="fechaAdquisicion" required />
+          <input type="date" formControlName="fechaAdquisicion" [max]="today" required />
           @if (form.controls.fechaAdquisicion.touched && form.controls.fechaAdquisicion.hasError('required')) { <span class="field-error">La fecha de adquisición es obligatoria.</span> }
         </label>
         <label class="form-field">

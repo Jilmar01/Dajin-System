@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { finalize } from 'rxjs';
 import { CategoryRequest, CategoryResponse } from '../category.model';
 import { CategoryService } from '../category.service';
+import { LEGAL_RATES } from '../../depreciation/depreciation.reference';
 import { CODE_PREFIX, generateNextCode } from '../../../shared/code-generator';
 
 @Component({
@@ -25,13 +26,14 @@ export class CategoryForm implements OnInit, OnChanges {
   readonly isGeneratingCode = signal(false);
   readonly formError = signal<string | null>(null);
   private existingCodes: string[] | null = null;
+  readonly legalRates = LEGAL_RATES;
 
   readonly form = new FormGroup({
     codigo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     nombre: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     descripcion: new FormControl('', { nonNullable: true }),
     vidaUtilAnios: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(50)]),
-    tasaDepreciacionAnual: new FormControl<number | null>(null, [Validators.required, Validators.min(0), Validators.max(100)]),
+    tasaDepreciacionAnual: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01), Validators.max(100)]),
     stockMinimo: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
   });
 
@@ -84,6 +86,12 @@ export class CategoryForm implements OnInit, OnChanges {
   private assignGeneratedCode(): void {
     if (this.category || !this.existingCodes) return;
     this.form.controls.codigo.setValue(generateNextCode(CODE_PREFIX.category, this.existingCodes, 3));
+  }
+
+  /** Completa la vida útil y la tasa con el máximo legal del tipo de bien elegido. */
+  applyLegalRate(event: Event): void {
+    const rate = LEGAL_RATES.find(({ id }) => id === (event.target as HTMLSelectElement).value);
+    if (rate) this.form.patchValue({ vidaUtilAnios: rate.vidaUtilAnios, tasaDepreciacionAnual: rate.tasa });
   }
 
   submit(): void {

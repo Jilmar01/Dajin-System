@@ -10,9 +10,10 @@ import { Router } from '@angular/router';
 import { Modal } from '../../../shared/modal/modal';
 import { ConfirmService } from '../../../shared/confirm-dialog/confirm.service';
 import { roleLabel } from '../../../shared/labels';
+import { DEFAULT_PAGE_SIZE, PageSize } from '../../../shared/page-size/page-size';
 
 @Component({
-  imports: [AsyncPipe, UserForm, Modal],
+  imports: [AsyncPipe, UserForm, Modal, PageSize],
   selector: 'app-user-list',
   styleUrl: './user-list.css',
   templateUrl: './user-list.html',
@@ -27,7 +28,7 @@ export class UserList implements OnInit {
   users$!: Observable<UserResponse[]>;
   loading = signal<boolean>(false);
   error = signal<string | null>(null);
-  readonly pageSize = 5;
+  readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   readonly currentPage = signal(1);
   readonly formModalOpen = signal(false);
   readonly selectedUser = signal<UserResponse | null>(null);
@@ -100,7 +101,7 @@ export class UserList implements OnInit {
   }
 
   totalPages(totalUsers: number): number {
-    return Math.max(1, Math.ceil(totalUsers / this.pageSize));
+    return Math.max(1, Math.ceil(totalUsers / this.pageSize()));
   }
 
   changePage(page: number, totalUsers: number): void {
@@ -108,10 +109,10 @@ export class UserList implements OnInit {
   }
 
   firstVisibleUser(totalUsers: number): number {
-    return totalUsers === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1;
+    return totalUsers === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1;
   }
 
   lastVisibleUser(totalUsers: number): number {
-    return Math.min(this.currentPage() * this.pageSize, totalUsers);
+    return Math.min(this.currentPage() * this.pageSize(), totalUsers);
   }
 }

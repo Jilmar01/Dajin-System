@@ -2,7 +2,7 @@
   <header class="page-header">
     <div>
       <h1 id="maintenance-title">Mantenimientos</h1>
-      <p class="page-description">Revisa los reportes de daños de los empleados y actualiza el avance de las reparaciones.</p>
+      <p class="page-description">Revisa los equipos en mantenimiento y actualiza el avance de las reparaciones.</p>
     </div>
 
     <section class="asset-search-panel" aria-label="Filtrar reportes de mantenimiento">
@@ -41,7 +41,30 @@
     <div class="state-message state-success" role="status">{{ successMsg() }}</div>
   }
 
+  @if (activosSinReporte().length > 0) {
+    <section class="table-card maintenance-table-card" aria-labelledby="unreported-title">
+      <h2 id="unreported-title" class="maintenance-section-title">Equipos en mantenimiento sin reporte ({{ activosSinReporte().length }})</h2>
+      <ul class="unreported-list">
+        @for (activo of activosSinReporte(); track activo.id) {
+          <li>
+            <div class="unreported-asset">
+              <strong>{{ activo.nombre }}</strong>
+              <span>{{ activo.codigoInventario }} · {{ activo.categoria.nombre }}</span>
+            </div>
+            <div class="unreported-actions">
+              <button class="icon-button icon-button-view" type="button" (click)="viewAsset(activo)" [attr.aria-label]="'Ver activo ' + activo.nombre" [title]="'Ver activo ' + activo.nombre">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" /></svg>
+              </button>
+              <button type="button" class="status-menu-trigger maintenance-action-resolve" [disabled]="actualizandoId() !== null" (click)="finalizarMantenimiento(activo)">Finalizar mantenimiento</button>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   <section class="table-card maintenance-table-card" aria-label="Reportes de mantenimiento">
+    <h2 class="maintenance-section-title">Reportes de empleados</h2>
     @if (cargando() && reportes().length === 0) {
       <div class="state-message">Cargando reportes de mantenimiento...</div>
     } @else if (reportesFiltrados().length > 0) {
@@ -68,7 +91,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (item of reportesFiltrados().slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track item.id) {
+            @for (item of reportesFiltrados().slice((currentPage() - 1) * pageSize(), currentPage() * pageSize()); track item.id) {
               <tr>
                 <td>
                   <div class="asset-cell">
@@ -112,6 +135,7 @@
       <nav class="pagination" aria-label="Paginación de reportes de mantenimiento">
         <span>Mostrando {{ firstVisibleReport() }}–{{ lastVisibleReport() }} de {{ reportesFiltrados().length }} reportes</span>
         <div class="pagination-controls">
+          <app-page-size [(size)]="pageSize" (sizeChange)="currentPage.set(1)" />
           <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">Anterior</button>
           <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages() }}</span>
           <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages()" (click)="changePage(currentPage() + 1)">Siguiente</button>

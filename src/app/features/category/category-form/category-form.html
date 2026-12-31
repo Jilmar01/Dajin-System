@@ -27,7 +27,7 @@
 
       <label class="form-field">
         <span>Nombre <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="text" formControlName="nombre" autocomplete="off" placeholder="Ej. Equipos de cómputo" required />
+        <input type="text" formControlName="nombre" maxlength="100" autocomplete="off" placeholder="Ej. Equipos de cómputo" required />
         @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) {
           <span class="field-error">El nombre es obligatorio.</span>
         }
@@ -35,7 +35,18 @@
 
       <label class="form-field form-field-wide">
         <span>Descripción</span>
-        <textarea formControlName="descripcion" rows="3" placeholder="Describe brevemente qué activos agrupa esta categoría"></textarea>
+        <textarea formControlName="descripcion" maxlength="255" rows="3" placeholder="Describe brevemente qué activos agrupa esta categoría"></textarea>
+      </label>
+
+      <label class="form-field form-field-wide">
+        <span>Tipo de bien según el reglamento tributario</span>
+        <select (change)="applyLegalRate($event)">
+          <option value="">Elegir para completar la vida útil y la tasa</option>
+          @for (rate of legalRates; track rate.id) {
+            <option [value]="rate.id">{{ rate.nombre }} — {{ rate.tasa }} % anual</option>
+          }
+        </select>
+        <span class="field-hint">Porcentajes máximos de Ecuador (Reglamento a la LRTI, art. 28, numeral 6).</span>
       </label>
 
       <label class="form-field">
@@ -52,11 +63,11 @@
 
       <label class="form-field">
         <span>Depreciación anual (%) <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="number" formControlName="tasaDepreciacionAnual" min="0" max="100" step="any" required />
+        <input type="number" formControlName="tasaDepreciacionAnual" min="0.01" max="100" step="any" required />
         @if (form.controls.tasaDepreciacionAnual.touched && form.controls.tasaDepreciacionAnual.hasError('required')) {
           <span class="field-error">La tasa de depreciación es obligatoria.</span>
         } @else if (form.controls.tasaDepreciacionAnual.touched && form.controls.tasaDepreciacionAnual.hasError('min')) {
-          <span class="field-error">La tasa no puede ser negativa.</span>
+          <span class="field-error">La tasa debe ser mayor a 0 %.</span>
         } @else if (form.controls.tasaDepreciacionAnual.touched && form.controls.tasaDepreciacionAnual.hasError('max')) {
           <span class="field-error">La tasa no puede superar el 100 %.</span>
         }

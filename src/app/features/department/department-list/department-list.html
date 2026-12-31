@@ -45,7 +45,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (department of departments.slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track department.id) {
+              @for (department of departments.slice((currentPage() - 1) * pageSize(), currentPage() * pageSize()); track department.id) {
                 <tr>
                   <td>
                     <div class="department-cell">
@@ -83,6 +83,7 @@
         <nav class="pagination" aria-label="Paginación de departamentos">
           <span>Mostrando {{ firstVisibleRecord(departments.length) }}–{{ lastVisibleRecord(departments.length) }} de {{ departments.length }} departamentos</span>
           <div class="pagination-controls">
+            <app-page-size [(size)]="pageSize" (sizeChange)="currentPage.set(1)" />
             <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, departments.length)">Anterior</button>
             <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages(departments.length) }}</span>
             <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(departments.length)" (click)="changePage(currentPage() + 1, departments.length)">Siguiente</button>

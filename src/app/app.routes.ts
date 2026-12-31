@@ -61,9 +61,15 @@ export const routes: Routes = [
       },
 
       {
+        path: 'depreciation',
+        canActivate: [roleGuard],
+        data: { roles: [Rol.ADMIN, Rol.GESTOR] },
+        loadComponent: () => import('./features/depreciation/depreciation').then((m) => m.DepreciationPage),
+      },
+      {
         path: 'assignment',
         canActivate: [roleGuard],
-        data: { roles: [Rol.ADMIN, Rol.GESTOR, Rol.EMPLEADO] },
+        data: { roles: [Rol.ADMIN, Rol.GESTOR] },
         loadChildren: () =>
           import('./features/assignment/assignment.routes').then((r) => r.ASSIGNMENT_ROUTES),
       },

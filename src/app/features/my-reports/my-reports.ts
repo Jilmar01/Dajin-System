@@ -4,11 +4,12 @@ import { MyAssetsService } from '../my-assets/my-assets.service';
 import { MantenimientoResponse } from '../my-assets/my-assets.model';
 import { Router } from '@angular/router';
 import { maintenanceStatusLabel, maintenanceTypeLabel } from '../../shared/labels';
+import { DEFAULT_PAGE_SIZE, PageSize } from '../../shared/page-size/page-size';
 
 @Component({
   selector: 'app-my-reports',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, PageSize],
   templateUrl: './my-reports.html',
   styleUrl: './my-reports.css',
 })
@@ -19,7 +20,7 @@ export class MyReports implements OnInit {
   readonly reports = signal<MantenimientoResponse[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly pageSize = 5;
+  readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   readonly currentPage = signal(1);
 
   ngOnInit(): void {
@@ -38,7 +39,7 @@ export class MyReports implements OnInit {
   }
 
   totalPages(): number {
-    return Math.max(1, Math.ceil(this.reports().length / this.pageSize));
+    return Math.max(1, Math.ceil(this.reports().length / this.pageSize()));
   }
 
   changePage(page: number): void {
@@ -46,11 +47,11 @@ export class MyReports implements OnInit {
   }
 
   firstVisibleReport(): number {
-    return this.reports().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1;
+    return this.reports().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1;
   }
 
   lastVisibleReport(): number {
-    return Math.min(this.currentPage() * this.pageSize, this.reports().length);
+    return Math.min(this.currentPage() * this.pageSize(), this.reports().length);
   }
 
   statusLabel(status: MantenimientoResponse['estado']): string {

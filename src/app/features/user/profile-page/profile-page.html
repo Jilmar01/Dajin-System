@@ -26,7 +26,7 @@
         <label class="detail-row">
           <span class="detail-label">Usuario</span>
           <span class="detail-value">
-            <input type="text" formControlName="username" autocomplete="username" />
+            <input type="text" formControlName="username" maxlength="100" autocomplete="username" />
             @if (form.controls.username.touched && form.controls.username.hasError('required')) {
               <small class="field-error">El usuario es obligatorio.</small>
             }
@@ -35,7 +35,7 @@
         <label class="detail-row">
           <span class="detail-label">Correo electrónico</span>
           <span class="detail-value">
-            <input type="email" formControlName="email" autocomplete="email" />
+            <input type="email" formControlName="email" maxlength="150" autocomplete="email" />
             @if (form.controls.email.touched && form.controls.email.hasError('required')) {
               <small class="field-error">El correo es obligatorio.</small>
             } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
@@ -46,7 +46,7 @@
         <label class="detail-row">
           <span class="detail-label">Nueva contraseña</span>
           <span class="detail-value">
-            <input type="password" formControlName="password" autocomplete="new-password" />
+            <input type="password" formControlName="password" maxlength="72" autocomplete="new-password" />
             <small class="field-hint">Déjala en blanco para conservar tu contraseña actual.</small>
             @if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
               <small class="field-error">La contraseña debe tener al menos 6 caracteres.</small>
@@ -56,7 +56,7 @@
         <label class="detail-row">
           <span class="detail-label">Confirmar contraseña</span>
           <span class="detail-value">
-            <input type="password" formControlName="confirmPassword" autocomplete="new-password" />
+            <input type="password" formControlName="confirmPassword" maxlength="72" autocomplete="new-password" />
             @if (form.controls.confirmPassword.touched && !passwordsMatch()) {
               <small class="field-error">Las contraseñas no coinciden.</small>
             }

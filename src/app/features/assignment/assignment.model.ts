@@ -22,6 +22,8 @@ export interface AssignmentRequest {
   activoId: number;
   empleadoId: number;
   fechaAsignacion?: string;
+  esPrestamo?: boolean;
+  fechaLimiteDevolucion?: string;
   observaciones?: string;
 }
 

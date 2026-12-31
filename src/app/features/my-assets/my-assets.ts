@@ -9,11 +9,12 @@ import {
   MiAsignacionResponse,
   TipoMantenimiento,
 } from './my-assets.model';
+import { DEFAULT_PAGE_SIZE, PageSize } from '../../shared/page-size/page-size';
 
 @Component({
   selector: 'app-my-assets',
   standalone: true,
-  imports: [CommonModule, FormsModule, Modal],
+  imports: [CommonModule, FormsModule, Modal, PageSize],
   templateUrl: './my-assets.html',
   styleUrl: './my-assets.css',
 })
@@ -25,7 +26,7 @@ export class MyAssets implements OnInit {
   readonly enviando = signal(false);
   readonly errorMsg = signal<string | null>(null);
   readonly successMsg = signal<string | null>(null);
-  readonly pageSize = 5;
+  readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   readonly currentPage = signal(1);
 
   readonly asignacionesActivas = computed(() =>
@@ -63,7 +64,7 @@ export class MyAssets implements OnInit {
   }
 
   totalPages(): number {
-    return Math.max(1, Math.ceil(this.asignacionesActivas().length / this.pageSize));
+    return Math.max(1, Math.ceil(this.asignacionesActivas().length / this.pageSize()));
   }
 
   changePage(page: number): void {
@@ -71,11 +72,11 @@ export class MyAssets implements OnInit {
   }
 
   firstVisibleAssignment(): number {
-    return this.asignacionesActivas().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1;
+    return this.asignacionesActivas().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1;
   }
 
   lastVisibleAssignment(): number {
-    return Math.min(this.currentPage() * this.pageSize, this.asignacionesActivas().length);
+    return Math.min(this.currentPage() * this.pageSize(), this.asignacionesActivas().length);
   }
 
   abrirModal(item: MiAsignacionResponse): void {

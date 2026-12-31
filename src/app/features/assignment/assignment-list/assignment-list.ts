@@ -11,10 +11,11 @@ import { Rol } from '../../../models/rol';
 import { Modal } from '../../../shared/modal/modal';
 import { ConfirmService } from '../../../shared/confirm-dialog/confirm.service';
 import { assignmentStatusLabel } from '../../../shared/labels';
+import { DEFAULT_PAGE_SIZE, PageSize } from '../../../shared/page-size/page-size';
 
 @Component({
   selector: 'app-assignment-list',
-  imports: [AsyncPipe, DatePipe, AssignmentForm, Modal],
+  imports: [AsyncPipe, DatePipe, AssignmentForm, Modal, PageSize],
   templateUrl: './assignment-list.html',
   styleUrl: './assignment-list.css',
 })
@@ -28,7 +29,7 @@ export class AssignmentList implements OnInit {
   assignments$!: Observable<AssignmentResponse[]>;
   loading = signal<boolean>(false);
   error = signal<string | null>(null);
-  readonly pageSize = 5;
+  readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   readonly currentPage = signal(1);
   readonly returningAssignmentId = signal<number | null>(null);
   readonly formModalOpen = signal(false);
@@ -69,7 +70,7 @@ export class AssignmentList implements OnInit {
   }
 
   totalPages(totalAssignments: number): number {
-    return Math.max(1, Math.ceil(totalAssignments / this.pageSize));
+    return Math.max(1, Math.ceil(totalAssignments / this.pageSize()));
   }
 
   changePage(page: number, totalAssignments: number): void {
@@ -77,15 +78,21 @@ export class AssignmentList implements OnInit {
   }
 
   firstVisibleAssignment(totalAssignments: number): number {
-    return totalAssignments === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1;
+    return totalAssignments === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1;
   }
 
   lastVisibleAssignment(totalAssignments: number): number {
-    return Math.min(this.currentPage() * this.pageSize, totalAssignments);
+    return Math.min(this.currentPage() * this.pageSize(), totalAssignments);
   }
 
   statusLabel(status: AssignmentStatus): string {
     return assignmentStatusLabel(status);
+  }
+
+  /** Préstamo que sigue activo después de su fecha límite. */
+  isOverdue(assignment: AssignmentResponse): boolean {
+    if (assignment.estadoAsignacion !== AssignmentStatus.ACTIVE || !assignment.fechaLimiteDevolucion) return false;
+    return new Date(`${assignment.fechaLimiteDevolucion}T23:59:59`) < new Date();
   }
 
   async returnAsset(assignment: AssignmentResponse): Promise<void> {

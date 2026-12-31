@@ -47,7 +47,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (category of categories.slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track category.id) {
+              @for (category of categories.slice((currentPage() - 1) * pageSize(), currentPage() * pageSize()); track category.id) {
                 <tr>
                   <td>
                     <div class="category-cell">
@@ -88,6 +88,7 @@
             Mostrando {{ firstVisibleUser(categories.length) }}–{{ lastVisibleUser(categories.length) }} de {{ categories.length }} categorías
           </span>
           <div class="pagination-controls">
+            <app-page-size [(size)]="pageSize" (sizeChange)="currentPage.set(1)" />
             <button
               class="pagination-button"
               type="button"

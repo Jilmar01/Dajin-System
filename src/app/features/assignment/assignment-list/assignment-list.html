@@ -49,7 +49,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (assignment of assignments.slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track assignment.id) {
+              @for (assignment of assignments.slice((currentPage() - 1) * pageSize(), currentPage() * pageSize()); track assignment.id) {
                 <tr>
                   <td><span class="assignment-asset" [title]="assignment.activo.nombre">{{ assignment.activo.nombre }}</span></td>
                   <td><span class="role-badge">{{ assignment.activo.codigoInventario }}</span></td>
@@ -69,6 +69,11 @@
                       <span class="status-dot" aria-hidden="true"></span>
                       {{ statusLabel(assignment.estadoAsignacion) }}
                     </span>
+                    @if (assignment.esPrestamo && assignment.fechaLimiteDevolucion) {
+                      <span class="loan-limit" [class.loan-overdue]="isOverdue(assignment)">
+                        {{ isOverdue(assignment) ? 'Préstamo vencido:' : 'Préstamo hasta' }} {{ assignment.fechaLimiteDevolucion | date:'yyyy-MM-dd' }}
+                      </span>
+                    }
                   </td>
                   <td class="observations-cell" [title]="assignment.observaciones || ''">{{ assignment.observaciones || '—' }}</td>
                   @if (canManageAssignments()) {
@@ -91,6 +96,7 @@
         <nav class="pagination" aria-label="Paginación de asignaciones">
           <span>Mostrando {{ firstVisibleAssignment(assignments.length) }}–{{ lastVisibleAssignment(assignments.length) }} de {{ assignments.length }} asignaciones</span>
           <div class="pagination-controls">
+            <app-page-size [(size)]="pageSize" (sizeChange)="currentPage.set(1)" />
             <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, assignments.length)">Anterior</button>
             <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages(assignments.length) }}</span>
             <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(assignments.length)" (click)="changePage(currentPage() + 1, assignments.length)">Siguiente</button>

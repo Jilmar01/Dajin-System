@@ -15,7 +15,8 @@ export interface UserRequest {
     email: string,
     password?: string,
     rol: Rol,
-    empleadoId?: number | null
+    empleadoId?: number | null,
+    activo?: boolean
 }
 
 export interface ProfileUpdateRequest {

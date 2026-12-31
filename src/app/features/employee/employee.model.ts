@@ -24,5 +24,6 @@ export interface EmployeeRequest {
   apellidos: string;
   cargo: string;
   departamentoId: number;
+  activo?: boolean;
 }
 

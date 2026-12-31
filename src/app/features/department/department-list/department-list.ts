@@ -9,9 +9,10 @@ import { Rol } from '../../../models/rol';
 import { Router } from '@angular/router';
 import { Modal } from '../../../shared/modal/modal';
 import { ConfirmService } from '../../../shared/confirm-dialog/confirm.service';
+import { DEFAULT_PAGE_SIZE, PageSize } from '../../../shared/page-size/page-size';
 
 @Component({
-  imports: [AsyncPipe, CurrencyPipe, DepartmentForm, Modal],
+  imports: [AsyncPipe, CurrencyPipe, DepartmentForm, Modal, PageSize],
   selector: 'app-department-list',
   styleUrl: './department-list.css',
   templateUrl: './department-list.html',
@@ -26,7 +27,7 @@ export class DepartmentList implements OnInit {
   departments$!: Observable<DepartmentResponse[]>;
   loading = signal<boolean>(false);
   error = signal<string | null>(null);
-  readonly pageSize = 5;
+  readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   readonly currentPage = signal(1);
   readonly formModalOpen = signal(false);
   readonly selectedDepartment = signal<DepartmentResponse | null>(null);
@@ -97,7 +98,7 @@ export class DepartmentList implements OnInit {
   }
 
   totalPages(totalRecords: number): number {
-    return Math.max(1, Math.ceil(totalRecords / this.pageSize));
+    return Math.max(1, Math.ceil(totalRecords / this.pageSize()));
   }
 
   changePage(page: number, totalRecords: number): void {
@@ -105,11 +106,11 @@ export class DepartmentList implements OnInit {
   }
 
   firstVisibleRecord(totalRecords: number): number {
-    return totalRecords === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1;
+    return totalRecords === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1;
   }
 
   lastVisibleRecord(totalRecords: number): number {
-    return Math.min(this.currentPage() * this.pageSize, totalRecords);
+    return Math.min(this.currentPage() * this.pageSize(), totalRecords);
   }
 
 }
