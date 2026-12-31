@@ -2,6 +2,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
+import { Rol } from '../../models/rol';
 import { AssetDepreciation } from '../../features/asset/asset-depreciation/asset-depreciation';
 import { AssetService } from '../../features/asset/asset.service';
 import { CategoryService } from '../../features/category/category.service';
@@ -29,6 +31,7 @@ interface DetailRow {
 export class RecordDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   private readonly users = inject(UserService);
   private readonly employees = inject(EmployeeService);
   private readonly categories = inject(CategoryService);
@@ -63,6 +66,11 @@ export class RecordDetail implements OnInit {
   }
 
   goBack(): void {
+    // El empleado no tiene acceso a la lista general de activos.
+    if (this.assetId() !== null && this.auth.isRol([Rol.EMPLEADO])) {
+      void this.router.navigate(['/my-assets']);
+      return;
+    }
     void this.router.navigate(['../'], { relativeTo: this.route });
   }
 
@@ -88,7 +96,7 @@ export class RecordDetail implements OnInit {
         rows.push({
           label: relation.label,
           value: this.relatedName(related) || (Number.isInteger(id) ? `ID: ${id}` : '\u2014'),
-          ...(Number.isInteger(id) && id > 0 ? { link: `/${relation.resource}/${id}` } : {}),
+          ...(Number.isInteger(id) && id > 0 && this.canOpen(relation.resource) ? { link: `/${relation.resource}/${id}` } : {}),
         });
         return;
       }
@@ -106,7 +114,7 @@ export class RecordDetail implements OnInit {
         rows.push({
           label: idRelation?.label ?? this.label(name),
           value: this.displayValue(name, value, resource),
-          ...(idRelation && Number.isInteger(id) && id > 0 ? { link: `/${idRelation.resource}/${id}` } : {}),
+          ...(idRelation && Number.isInteger(id) && id > 0 && this.canOpen(idRelation.resource) ? { link: `/${idRelation.resource}/${id}` } : {}),
         });
       }
     };
@@ -144,6 +152,12 @@ export class RecordDetail implements OnInit {
     if (value === null || value === undefined) return '\u2014';
     if (typeof value === 'object') return JSON.stringify(value);
     return String(value);
+  }
+
+  /** Solo se enlaza a páginas que el rol puede abrir. */
+  private canOpen(resource: DetailResource): boolean {
+    if (resource === 'assets') return true;
+    return this.auth.isRol(resource === 'users' ? [Rol.ADMIN] : [Rol.ADMIN, Rol.GESTOR]);
   }
 
   private relation(name: string): { label: string; resource: DetailResource } | undefined {

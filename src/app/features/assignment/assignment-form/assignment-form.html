@@ -58,12 +58,30 @@
 
         <label class="form-field">
           <span>Fecha de asignación</span>
-          <input type="date" formControlName="fechaAsignacion" />
+          <input type="date" formControlName="fechaAsignacion" [min]="minAssignmentDate()" [max]="today" />
         </label>
 
         <label class="form-field">
+          <span>Tipo de entrega</span>
+          <select formControlName="esPrestamo" (change)="onLoanChange()">
+            <option [ngValue]="false">Asignación sin fecha de devolución</option>
+            <option [ngValue]="true">Préstamo con fecha límite</option>
+          </select>
+        </label>
+
+        @if (form.controls.esPrestamo.value) {
+          <label class="form-field">
+            <span>Fecha límite de devolución <span class="required-mark" aria-hidden="true">*</span></span>
+            <input type="date" formControlName="fechaLimiteDevolucion" [min]="today" required />
+            @if (form.controls.fechaLimiteDevolucion.touched && form.controls.fechaLimiteDevolucion.hasError('required')) {
+              <span class="field-error">Indica hasta cuándo es el préstamo.</span>
+            }
+          </label>
+        }
+
+        <label class="form-field">
           <span>Observaciones</span>
-          <input type="text" formControlName="observaciones" placeholder="Notas de entrega, accesorios..." autocomplete="off" />
+          <input type="text" formControlName="observaciones" maxlength="1000" placeholder="Notas de entrega, accesorios..." autocomplete="off" />
         </label>
       </div>
 

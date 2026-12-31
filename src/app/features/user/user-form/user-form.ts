@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, signal, SimpleChanges } from '@angular/core';
+import { Component, computed, EventEmitter, inject, Input, OnChanges, OnInit, Output, signal, SimpleChanges } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { Rol } from '../../../models/rol';
 import { UserRequest, UserResponse } from '../user.model';
 import { UserService } from '../user.service';
@@ -27,7 +27,20 @@ export class UserForm implements OnChanges, OnInit {
   readonly formError = signal<string | null>(null);
   readonly roles = Object.values(Rol);
   readonly Rol = Rol;
-  readonly employees = signal<EmployeeResponse[]>([]);
+  private readonly employees = signal<EmployeeResponse[]>([]);
+  private readonly users = signal<UserResponse[]>([]);
+  private readonly editedUserId = signal<number | null>(null);
+  private readonly linkedEmployeeId = signal<number | null>(null);
+  /** Empleados sin cuenta, más el que ya está vinculado al usuario que se edita. */
+  readonly availableEmployees = computed(() => {
+    const linkedIds = new Set(
+      this.users()
+        .filter((user) => user.id !== this.editedUserId())
+        .map((user) => user.empleadoId),
+    );
+    return this.employees().filter((employee) =>
+      !linkedIds.has(employee.id) && (employee.activo || employee.id === this.linkedEmployeeId()));
+  });
   readonly isLoadingEmployees = signal(false);
   readonly employeeLoadError = signal<string | null>(null);
 
@@ -37,13 +50,20 @@ export class UserForm implements OnChanges, OnInit {
     password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(6)] }),
     rol: new FormControl<Rol>(Rol.EMPLEADO, { nonNullable: true, validators: [Validators.required] }),
     empleadoId: new FormControl<number | null>(null),
+    activo: new FormControl(true, { nonNullable: true }),
   });
 
   ngOnInit(): void {
     this.syncEmployeeLinkValidation();
     this.isLoadingEmployees.set(true);
-    this.employeeService.getEmployees().pipe(finalize(() => this.isLoadingEmployees.set(false))).subscribe({
-      next: (employees) => this.employees.set(employees),
+    forkJoin({
+      employees: this.employeeService.getEmployees(true),
+      users: this.userService.getUsers(),
+    }).pipe(finalize(() => this.isLoadingEmployees.set(false))).subscribe({
+      next: ({ employees, users }) => {
+        this.users.set(users);
+        this.employees.set(employees);
+      },
       error: (error: Error) => this.employeeLoadError.set(error.message || 'No se pudieron cargar los empleados.'),
     });
   }
@@ -51,6 +71,8 @@ export class UserForm implements OnChanges, OnInit {
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes['user']) return;
 
+    this.editedUserId.set(this.user?.id ?? null);
+    this.linkedEmployeeId.set(this.user?.empleadoId ?? null);
     this.form.controls.password.setValidators(this.user ? [Validators.minLength(6)] : [Validators.required, Validators.minLength(6)]);
     this.form.controls.password.updateValueAndValidity();
     this.formError.set(null);
@@ -60,12 +82,22 @@ export class UserForm implements OnChanges, OnInit {
       password: '',
       rol: this.user?.rol ?? Rol.EMPLEADO,
       empleadoId: this.user?.empleadoId ?? null,
+      activo: this.user?.activo ?? true,
     });
     this.syncEmployeeLinkValidation();
   }
 
   onRoleChange(): void {
     this.syncEmployeeLinkValidation();
+  }
+
+  /** Al crear una cuenta, propone el usuario a partir del empleado, salvo que ya se haya escrito uno. */
+  onEmployeeChange(): void {
+    const username = this.form.controls.username;
+    if (this.user || (username.dirty && username.value.trim())) return;
+
+    const employee = this.employees().find(({ id }) => id === this.form.controls.empleadoId.value);
+    if (employee) username.reset(this.suggestUsername(employee));
   }
 
   isEmployeeRole(): boolean {
@@ -88,7 +120,8 @@ export class UserForm implements OnChanges, OnInit {
       username: values.username.trim(),
       email: values.email.trim(),
       rol: values.rol,
-      empleadoId: values.rol === Rol.EMPLEADO ? values.empleadoId : null,
+      empleadoId: values.empleadoId,
+      ...(this.user ? { activo: values.activo } : {}),
       ...(password ? { password } : {}),
     };
 
@@ -111,13 +144,29 @@ export class UserForm implements OnChanges, OnInit {
       });
   }
 
+  /** Primer nombre, en minúsculas y sin tildes. Ej. "José Luis" -> "jose"; agrega un número si ya existe. */
+  private suggestUsername(employee: EmployeeResponse): string {
+    const base = employee.nombres
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)[0];
+    const taken = new Set(this.users().map((user) => user.username.toLowerCase()));
+
+    let username = base;
+    for (let number = 2; taken.has(username); number++) username = `${base}${number}`;
+    return username;
+  }
+
   private syncEmployeeLinkValidation(): void {
     const employeeControl = this.form.controls.empleadoId;
     if (this.isEmployeeRole()) {
       employeeControl.setValidators([Validators.required]);
     } else {
       employeeControl.clearValidators();
-      employeeControl.setValue(null, { emitEvent: false });
+      // Gestores y administradores conservan el empleado que ya tenían vinculado.
+      employeeControl.setValue(this.user?.empleadoId ?? null, { emitEvent: false });
       this.employeeLoadError.set(null);
     }
     employeeControl.updateValueAndValidity({ emitEvent: false });

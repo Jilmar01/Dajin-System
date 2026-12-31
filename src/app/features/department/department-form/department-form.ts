@@ -29,7 +29,7 @@ export class DepartmentForm implements OnInit, OnChanges {
     nombre: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     edificio: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     piso: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    presupuestoMaximo: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
+    presupuestoMaximo: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01)]),
   });
 
   ngOnInit(): void {

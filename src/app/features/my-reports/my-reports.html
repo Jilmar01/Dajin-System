@@ -35,7 +35,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (report of reports().slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track report.id) {
+            @for (report of reports().slice((currentPage() - 1) * pageSize(), currentPage() * pageSize()); track report.id) {
               <tr>
                 <td class="asset-name-cell" [title]="report.activo?.nombre">{{ report.activo?.nombre }}</td>
                 <td>{{ typeLabel(report.tipo) }}</td>
@@ -62,6 +62,7 @@
       <nav class="pagination" aria-label="Paginación de mis reportes">
         <span>Mostrando {{ firstVisibleReport() }}-{{ lastVisibleReport() }} de {{ reports().length }} reportes</span>
         <div class="pagination-controls">
+          <app-page-size [(size)]="pageSize" (sizeChange)="currentPage.set(1)" />
           <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)">Anterior</button>
           <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages() }}</span>
           <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages()" (click)="changePage(currentPage() + 1)">Siguiente</button>

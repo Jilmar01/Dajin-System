@@ -32,12 +32,12 @@
 
         <label class="form-field">
           <span>Cargo</span>
-          <input type="text" formControlName="cargo" autocomplete="organization-title" placeholder="Ej. Analista" />
+          <input type="text" formControlName="cargo" maxlength="100" autocomplete="organization-title" placeholder="Ej. Analista" />
         </label>
 
         <label class="form-field">
           <span>Nombres <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="nombres" autocomplete="given-name" required />
+          <input type="text" formControlName="nombres" maxlength="100" autocomplete="given-name" required />
           @if (form.controls.nombres.touched && form.controls.nombres.hasError('required')) {
             <span class="field-error">Los nombres son obligatorios.</span>
           }
@@ -45,7 +45,7 @@
 
         <label class="form-field">
           <span>Apellidos <span class="required-mark" aria-hidden="true">*</span></span>
-          <input type="text" formControlName="apellidos" autocomplete="family-name" required />
+          <input type="text" formControlName="apellidos" maxlength="100" autocomplete="family-name" required />
           @if (form.controls.apellidos.touched && form.controls.apellidos.hasError('required')) {
             <span class="field-error">Los apellidos son obligatorios.</span>
           }
@@ -66,6 +66,17 @@
             <span class="field-error">No hay departamentos disponibles.</span>
           }
         </label>
+
+        @if (employee) {
+          <label class="form-field form-field-wide">
+            <span>Estado</span>
+            <select formControlName="activo">
+              <option [ngValue]="true">Activo</option>
+              <option [ngValue]="false">Inactivo</option>
+            </select>
+            <span class="field-hint">Un empleado inactivo no recibe equipos ni puede entrar al sistema.</span>
+          </label>
+        }
       </div>
 
       <footer class="form-actions">

@@ -11,7 +11,7 @@ import { roleLabel } from '../../shared/labels';
 
 type NavigationIcon =
   | 'home' | 'assignment' | 'asset' | 'category' | 'department'
-  | 'employee' | 'user' | 'maintenance' | 'report';
+  | 'employee' | 'user' | 'maintenance' | 'report' | 'depreciation';
 
 interface NavigationItem {
   label: string;
@@ -42,6 +42,7 @@ export class Menubar implements OnInit {
     { label: 'Mis reportes', route: '/my-reports', icon: 'report', roles: [Rol.EMPLEADO] },
     { label: 'Asignaciones', route: '/assignment', icon: 'assignment', roles: [Rol.ADMIN, Rol.GESTOR] },
     { label: 'Activos', route: '/assets', icon: 'asset', roles: [Rol.ADMIN, Rol.GESTOR] },
+    { label: 'Depreciación', route: '/depreciation', icon: 'depreciation', roles: [Rol.ADMIN, Rol.GESTOR] },
     { label: 'Mantenimientos', route: '/maintenances', icon: 'maintenance', roles: [Rol.ADMIN, Rol.GESTOR] },
     { label: 'Categorías', route: '/categories', icon: 'category', roles: [Rol.ADMIN, Rol.GESTOR] },
     { label: 'Departamentos', route: '/departments', icon: 'department', roles: [Rol.ADMIN, Rol.GESTOR] },

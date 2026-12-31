@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+.depreciation-page .table-card {
+  flex: none;
+  max-height: none;
+}
+
+.depreciation-page .table-scroll {
+  overflow-x: auto;
+}
+
+.depreciation-page h2 {
+  margin: 26px 0 8px;
+  font-size: 17px;
+}
+
+.depreciation-page h2 + .page-description,
+.depreciation-page .page-description + .table-card {
+  margin-top: 0;
+}
+
+.depreciation-page .page-description {
+  margin-bottom: 10px;
+}
+
+.depreciation-page a {
+  color: var(--color-accent);
+}
+
+.depreciation-page small {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-secondary);
+}
+
+.depreciation-page .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.depreciation-page table {
+  table-layout: auto;
+}
+
+.depreciation-page td:first-child {
+  min-width: 220px;
+  white-space: normal;
+}
+
+.depreciation-page tfoot td,
+.depreciation-page tfoot th {
+  border-top: 1px solid var(--color-border-strong);
+}

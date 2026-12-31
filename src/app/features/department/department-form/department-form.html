@@ -27,7 +27,7 @@
 
       <label class="form-field">
         <span>Nombre <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="text" formControlName="nombre" autocomplete="off" placeholder="Ej. Tecnología" required />
+        <input type="text" formControlName="nombre" maxlength="100" autocomplete="off" placeholder="Ej. Tecnología" required />
         @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) {
           <span class="field-error">El nombre es obligatorio.</span>
         }
@@ -35,7 +35,7 @@
 
       <label class="form-field">
         <span>Edificio <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="text" formControlName="edificio" autocomplete="off" required />
+        <input type="text" formControlName="edificio" maxlength="100" autocomplete="off" required />
         @if (form.controls.edificio.touched && form.controls.edificio.hasError('required')) {
           <span class="field-error">El edificio es obligatorio.</span>
         }
@@ -43,7 +43,7 @@
 
       <label class="form-field">
         <span>Piso <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="text" formControlName="piso" autocomplete="off" required />
+        <input type="text" formControlName="piso" maxlength="50" autocomplete="off" required />
         @if (form.controls.piso.touched && form.controls.piso.hasError('required')) {
           <span class="field-error">El piso es obligatorio.</span>
         }
@@ -51,7 +51,7 @@
 
       <label class="form-field form-field-wide">
         <span>Presupuesto máximo (USD) <span class="required-mark" aria-hidden="true">*</span></span>
-        <input type="number" formControlName="presupuestoMaximo" min="0" step="0.01" placeholder="0.00" required />
+        <input type="number" formControlName="presupuestoMaximo" min="0.01" step="0.01" placeholder="0.00" required />
         @if (form.controls.presupuestoMaximo.touched && form.controls.presupuestoMaximo.hasError('required')) {
           <span class="field-error">El presupuesto máximo es obligatorio.</span>
         } @else if (form.controls.presupuestoMaximo.touched && form.controls.presupuestoMaximo.hasError('min')) {

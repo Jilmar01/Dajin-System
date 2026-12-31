@@ -58,7 +58,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (asset of assets.slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track asset.id) {
+              @for (asset of assets.slice((currentPage() - 1) * pageSize(), currentPage() * pageSize()); track asset.id) {
                 <tr>
                   <td><span class="asset-name" [title]="asset.nombre">{{ asset.nombre }}</span></td>
                   <td><span class="role-badge">{{ asset.codigoInventario }}</span></td>
@@ -121,6 +121,7 @@
         <nav class="pagination" aria-label="Paginación de activos">
           <span>Mostrando {{ firstVisibleAsset(assets.length) }}–{{ lastVisibleAsset(assets.length) }} de {{ assets.length }} activos</span>
           <div class="pagination-controls">
+            <app-page-size [(size)]="pageSize" (sizeChange)="currentPage.set(1)" />
             <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, assets.length)">Anterior</button>
             <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages(assets.length) }}</span>
             <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(assets.length)" (click)="changePage(currentPage() + 1, assets.length)">Siguiente</button>

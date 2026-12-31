@@ -43,7 +43,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (employee of employees.slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track employee.id) {
+              @for (employee of employees.slice((currentPage() - 1) * pageSize(), currentPage() * pageSize()); track employee.id) {
                 <tr>
                   <td>
                     <div class="employee-cell">
@@ -83,6 +83,7 @@
         <nav class="pagination" aria-label="Paginación de empleados">
           <span>Mostrando {{ firstVisibleEmployee(employees.length) }}–{{ lastVisibleEmployee(employees.length) }} de {{ employees.length }} empleados</span>
           <div class="pagination-controls">
+            <app-page-size [(size)]="pageSize" (sizeChange)="currentPage.set(1)" />
             <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, employees.length)">Anterior</button>
             <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages(employees.length) }}</span>
             <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(employees.length)" (click)="changePage(currentPage() + 1, employees.length)">Siguiente</button>
@@ -100,7 +101,7 @@
               <colgroup><col class="employee-name-column" /><col class="employee-department-column" /><col class="employee-status-column" /><col class="actions-column" /></colgroup>
               <thead><tr><th scope="col">Empleado</th><th scope="col">Departamento</th><th scope="col">Estado</th><th scope="col" class="actions-heading">Acciones</th></tr></thead>
               <tbody>
-                @for (employee of employees.slice((currentPage() - 1) * pageSize, currentPage() * pageSize); track employee.id) {
+                @for (employee of employees.slice((currentPage() - 1) * pageSize(), currentPage() * pageSize()); track employee.id) {
                   <tr>
                     <td><div class="employee-cell"><span class="avatar" aria-hidden="true">{{ employee.nombres.charAt(0).toUpperCase() }}</span><span class="employee-name" [title]="employee.nombres + ' ' + employee.apellidos">{{ employee.nombres }} {{ employee.apellidos }}</span></div></td>
                     <td class="employee-department" [title]="employee.departamento">{{ employee.departamento }}</td>
@@ -114,6 +115,7 @@
           <nav class="pagination" aria-label="Paginación de empleados">
             <span>Mostrando {{ firstVisibleEmployee(employees.length) }}–{{ lastVisibleEmployee(employees.length) }} de {{ employees.length }} empleados</span>
             <div class="pagination-controls">
+              <app-page-size [(size)]="pageSize" (sizeChange)="currentPage.set(1)" />
               <button class="pagination-button" type="button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1, employees.length)">Anterior</button>
               <span class="pagination-page">Página {{ currentPage() }} de {{ totalPages(employees.length) }}</span>
               <button class="pagination-button" type="button" [disabled]="currentPage() >= totalPages(employees.length)" (click)="changePage(currentPage() + 1, employees.length)">Siguiente</button>

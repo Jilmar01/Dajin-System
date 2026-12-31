@@ -6,6 +6,7 @@ import { CategoryResponse } from '../../category/category.model';
 import { CategoryService } from '../../category/category.service';
 import { AssetRequest, AssetResponse } from '../asset.model';
 import { AssetService } from '../asset.service';
+import { REFERENCE_PRODUCTS } from '../../depreciation/depreciation.reference';
 import { CODE_PREFIX, generateNextCode } from '../../../shared/code-generator';
 
 /** Monedas más comunes (código ISO 4217). El backend convierte el costo a USD. */
@@ -51,6 +52,8 @@ export class AssetForm implements OnInit, OnChanges {
   readonly categories = signal<CategoryResponse[]>([]);
   private existingCodes: string[] | null = null;
   readonly currencies = CURRENCIES;
+  readonly referenceProducts = REFERENCE_PRODUCTS;
+  readonly today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   readonly form = new FormGroup({
     codigoInventario: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -130,6 +133,18 @@ export class AssetForm implements OnInit, OnChanges {
   private assignGeneratedCode(): void {
     if (this.asset || !this.existingCodes) return;
     this.form.controls.codigoInventario.setValue(generateNextCode(CODE_PREFIX.asset, this.existingCodes));
+  }
+
+  /** Copia los datos del producto elegido. La categoría se completa solo si existe una con el mismo código. */
+  applyReference(event: Event): void {
+    const product = REFERENCE_PRODUCTS.find(({ id }) => id === (event.target as HTMLSelectElement).value);
+    if (!product) return;
+    const category = this.categories().find(({ codigo }) => codigo.toUpperCase() === product.categoria);
+    this.form.patchValue({
+      nombre: product.nombre, marca: product.marca, modelo: product.modelo,
+      costoAdquisicion: product.precio, moneda: 'USD',
+      ...(category ? { categoriaId: category.id } : {}),
+    });
   }
 
   submit(): void {

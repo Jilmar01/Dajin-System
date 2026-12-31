@@ -24,8 +24,8 @@ export class Login {
   readonly year = new Date().getFullYear();
 
   readonly frmLogin = this.frmBuilder.nonNullable.group({
-    username: ['admin', Validators.required],
-    password: ['admin123', Validators.required]
+    username: ['', Validators.required],
+    password: ['', Validators.required]
   });
 
   login(): void {

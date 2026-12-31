@@ -9,9 +9,10 @@ import { EmployeeService } from '../employee.service';
 import { Router } from '@angular/router';
 import { Modal } from '../../../shared/modal/modal';
 import { ConfirmService } from '../../../shared/confirm-dialog/confirm.service';
+import { DEFAULT_PAGE_SIZE, PageSize } from '../../../shared/page-size/page-size';
 
 @Component({
-  imports: [AsyncPipe, EmployeeForm, Modal],
+  imports: [AsyncPipe, EmployeeForm, Modal, PageSize],
   selector: 'app-employee-list',
   templateUrl: './employee-list.html',
   styleUrl: './employee-list.css',
@@ -27,7 +28,7 @@ export class EmployeeList implements OnInit {
   directoryEmployees$!: Observable<EmployeeDirectoryEntry[]>;
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly pageSize = 5;
+  readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   readonly currentPage = signal(1);
   readonly formModalOpen = signal(false);
   readonly selectedEmployee = signal<EmployeeResponse | null>(null);
@@ -44,7 +45,7 @@ export class EmployeeList implements OnInit {
     this.loading.set(true);
     if (this.isAdmin()) {
       this.employeeRecords.clear();
-      this.adminEmployees$ = this.employeeService.getEmployees().pipe(
+      this.adminEmployees$ = this.employeeService.getEmployees(true).pipe(
         map((records) => {
           records.forEach((employee) => {
             this.employeeRecords.set(employee.id, employee);
@@ -117,7 +118,7 @@ export class EmployeeList implements OnInit {
   }
 
   totalPages(totalEmployees: number): number {
-    return Math.max(1, Math.ceil(totalEmployees / this.pageSize));
+    return Math.max(1, Math.ceil(totalEmployees / this.pageSize()));
   }
 
   changePage(page: number, totalEmployees: number): void {
@@ -125,10 +126,10 @@ export class EmployeeList implements OnInit {
   }
 
   firstVisibleEmployee(totalEmployees: number): number {
-    return totalEmployees === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1;
+    return totalEmployees === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1;
   }
 
   lastVisibleEmployee(totalEmployees: number): number {
-    return Math.min(this.currentPage() * this.pageSize, totalEmployees);
+    return Math.min(this.currentPage() * this.pageSize(), totalEmployees);
   }
 }

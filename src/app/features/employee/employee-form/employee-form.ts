@@ -33,6 +33,7 @@ export class EmployeeForm implements OnInit, OnChanges {
     apellidos: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     cargo: new FormControl('', { nonNullable: true }),
     departamentoId: new FormControl<number | null>(null, Validators.required),
+    activo: new FormControl(true, { nonNullable: true }),
   });
 
   ngOnInit(): void {
@@ -54,6 +55,7 @@ export class EmployeeForm implements OnInit, OnChanges {
       apellidos: this.employee?.apellidos ?? '',
       cargo: this.employee?.cargo ?? '',
       departamentoId: this.employee?.departamento.id ?? null,
+      activo: this.employee?.activo ?? true,
     });
   }
 
@@ -72,6 +74,7 @@ export class EmployeeForm implements OnInit, OnChanges {
       apellidos: values.apellidos.trim(),
       cargo: values.cargo.trim(),
       departamentoId: values.departamentoId,
+      activo: values.activo,
     };
 
     this.formError.set(null);

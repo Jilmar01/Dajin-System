@@ -10,9 +10,10 @@ export class EmployeeService {
   private readonly httpClient = inject(HttpClient);
   private readonly routeEmployees = `${environment.apiURL}/empleados`;
 
-  getEmployees(): Observable<EmployeeResponse[]> {
+  /** Por defecto solo trae empleados activos. */
+  getEmployees(includeInactive = false): Observable<EmployeeResponse[]> {
     return this.httpClient
-      .get<ActionResponse<EmployeeResponse[]>>(this.routeEmployees)
+      .get<ActionResponse<EmployeeResponse[]>>(this.routeEmployees, { params: { incluirInactivos: includeInactive } })
       .pipe(map((response) => response.results));
   }
 

@@ -53,6 +53,22 @@ export interface AssetDepreciation {
     periodos: DepreciationPeriod[];
 }
 
+/** Fila de la lista de depreciación. */
+export interface AssetDepreciationRow {
+    activoId: number;
+    codigoInventario: string;
+    nombre: string;
+    categoria: string;
+    estado: AssetStatus;
+    fechaAdquisicion: string;
+    finVidaUtil: string;
+    costoAdquisicion: number;
+    tasaAnual: number;
+    vidaUtilAnios: number;
+    depreciacionAcumulada: number;
+    valorActual: number;
+}
+
 export interface AssetFilters {
     estado?: AssetStatus;
 }

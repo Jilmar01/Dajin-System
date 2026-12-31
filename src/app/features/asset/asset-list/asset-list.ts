@@ -12,9 +12,10 @@ import { Router } from '@angular/router';
 import { Modal } from '../../../shared/modal/modal';
 import { ConfirmService } from '../../../shared/confirm-dialog/confirm.service';
 import { assetStatusLabel } from '../../../shared/labels';
+import { DEFAULT_PAGE_SIZE, PageSize } from '../../../shared/page-size/page-size';
 
 @Component({
-  imports: [AsyncPipe, CurrencyPipe, FormsModule, AssetForm, Modal],
+  imports: [AsyncPipe, CurrencyPipe, FormsModule, AssetForm, Modal, PageSize],
   selector: 'app-asset-list',
   styleUrl: './asset-list.css',
   templateUrl: './asset-list.html',
@@ -30,7 +31,7 @@ export class AssetList implements OnInit {
   assets$!: Observable<AssetResponse[]>;
   loading = signal<boolean>(false);
   error = signal<string | null>(null);
-  readonly pageSize = 5;
+  readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   readonly currentPage = signal(1);
   readonly openStatusMenuId = signal<number | null>(null);
   readonly updatingStatusAssetId = signal<number | null>(null);
@@ -96,7 +97,7 @@ export class AssetList implements OnInit {
   }
 
   totalPages(totalAssets: number): number {
-    return Math.max(1, Math.ceil(totalAssets / this.pageSize));
+    return Math.max(1, Math.ceil(totalAssets / this.pageSize()));
   }
 
   changePage(page: number, totalAssets: number): void {
@@ -104,16 +105,16 @@ export class AssetList implements OnInit {
   }
 
   firstVisibleAsset(totalAssets: number): number {
-    return totalAssets === 0 ? 0 : (this.currentPage() - 1) * this.pageSize + 1;
+    return totalAssets === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1;
   }
 
   lastVisibleAsset(totalAssets: number): number {
-    return Math.min(this.currentPage() * this.pageSize, totalAssets);
+    return Math.min(this.currentPage() * this.pageSize(), totalAssets);
   }
 
   shouldOpenStatusMenuAbove(rowIndex: number, totalAssets: number): boolean {
-    const remainingAssets = totalAssets - (this.currentPage() - 1) * this.pageSize;
-    const visibleRows = Math.min(this.pageSize, remainingAssets);
+    const remainingAssets = totalAssets - (this.currentPage() - 1) * this.pageSize();
+    const visibleRows = Math.min(this.pageSize(), remainingAssets);
     return rowIndex >= Math.max(0, visibleRows - 2);
   }
 

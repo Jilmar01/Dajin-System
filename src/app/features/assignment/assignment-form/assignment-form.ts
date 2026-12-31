@@ -36,8 +36,30 @@ export class AssignmentForm implements OnInit {
     activoId: new FormControl<number | null>(null, Validators.required),
     empleadoId: new FormControl<number | null>(null, Validators.required),
     fechaAsignacion: new FormControl(this.todayIsoDate(), { nonNullable: true }),
+    esPrestamo: new FormControl(false, { nonNullable: true }),
+    fechaLimiteDevolucion: new FormControl('', { nonNullable: true }),
     observaciones: new FormControl('', { nonNullable: true }),
   });
+
+  readonly today = this.todayIsoDate();
+
+  /** Un activo no se puede entregar antes de haberlo comprado. */
+  minAssignmentDate(): string | null {
+    const id = this.form.controls.activoId.value;
+    return this.availableAssets().find((asset) => asset.id === id)?.fechaAdquisicion?.slice(0, 10) ?? null;
+  }
+
+  /** La fecha límite solo existe, y es obligatoria, en los préstamos. */
+  onLoanChange(): void {
+    const limit = this.form.controls.fechaLimiteDevolucion;
+    if (this.form.controls.esPrestamo.value) {
+      limit.setValidators([Validators.required]);
+    } else {
+      limit.clearValidators();
+      limit.reset('');
+    }
+    limit.updateValueAndValidity();
+  }
 
   ngOnInit(): void {
     forkJoin({
@@ -81,6 +103,7 @@ export class AssignmentForm implements OnInit {
       activoId: Number(values.activoId),
       empleadoId: Number(values.empleadoId),
       ...(values.fechaAsignacion ? { fechaAsignacion: values.fechaAsignacion } : {}),
+      ...(values.esPrestamo ? { esPrestamo: true, fechaLimiteDevolucion: values.fechaLimiteDevolucion } : {}),
       ...(values.observaciones.trim() ? { observaciones: values.observaciones.trim() } : {}),
     };
 
